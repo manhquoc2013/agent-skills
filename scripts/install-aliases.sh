@@ -125,7 +125,9 @@ user_destinations_for() {
       echo "$HOME/.gemini/config/skills"
       echo "$HOME/.gemini/antigravity-cli/skills"
       ;;
-    claude) echo "$HOME/.claude/skills" ;;
+    # Also the user-level discovery paths of AI Studio and other Agent Skills
+    # harnesses (~/.agents/skills), so a plain `config.skills` install still gets /s-*.
+    claude) echo "$HOME/.claude/skills"; echo "$HOME/.agents/skills" ;;
     codex) echo "$HOME/.codex/skills" ;;
     gemini) echo "$HOME/.gemini/skills" ;;
     windsurf) echo "$HOME/.codeium/windsurf/skills" ;;
@@ -141,7 +143,10 @@ project_destinations_for() {
   case "$id" in
     cursor) echo "$PROJECT/.cursor/skills" ;;
     antigravity) echo "$PROJECT/.agents/skills" ;;
-    claude) echo "$PROJECT/.claude/skills" ;;
+    claude)
+      echo "$PROJECT/.claude/skills"
+      echo "$PROJECT/.agents/skills"
+      ;;
     codex) echo "$PROJECT/.agents/skills" ;;
     gemini) echo "$PROJECT/.gemini/skills" ;;
     windsurf) echo "$PROJECT/.windsurf/skills" ;;

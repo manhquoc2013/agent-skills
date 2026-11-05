@@ -89,6 +89,14 @@ function runTests() {
     runScript(ALIASES_SCRIPT, `--only cursor --scope project --project "${toPosixPath(tempDir)}"`, { stdio: 'pipe' });
     const aliasDir = path.join(cursorSkillsDir, 's-agent');
     assert(fs.existsSync(aliasDir), 'Alias s-agent should exist after install');
+    // The Claude target also feeds ~/.agents/skills (AI Studio's skill root), so
+    // project scope must carry the wrappers into <project>/.agents/skills too.
+    if (aliasesHelp.includes('s-agent')) {
+      const agentsAlias = path.join(tempDir, '.agents', 'skills', 's-agent', 'SKILL.md');
+      runScript(ALIASES_SCRIPT, `--only claude --scope project --project "${toPosixPath(tempDir)}"`, { stdio: 'pipe' });
+      assert(fs.existsSync(agentsAlias), 'Project /s-agent wrapper should land in .agents/skills');
+      assert(/^name: s-agent$/m.test(fs.readFileSync(agentsAlias, 'utf8')), 'Wrapper name must be the slash command');
+    }
     runScript(ALIASES_SCRIPT, `--uninstall --only cursor --scope project --project "${toPosixPath(tempDir)}"`, { stdio: 'pipe' });
     assert(!fs.existsSync(aliasDir), 'Alias s-agent should be removed after uninstall');
     console.log('  ✓ Test 5 passed.');
@@ -115,6 +123,21 @@ function runTests() {
     assert(!fs.existsSync(ideAlias), 'IDE /s-spec wrapper should be removed');
     assert(!fs.existsSync(cliAlias), 'CLI /s-spec wrapper should be removed');
     console.log('  ✓ Test 5b passed.');
+
+    // Claude also feeds ~/.agents/skills (AI Studio's skill root), so the bare
+    // user-scope target must create the s-* wrappers there without extra flags.
+    const userHome = path.join(tempDir, 'userhome');
+    fs.mkdirSync(userHome, { recursive: true });
+    execSync(`"${BASH_CMD}" "${toPosixPath(ALIASES_SCRIPT)}" --only claude --scope user`, {
+      env: { ...process.env, HOME: userHome },
+      stdio: 'pipe',
+    });
+    for (const root of [path.join(userHome, '.claude', 'skills'), path.join(userHome, '.agents', 'skills')]) {
+      const wrapper = path.join(root, 's-test', 'SKILL.md');
+      assert(fs.existsSync(wrapper), `User-scope /s-test wrapper should exist in ${root}`);
+      assert(/^name: s-test$/m.test(fs.readFileSync(wrapper, 'utf8')), 'Wrapper name must match the slash command');
+    }
+    console.log('  ✓ Test 5c passed.');
 
     // Test 6: Delegation via install-local.sh --uninstall
     console.log('Test 6: Delegation from install-local.sh --uninstall');

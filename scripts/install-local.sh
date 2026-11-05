@@ -113,7 +113,9 @@ user_skills_for() {
     claude) echo "$HOME/.claude/skills" ;;
     codex) echo "$HOME/.codex/skills" ;;
     gemini) echo "$HOME/.gemini/skills" ;;
-    antigravity) echo "$HOME/.gemini/config/plugins/agent-skills/skills" ;;
+    # ~/.agents/skills (not the namespaced plugin catalog): AI Studio and other
+    # Agent Skills harnesses read it, and /s-* wrappers must land where they are discovered.
+    antigravity) echo "$HOME/.agents/skills" ;;
     windsurf) echo "$HOME/.codeium/windsurf/skills" ;;
     opencode) echo "$HOME/.config/opencode/skills" ;;
     copilot) echo "$HOME/.agents/skills" ;;
