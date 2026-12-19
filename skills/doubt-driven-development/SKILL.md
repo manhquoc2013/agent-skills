@@ -105,6 +105,14 @@ CONTRACT: <paste contract>
 
 **Pass ARTIFACT + CONTRACT only. Do NOT pass the CLAIM.** Handing the reviewer your conclusion biases it toward agreement. The reviewer must independently determine whether the artifact satisfies the contract.
 
+#### Abstention for checks the spec cannot settle
+
+Some checks cannot be inferred from the spec: the artifact can satisfy every stated rule and still fail the property the check exists to protect. A reviewer asked to grade one of these returns a confident pass almost every time — a model cannot self-detect a gap it does not perceive. Confidence prompts don't fix it: asking "are you sure?" or "abstain if unsure" barely moves the false-pass rate and misses exactly the cases the protocol is for.
+
+- **Tag at spec time.** When a check's answer cannot be derived from the spec, tag it `backstop` before review. Routing keys on that pre-existing tag, never on the reviewer's self-assessed confidence.
+- **Abstain instead of guessing.** On a `backstop` check, the verifier may pass only with explicit evidence — a wired held-out or property test that actually passes, or directly observed behavior. Symbol presence or wiring is not explicit evidence. Without it, the verifier abstains with `insufficient_spec` and flags the item for a human — never a confident pass. The verifier does not need to name the missing rule; a human writes the held-out test.
+- **Don't over-abstain.** Checks that are inferable from the spec are graded normally; `insufficient_spec` is only for `backstop` checks.
+
 In a harness that supports subagents, the role-based reviewers in `agents/` start with isolated context by design and are usable here — see `agents/` for the roster and per-domain match.
 
 **The adversarial prompt above takes precedence over the persona's default response shape.** Personas like `code-reviewer` are written to produce balanced verdicts with both strengths and weaknesses; doubt-driven needs issues-only output. Paste the adversarial prompt verbatim into the invocation so it overrides the persona's default. If a persona's response shape can't be overridden cleanly, fall back to a generic subagent with the adversarial prompt.
@@ -203,6 +211,8 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 | "The reviewer disagreed so I was wrong" | The reviewer lacks your context — disagreement is information, not verdict. Re-read the artifact, classify, then decide. |
 | "Cross-model is always better" | Cross-model catches blind spots a single model shares with itself, but it adds cost and tool fragility. Offer it every interactive doubt cycle — the user decides whether the artifact warrants it. The agent's job is to surface the choice, not to gate it. |
 | "User said yes once, so I can keep invoking the CLI" | Each invocation is its own authorization. The artifact, the prompt, and the flags change between calls — re-confirm the exact command with the user before every run. |
+| "The verifier said it's sure, so it's fine" | Confidence prompts don't close spec gaps — a model can't self-detect a gap it doesn't perceive. Tag non-inferable checks `backstop` and require explicit evidence or `insufficient_spec`. |
+| "Asking 'are you sure?' will make the reviewer honest" | It barely moves the false-pass rate. Routing must key on the `backstop` tag, not self-judgment. |
 
 ## Red Flags
 
@@ -219,12 +229,16 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 - Falling back silently when an external CLI errors or is missing — surface the failure and let the user redirect
 - Stripping the contract from the reviewer's input
 - Passing the CLAIM to the reviewer (biases toward agreement)
+- A check that cannot be inferred from the spec was graded anyway instead of being tagged `backstop`
+- A `backstop` check passed without a passing held-out/property test or directly observed behavior (it should have abstained with `insufficient_spec`)
+- Using "are you sure?" or a confidence prompt as a substitute for the `backstop` tag
+- An `insufficient_spec` abstention silently converted into a pass
 
 ## Interaction with Other Skills
 
 - **`code-review-and-quality` / `/s-review`**: complementary. `/s-review` is post-hoc PR verdict; doubt-driven is in-flight per-decision. Use both.
 - **`source-driven-development`**: SDD verifies *facts about frameworks* against official docs. Doubt-driven verifies *your reasoning about the artifact*. SDD checks the API exists; doubt-driven checks you used it correctly under the contract.
-- **`test-driven-development`**: TDD's RED step is doubt made concrete — a failing test is a disproof attempt. When TDD applies, that failing test *is* the doubt step for behavioral claims.
+- **`test-driven-development`**: TDD's RED step is doubt made concrete — a failing test is a disproof attempt. When TDD applies, that failing test is the doubt step for behavioral claims only when the RED test was written in a fresh context (independent of the implementation); otherwise the fresh-context review is still required.
 - **`debugging-and-error-recovery`**: when the reviewer surfaces a real failure mode, drop into the debugging skill to localize and fix.
 - **Repo orchestration rules** (`../../references/orchestration-patterns.md`): this skill orchestrates from the main session. A persona calling another persona is anti-pattern B — see Loading Constraints above.
 
@@ -233,10 +247,13 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 After applying doubt-driven development:
 
 - [ ] Every non-trivial decision (per the definition above) was named explicitly as a CLAIM before standing
-- [ ] At least one fresh-context review per non-trivial artifact (a failing test produced by TDD's RED step satisfies this for behavioral claims, per Interaction with Other Skills)
+- [ ] At least one fresh-context review per non-trivial artifact (a failing test from TDD's RED step written in a fresh context satisfies this for behavioral claims; otherwise run the independent review)
 - [ ] The reviewer received ARTIFACT + CONTRACT — NOT the CLAIM, NOT your reasoning
 - [ ] The reviewer's prompt was adversarial ("find issues"), not validating ("is it good")
 - [ ] Findings were classified against the artifact text (not rubber-stamped) using the precedence: contract misread / actionable / trade-off / noise
+- [ ] Checks that cannot be inferred from the spec were tagged `backstop` before review; inferable checks were graded normally and not abstained
+- [ ] No `backstop` check passed without explicit evidence (a passing held-out/property test or directly observed behavior); otherwise the verifier abstained with `insufficient_spec` and flagged it for a human
+- [ ] No "are you sure?" / confidence prompt was used in place of the `backstop` tag
 - [ ] A stop condition was met (trivial findings, 3 cycles, or user override)
 - [ ] In interactive mode, cross-model was **explicitly offered** to the user (regardless of artifact stakes) and the response was acknowledged in the output
 - [ ] In non-interactive mode, cross-model was skipped and the skip was announced

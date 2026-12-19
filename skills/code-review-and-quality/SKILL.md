@@ -7,7 +7,7 @@ description: Conducts multi-axis code review. Use before merging any change. Use
 
 ## Overview
 
-Multi-dimensional code review with quality gates. Every change gets reviewed before merge — no exceptions. Review covers five axes: correctness, readability, architecture, security, and performance.
+Multi-dimensional code review with quality gates. Every change gets reviewed before merge — no exceptions. Review covers five axes: correctness, readability, architecture, security, and performance — plus a cross-cutting UI/UX & accessibility polish pass when the change touches user-facing surfaces.
 
 **The approval standard:** Approve a change when it definitely improves overall code health, even if it isn't perfect. Perfect code doesn't exist — the goal is continuous improvement. Don't block a change because it isn't exactly how you would have written it. If it improves the codebase and follows the project's conventions, approve it.
 
@@ -222,8 +222,8 @@ For each file changed:
 5. Performance: Any bottlenecks under the assumed load?
 ```
 
-**Trace ripple impact outside the diff (Mandatory):**
-A change can easily break code it does not touch. Whenever a signature, export, return type, or shared invariant changes, grep for every caller across the entire codebase:
+**Read the connected code (Mandatory):**
+Review the diff, then the code it touches: callers of every changed function, the functions it calls, and the tests that cover it. A change can easily break code it does not touch. Whenever a signature, export, return type, or shared invariant changes, grep for every caller across the entire codebase:
 ```bash
 git grep -n "<modified_function_or_symbol>"
 ```
@@ -232,6 +232,8 @@ Read the untouched caller files to verify they handle the modified contract. Man
 ### Step 4: Categorize Findings with the 4-Part Structure
 
 Every finding must provide a concrete, reproducible failure scenario. Vague stylistic preferences or ungrounded worries are not valid findings ("this input or condition leads to this specific wrong outcome — no case, no finding").
+
+**Respect recorded shortcuts.** A `shortcut: <limit>, <when to upgrade>` comment that names its limit is a deliberate decision, not a finding — flag it only when the expected load already crosses that limit.
 
 Group findings into three numbered tiers across all categories so the author can easily say "Fix 1 and 3":
 
@@ -427,9 +429,10 @@ For triaging `npm audit` findings and supply-chain risk (typosquatting, compromi
 - [ ] **Approve** — Ready to merge
 - [ ] **Request changes** — Issues must be addressed
 - [ ] **Escalate** — The decision is not the reviewer's to make: conflicting requirements, risk that spans beyond the diff, or acceptance criteria too unclear to judge against
-
-Default stance: reject until proven otherwise — reject until verification evidence exists, not until the change is perfect; the approval standard at the top still applies. Approval rests on evidence generated *in this review* — tests re-run, a build executed, a screen opened — never on the author's word that it passed.
 ```
+
+Default stance: **Request changes** until verification evidence exists — not until the change is perfect; the approval standard at the top still applies. Approval rests on evidence generated *in this review* — tests re-run, a build executed, a screen opened — never on the author's word that it passed.
+
 ## See Also
 
 - For detailed security review guidance, see `../../references/security-checklist.md`
@@ -487,5 +490,6 @@ After review is complete:
 - [ ] Build succeeds
 - [ ] The verification story is documented (what changed, how it was verified)
 - [ ] Dependency upgrades were reviewed against their changelog, isolated per package, and verified by a green suite with the lockfile diff reviewed
+- [ ] Connected code (callers, callees, tests) was read, the expected load was stated, and recorded `shortcut:` limits were respected unless the load crosses them
 
 **Presumptive blockers:** surface and propose the simpler design for each of these; escalate to Required only when the change actively makes structure worse: a refactor that relocates complexity instead of reducing it; a change that pushes a file past the size boundary with no decomposition; feature logic added to a shared module; a near-duplicate of an existing canonical helper; a silent fallback that hides an unclear invariant.

@@ -17,7 +17,7 @@ Write a structured specification before writing any code. The spec is the shared
 - You're about to make an architectural decision
 - The task would take more than 30 minutes to implement
 
-**When NOT to use:** Single-line fixes, typo corrections, or changes where requirements are unambiguous and self-contained.
+**When NOT to use:** Single-line fixes, typo corrections, or changes where requirements are unambiguous and self-contained. Turning the open points of an *existing* document into questions is `document-clarification`; this skill owns authoring a new spec from the clarified requirements.
 
 ## The Gated Workflow
 
@@ -68,8 +68,8 @@ Build order: identity → billing, notifications → reporting
 
 Start with a high-level vision. Ask the human clarifying questions until requirements are concrete.
 
-**Interactive Clarification Modal Gate:**
-In environments supporting interactive dialogs (such as Antigravity IDE with the `ask_question` tool), you **MUST** invoke `ask_question` to render an interactive popup modal with selectable choices and write-in fields to resolve requirements, tech stack choices, and assumptions before drafting the spec document. Do not output plain text questions when interactive modal tools are available.
+**Interactive Clarification Gate:**
+When the harness provides an interactive question capability (selectable choices and a write-in field), use it to resolve requirements, tech stack choices, and assumptions before drafting the spec document. Otherwise, present numbered questions in plain text and wait for answers.
 
 **Drift Pre-check Gate (Preventing Stale Foundations):**
 Before authoring or extending a specification, check for drift against the live codebase:
@@ -120,6 +120,8 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
    - **Ask first:** Database schema changes, adding dependencies, changing CI config
    - **Never do:** Commit secrets, edit vendor directories, remove failing tests without approval
 
+**Prohibition probe.** For each requirement ask: *"What could this silently become that the author would not want?"* Record every genuine must-NOT under `## Prohibitions (must-NOT)` in the spec as a negative acceptance criterion, tagged with its verification tier: `test` (a negative test or lint rule can enforce it mechanically) or `judgment` (only human review can enforce it). Routine engineering items are not prohibitions; if you dismiss a suspected prohibition, record a non-empty reason.
+
 **Spec template:**
 
 ```markdown
@@ -147,6 +149,10 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 - Always: [...]
 - Ask first: [...]
 - Never: [...]
+
+## Prohibitions (must-NOT)
+- [test] [What must never happen — enforced by a negative test or lint rule]
+- [judgment] [What must never happen — enforced by human review]
 
 ## Success Criteria
 [How we'll know this is done — specific, testable conditions]
@@ -272,6 +278,12 @@ Before proceeding to implementation, confirm:
 - [ ] The turn ended after saving the spec; approval came in a later turn
 - [ ] Success criteria are specific and testable
 - [ ] Boundaries (Always/Ask First/Never) are defined
+- [ ] Prohibition probe ran; each must-NOT is tagged `test` or `judgment`, and every dismissal states a reason
 - [ ] The spec is saved to a file in the repository
 - [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
 - [ ] Every module spec traces to a module id in the approved map
+
+## See Also
+
+- `document-clarification` — turning the open points of an existing spec, PRD, or ticket into questions
+- `planning-and-task-breakdown` — the Phase 2 and Phase 3 mechanics this skill delegates to

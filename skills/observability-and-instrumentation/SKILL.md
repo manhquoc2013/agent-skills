@@ -196,6 +196,16 @@ Instrumentation is code; it can be wrong. Before calling the work done, trigger 
 - Follow one request across services in the tracing UI → no broken spans
 - Fire each new alert once (lower the threshold temporarily) → confirm it reaches the right channel and the runbook link works
 
+### 8. Sharing diagnostics: an outbound trust boundary
+
+Exporting telemetry or diagnostics for sharing (a support bundle, a bug-report attachment) is a boundary like logging, with the user on the other side. It is stricter than your internal pipeline: shared output leaves your control entirely.
+
+- **User-initiated, never automatic.** Egress happens only when the user asks for an export. **No phone-home, telemetry vendor, or network egress of any kind** by default.
+- **Allowlist fields.** Emit only an allowlist of fields (e.g. step, event kind, timestamp, trace id, durations) — not whole payloads or assembled records. Prefer enum, numeric, and hash shapes over free text.
+- **An allowlist over keys is not an allowlist over values.** Any retained field that can carry a free-form user string (paths, URLs, names, anything derived from result data) needs scrubbing: home paths → `~`, usernames, emails, token shapes. Pattern scrubbing fails open on the case nobody anticipated — treat it as a safety net, not a guarantee.
+- **User preview before anything is written for sharing.** Show the user a preview/diff of exactly what will be exported and let them confirm. The user — not the redactor — is the last check.
+- **Never claim "fully redacted."** State only which allowlisted fields are included and which scrubs were applied.
+
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -207,6 +217,9 @@ Instrumentation is code; it can be wrong. Before calling the work done, trigger 
 | "Alert on everything important, we'll tune later" | A noisy pager trains people to ignore it. The tuning never happens; the missed real page does. |
 | "User ID as a metric label makes debugging easier" | It also makes your metrics backend fall over. High-cardinality lookups belong in logs and traces. |
 | "Tracing is overkill for our two services" | Two services already means cross-service latency questions logs can't answer. Auto-instrumentation makes the cost trivial. |
+| "It's just a diagnostic bundle, redaction isn't critical" | Shared output leaves your control. Allowlist fields, scrub free-text values, and show the user a preview before export. |
+| "The allowlist covers the keys, so it's safe" | An allowlist over keys is not an allowlist over values — free-text fields still carry user strings. |
+| "We can label the export 'fully redacted'" | Pattern scrubbing fails open. Claim only which allowlisted fields are included and which scrubs were applied. |
 
 ## Red Flags
 
@@ -220,6 +233,10 @@ Instrumentation is code; it can be wrong. Before calling the work done, trigger 
 - Alerts on causes (CPU, memory) paging humans while user-facing error rate is unmonitored
 - Secrets, tokens, or full request bodies appearing in logs
 - "It works on my machine" as the only evidence a production feature is healthy
+- A diagnostic/share export with raw free-text or unscrubbed fields, or no preview before writing
+- Automatic upload, telemetry vendor, or phone-home behavior
+- Claiming an export is "fully redacted" or "anonymized"
+- Treating an allowlist of keys as proof that values are safe
 
 ## Verification
 
@@ -234,5 +251,8 @@ After instrumenting a feature, confirm:
 - [ ] A single request can be followed end-to-end in the tracing UI without broken spans
 - [ ] Every new alert is symptom-based, has a runbook link, and was test-fired once
 - [ ] An induced failure in staging was located via telemetry alone, without reading the source
+- [ ] Any exported/shared diagnostic is user-initiated, uses a field allowlist, scrubs free-text values (paths, usernames, emails, token shapes), and shows the user a preview/diff before writing
+- [ ] No export claims "fully redacted"; it states which allowlisted fields and scrubs it applied
+- [ ] No phone-home, telemetry vendor, or automatic network egress exists
 
 For the at-a-glance version of this list, including the pre-launch instrumentation gate, see `../../references/observability-checklist.md`.

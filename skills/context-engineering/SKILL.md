@@ -201,7 +201,16 @@ Load only the relevant section when working on a specific area.
 
 The context window is not a filing cabinet — it's a working desk. As a session runs, conversation history, tool output, and exploration accumulate. Most of it becomes deadweight. Budget proactively: waiting until the window is full causes abrupt quality drops; managing regularly keeps the agent coherent through long tasks.
 
-**Start trimming at 75% capacity, not 100%.** By the time the window is genuinely full, the model's attention is already fragmented across too many signals. The 75% threshold gives room to compress gracefully rather than cut desperately mid-task.
+**Tiers, not a cliff.** Measure how full the window is and change behavior at band boundaries instead of waiting for it to fill:
+
+| Tier | Usage | Behavior |
+|---|---|---|
+| **PEAK** | 0–30% | Full operations: read full files, include examples, explore freely. |
+| **GOOD** | 30–50% | Normal operations: prefer targeted reads and summaries, delegate heavy exploration. |
+| **DEGRADING** | 50–70% | Economize: summaries instead of full reads, minimal inlining, warn the user. |
+| **POOR** | 70%+ | Emergency: stop starting new work; no new reads unless critical. |
+
+**Take a checkpoint as soon as you enter DEGRADING** — persist the task state described under Restartable Session Boundaries so a fresh session can continue. At POOR, stop starting new work in this session. Waiting until the window is full causes abrupt quality drops.
 
 ### What to cut first
 
@@ -251,6 +260,17 @@ For richer context, use Model Context Protocol servers:
 | **PostgreSQL** | Direct database schema and query results |
 | **Filesystem** | Project file access and search |
 | **GitHub** | Issue, PR, and repository context |
+
+### Audit MCP schema cost before long work
+
+Every enabled MCP server injects its tool schemas into **every turn**, whether or not you call it. A handful of unused heavyweight servers can cost 20k+ tokens per turn each — often dwarfing anything else you can save. Before a long task or a fan-out, disable servers this work does not need:
+
+- **Browser / UI tools** when the task has no UI work.
+- **Platform-specific tools** that are not needed for this task.
+- **Cross-project or stale servers** left enabled from a previous project.
+- **Duplicate or shadow servers** offering overlapping tools — keep one.
+
+Each disabled server removes its schema from every subsequent turn for the rest of the session. The toggle lives in the harness or MCP configuration, not in project context files; re-enable only the servers the task uses.
 
 ## Confusion Management
 
@@ -323,7 +343,7 @@ This catches wrong directions before you've built on them. It's a 30-second inve
 | Missing examples | Agent invents a new style instead of following yours | Include one example of the pattern to follow |
 | Implicit knowledge | Agent doesn't know project-specific rules | Write it down in rules files — if it's not written, it doesn't exist |
 | Silent confusion | Agent guesses when it should ask | Surface ambiguity explicitly using the confusion management patterns above |
-| Context cliff | Waiting until the window is full before managing it — attention fragments and output quality drops abruptly at the limit | Start trimming at 75% capacity; compress rather than cut |
+| Context cliff | Waiting until the window is full before managing it — attention fragments and output quality drops abruptly at the limit | Start trimming in the DEGRADING tier (50–70%); checkpoint at DEGRADING and stop new work at POOR; compress rather than cut |
 
 ## Common Rationalizations
 
@@ -333,6 +353,7 @@ This catches wrong directions before you've built on them. It's a 30-second inve
 | "I'll just correct it when it goes wrong" | Prevention is cheaper than correction. Upfront context prevents drift. |
 | "More context is always better" | Research shows performance degrades with too many instructions. Be selective. |
 | "The context window is huge, I'll use it all" | Context window size ≠ attention budget. Focused context outperforms large context. |
+| "MCP tools only cost anything when I call them" | Enabled servers inject their schemas on every turn whether you call them or not. Disable unused ones before long work. |
 
 ## Red Flags
 
@@ -342,6 +363,8 @@ This catches wrong directions before you've built on them. It's a 30-second inve
 - Agent quality degrades mid-task as the conversation grows — failed attempts, replaced drafts, and verbose tool output are not being trimmed
 - No rules file exists in the project
 - External data files or config treated as trusted instructions without verification
+- MCP servers left enabled that this task never calls — they tax every turn
+- Work continues past the DEGRADING tier without a checkpoint
 
 ## Verification
 
@@ -353,3 +376,5 @@ After setting up context, confirm:
 - [ ] Context is refreshed when switching between major tasks
 - [ ] During long sessions, context is actively managed: failed attempts and replaced drafts removed, live error and task definition protected
 - [ ] Task-critical content (current error, active constraint) is positioned last in context, not buried under background material
+- [ ] Unused MCP servers are disabled before long work (per-turn schema cost audited)
+- [ ] Context usage is tracked against the PEAK/GOOD/DEGRADING/POOR tiers, and a checkpoint is taken when degrading

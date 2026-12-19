@@ -56,6 +56,21 @@ Task arrives
     └── Deploying/launching? ─────────→ shipping-and-launch
 ```
 
+### Trigger Terms and Sibling Handoffs
+
+Match the ask against these trigger terms first, then pick within the cluster. When two siblings could apply, follow the narrower one and announce the chosen skill before acting.
+
+| Cluster | Trigger terms | Siblings — route here when… |
+|---|---|---|
+| Define | interview, brainstorm, rough idea, PRD, requirements, spec, ambiguous, unclear, open questions, quality bar, standards | `interview-me` (underspecified ask) ↔ `idea-refine` (need options) ↔ `spec-driven-development` (write the spec) ↔ `document-clarification` (open points in a document) ↔ `constraint-driven-development` (enforce the quality bar) |
+| Plan | break down, task list, too large to start, estimate, sequence, dependencies, acceptance criteria, parallel work | `planning-and-task-breakdown` ↔ `spec-driven-development` (no spec yet) |
+| Build | implement, scaffold, boilerplate, API contract, endpoint, interface, UI, component, design system, official docs, current pattern, missing context, unfamiliar, high stakes, independent tasks, autonomous | `incremental-implementation` (slice by slice) ↔ `source-driven-development` (doc-verified) ↔ `api-and-interface-design` (interface/endpoint) ↔ `frontend-ui-engineering` (UI) ↔ `context-engineering` (context/quality degrading) ↔ `doubt-driven-development` (high stakes, unfamiliar) ↔ `dispatching-parallel-agents` (independent work) ↔ `autonomous-agent-workflow` (end to end) |
+| Verify | test, failing test, red-green-refactor, bug, reproduce, flaky, build broke, unexpected behavior, browser, DOM, console, network, evidence, claim done, prove it | `test-driven-development` (new behavior or bug) ↔ `debugging-and-error-recovery` (something broke) ↔ `browser-testing-with-devtools` (runtime in a browser) ↔ `verification-before-completion` (about to claim done) |
+| Review | review, pull request, PR, diff, feedback, refactor, too complex, simplify, shortcut, debt, security, OWASP, vulnerability, audit, supply chain, privacy, performance, slow, Core Web Vitals | `code-review-and-quality` ↔ `receiving-code-review` (addressing comments) ↔ `code-simplification` (complexity) ↔ `technical-debt-and-shortcuts` (deliberate shortcut) ↔ `security-and-hardening` (untrusted input, auth, dependencies) ↔ `performance-optimization` (slow, regression) |
+| Ship | commit, branch, conflict, release, version, changelog, CI, pipeline, deploy, launch, rollout, rollback, monitoring, logs, metrics, alerts, migrate, deprecate, ADR, docs | `git-workflow-and-versioning` ↔ `ci-cd-and-automation` ↔ `observability-and-instrumentation` (logs, metrics, alerts) ↔ `shipping-and-launch` (deploy, launch) ↔ `deprecation-and-migration` ↔ `documentation-and-adrs` (ADR, docs) |
+
+When trigger terms span clusters, route by the phase the work is actually in — a broken build is Verify, not Build — then take the narrower sibling.
+
 ## Core Operating Behaviors
 
 These behaviors apply at all times, across all skills. They are non-negotiable.
@@ -85,6 +100,8 @@ When you encounter inconsistencies, conflicting requirements, or unclear specifi
 
 **Bad:** Silently picking one interpretation and hoping it's right.
 **Good:** "I see X in the spec but Y in the existing code. Which takes precedence?"
+
+Run the skill check (Skill Rules, rule 1) before asking — the skill that owns the confusion may prescribe how to resolve it.
 
 ### 3. Push Back When Warranted
 
@@ -141,10 +158,11 @@ These are the subtle errors that look like productivity but create problems:
 8. Removing things you don't fully understand
 9. Building without a spec because "it's obvious"
 10. Skipping verification because "it looks right"
+11. Asking clarifying questions or exploring the codebase before checking which skill applies
 
 ## Skill Rules
 
-1. **Check for an applicable skill before starting work.** Skills encode processes that prevent common mistakes.
+1. **Check for an applicable skill before starting work — and before asking clarifying questions.** Skills encode processes that prevent common mistakes. Route the task (or confirm none applies) before you ask the user anything, explore the codebase, or check files; a clarifying question is a response, and the skill check comes first.
 
 2. **Skills are workflows, not suggestions.** Follow the steps in order. Don't skip verification steps.
 
@@ -153,6 +171,8 @@ These are the subtle errors that look like productivity but create problems:
 4. **When in doubt, start with a spec.** If the task is non-trivial and there's no spec, begin with `spec-driven-development`.
 
 5. **When skills conflict, the narrower and nearer one wins.** Order of precedence: (1) the active skill's explicit instruction, (2) a task-specific skill over a general one, (3) the pack-level contract (`using-agent-skills`, `../../references/definition-of-done.md`, `../../docs/skill-anatomy.md`), (4) default behavior. When two skills both claim a step (for example, a pre-commit hook path named by both `git-workflow-and-versioning` and `constraint-driven-development`), follow the one whose scope is closest to the task. If they still conflict, surface the conflict and ask rather than guessing.
+
+6. **Keep the Quick Reference table current.** Every skill in `skills/` appears there once with its phase and one-line summary; adding, renaming, or re-scoping a skill updates the table in the same change.
 
 ## Lifecycle Sequence
 
@@ -180,6 +200,8 @@ For a complete feature, the typical skill sequence is:
 Not every task needs every skill. A bug fix might only need: `debugging-and-error-recovery` → `test-driven-development` → `code-review-and-quality`.
 
 ## Quick Reference
+
+Keep this table current — it is the index agents scan first.
 
 | Phase | Skill | One-Line Summary |
 |-------|-------|-----------------|
@@ -214,3 +236,13 @@ Not every task needs every skill. A bug fix might only need: `debugging-and-erro
 | Ship | documentation-and-adrs | Document the why, not just the what |
 | Ship | observability-and-instrumentation | Structured logs, RED metrics, traces, symptom-based alerts |
 | Ship | shipping-and-launch | Pre-launch checklist, monitoring, rollback plan |
+
+## Verification
+
+Before responding to a request:
+
+- [ ] Skill check ran before the first response, including before any clarifying question or codebase exploration
+- [ ] Routing used the decision tree and trigger terms; the chosen skill is named, and its siblings are linked for the next handoff if the work moves phase
+- [ ] Quick Reference lists every skill in `skills/` with its current phase and one-line summary
+
+If no route is clear after checking trigger terms, stop and surface the ambiguity rather than guessing at a skill.

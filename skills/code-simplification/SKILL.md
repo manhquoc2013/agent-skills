@@ -32,6 +32,10 @@ Mode preferences persist via `~/.config/agent-skills/config.json` (`{"defaultMod
 - Accessibility (labels, ARIA tags, keyboard navigation).
 - Explicit requirements the user asked for.
 
+### Recording Deliberate Shortcuts
+
+When you keep a simpler option that has a known limit, record the limit with the `shortcut:` marker convention owned by `technical-debt-and-shortcuts` (`// shortcut: <the limit>, <when to upgrade>`). An unmarked shortcut reads as an oversight; a marked one is a decision a reviewer can accept or upgrade when the stated limit is crossed. The scanner and ledger live in `technical-debt-and-shortcuts`.
+
 ---
 
 ## The 6-Rung Ladder
@@ -353,6 +357,7 @@ function UserBadge({ user }: Props) {
 | "This abstraction might be useful later" | Don't preserve speculative abstractions. If it's not used now, it's complexity without value. Remove it and re-add when needed. |
 | "The original author must have had a reason" | Maybe. Check git blame — apply Chesterton's Fence. But accumulated complexity often has no reason; it's just the residue of iteration under pressure. |
 | "I'll refactor while adding this feature" | Separate refactoring from feature work. Mixed changes are harder to review, revert, and understand in history. |
+| "We'll clean up the shortcut when there's time" | Time won't tell you when. Write `shortcut: <limit>, <when to upgrade>` so the trigger for upgrading is explicit. |
 
 ## Red Flags
 
@@ -364,6 +369,7 @@ function UserBadge({ user }: Props) {
 - Batching many simplifications into one large, hard-to-review commit
 - Refactoring code outside the scope of the current task without being asked
 - A simplification that changes behavior "because the behavior was wrong" — that's a bug fix, separate it
+- A shortcut with a known limit left unmarked, or a `shortcut:` comment whose limit the code already crosses
 
 ## Verification
 
@@ -378,3 +384,5 @@ After completing a simplification pass:
 - [ ] No error handling was removed or weakened
 - [ ] No dead code was left behind (unused imports, unreachable branches)
 - [ ] A teammate or review agent would approve the change as a net improvement
+- [ ] Every deliberate shortcut carries a `shortcut: <limit>, <when to upgrade>` comment
+- [ ] None of the never-cut items were removed (trust-boundary validation, data-loss error handling, security, accessibility)

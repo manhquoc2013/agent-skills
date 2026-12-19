@@ -7,38 +7,47 @@
  *   # shortcut: <ceiling>, <upgrade-trigger>
  *   /* shortcut: <ceiling>, <upgrade-trigger> * /
  *
- * Also supports legacy 'ponytail:' markers.
+ * Also supports legacy 'ponytail:' markers and 'TODO(debt):' markers, each
+ * with a //, #, or /* ... * / comment prefix. A plain 'TODO:' or 'TODO(debt)'
+ * without the trailing colon is not a marker.
  * Flags any marker lacking an upgrade trigger as a 'no-trigger' rot risk.
  */
 
 'use strict';
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 
+// POSIX ERE for `git grep -E`: #, //, or /* comment prefix, then shortcut:,
+// ponytail:, or TODO(debt):. Passed as an argv element (never through a shell)
+// so the pattern survives Windows cmd.exe unchanged.
+const DEFAULT_PATTERN = '(#|//|/[*])[[:space:]]*(shortcut|ponytail|TODO\\(debt\\)):';
+
 function scanMarkers(customPattern) {
-  const pattern = customPattern || '(#|//|/[*])\\s*(shortcut|ponytail):';
+  const pattern = customPattern || DEFAULT_PATTERN;
   let stdout = '';
 
   try {
-    stdout = execSync(
-      `git grep --no-index --exclude-standard -nE '${pattern}'`,
+    stdout = execFileSync(
+      'git',
+      ['grep', '--no-index', '--exclude-standard', '-nE', pattern],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }
     );
   } catch (err) {
     // git grep exits with 1 when no matches are found
     if (err.status === 1) return [];
-    // If git is unavailable or errors, return empty
-    return [];
+    // git unavailable or any other failure: surface it instead of reporting
+    // a clean ledger.
+    throw new Error(`scan-debt: git grep failed: ${err.message}`);
   }
 
   const lines = stdout.trim().split('\n').filter(Boolean);
   const results = [];
 
-  const markerRegex = /(?:#|\/\/|\/\*)\s*(?:shortcut|ponytail):\s*(.+)/i;
+  const markerRegex = /(?:#|\/\/|\/\*)\s*(?:(?:shortcut|ponytail):|TODO\(debt\):)\s*(.+)/i;
 
   for (const line of lines) {
     const firstColon = line.indexOf(':');
@@ -148,7 +157,13 @@ if (require.main === module) {
     }
   }
 
-  const results = scanMarkers(customQuery);
+  let results;
+  try {
+    results = scanMarkers(customQuery);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
 
   if (jsonOutput) {
     console.log(JSON.stringify(results, null, 2));

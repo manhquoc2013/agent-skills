@@ -74,6 +74,18 @@ If you can't name the trust boundaries for a feature, you're not ready to secure
 - **Never store sessions in client-accessible storage** (localStorage for auth tokens)
 - **Never expose stack traces** or internal error details to users
 
+## Rigor Tiers (OWASP ASVS Levels)
+
+Choose a rigor tier before hardening. It sets how each named threat is disposed of and how deeply a mitigation is verified; higher tiers are supersets of lower ones.
+
+| Tier | Scope | Severity → disposition | Verification depth |
+|---|---|---|---|
+| **L1 — Opportunistic (default)** | Primary trust boundaries and high-impact components | Mitigate critical/high. Mitigate medium on a primary trust boundary; otherwise accept with a documented rationale. Accept low with a rationale; transfer when third-party responsibility. | Confirm each declared mitigation is **present** in the cited file (grep-level check: the call exists). |
+| **L2 — Standard** | All applicable STRIDE categories for every in-scope component | Mitigate medium and above. Every accept carries explicit documented rationale for this context. | Confirm the mitigation **addresses the threat vector** and sits at the correct trust boundary — a login check in the wrong layer closes nothing. |
+| **L3 — Comprehensive** | Exhaustive STRIDE across all components; defense-in-depth for critical threats | Mitigate all threats except those explicitly accepted with documented sign-off; multiple independent controls for critical threats. | Trace data flow end-to-end, check edge cases and ordering, and confirm no alternate code path or parameter manipulation bypasses the mitigation. |
+
+State the tier you are applying. Default to L1; raise it when the user, the spec, or the value of the asset calls for it.
+
 ## Hardening Controls
 
 The rules below are the workflow; a concrete implementation of each lives in [references/hardening-patterns.md](references/hardening-patterns.md). Open the section you need when you reach that code, not before.
@@ -138,6 +150,7 @@ Pattern: [Secrets management](references/hardening-patterns.md#secrets-managemen
 2. **Block dependency scripts before first execution.** Bootstrap with scripts disabled or a documented fail-closed policy, inspect the pending script source, approve only the minimum, commit the policy, then verify with a clean frozen/immutable install. Never blanket-approve.
 3. **Run the native audit against the committed lockfile before every release.** Triage critical/high by **reachability** (runtime, build, test, deploy paths) and fix availability. Never apply forced remediation (`npm audit fix --force` or equivalent) automatically, since forced fixes may cross declared dependency ranges; preview, read changelogs, test each upgrade. Document every deferral with a reason and a review date.
 4. **Audits only match known advisories.** They do not catch a newly malicious or typosquatted package (`cross-env` vs `crossenv`). Review new dependencies, lockfile diffs, and script-policy changes together: ownership, maintenance, release age, provenance, transitive graph. Verify registry signatures where supported (`npm audit signatures`, `pnpm audit signatures`) and treat their absence as a signal to investigate, not automatic proof of compromise (A06, LLM03).
+5. **Gate package legitimacy before any install.** A package name typed from memory may be hallucinated or slopsquatted. Before recommending or installing a new package, record the registry, whether the package exists there, its age, download/source signals, a legitimacy verdict, and the disposition. A package confirmed only through search is `assumed`, not trusted; a suspicious or non-existent name is removed. Unverified or suspicious packages get a human verification checkpoint before execution. If an install fails, stop for human verification — never auto-substitute a similarly named package.
 
 Triage decision tree: [Dependency audit triage](references/hardening-patterns.md#dependency-audit-triage). Manager matrix and install-script gate: `../../references/security-checklist.md`.
 
@@ -189,6 +202,8 @@ Before sign-off, walk `../../references/security-checklist.md`: it covers authen
 | "Threat modeling is overkill here" | Five minutes of "how would I attack this?" prevents the design flaws no control can patch later. |
 | "It's just LLM output, it's only text" | That "text" can be a SQL statement, a script tag, or a shell command. Treat it like any untrusted input. |
 | "The audit passed, so the dependency is safe" | Audits match known advisories. They do not detect a newly malicious package or make unreviewed install scripts safe to execute. |
+| "The install failed — let me try the other spelling" | A failed install is a stop-and-verify moment. Auto-substituting a similar name is how a typo or slopsquatting attack lands; verify the package with a human. |
+| "Every threat gets the same rigor" | Uniform rigor either over-spends on low-risk surfaces or under-checks critical ones. Pick an ASVS tier and dispose of and verify each threat at that tier's depth. |
 | "Collect it now, we might need it later" | Data you don't hold can't be breached, subpoenaed, or mis-deleted. "Might need it" is breach scope, not a purpose. |
 | "We'll handle deletion requests manually" | Manual erasure misses backups, caches, and analytics copies. If the schema can't find a user's data, you can't honor the request — design for it. |
 | "Compliance is legal's problem, not ours" | Export, deletion, retention, and consent are schema and code. Legal can't bolt them on after you've smeared PII across ten systems. |
@@ -203,6 +218,8 @@ Before sign-off, walk `../../references/security-checklist.md`: it covers authen
 - No rate limiting on authentication endpoints, or an in-memory limiter in front of more than one instance
 - Stack traces or internal errors exposed to users
 - Dependencies with known critical vulnerabilities, competing lockfiles at one installation boundary, non-reproducible installs, or blanket-approved scripts
+- Package name typed from memory, or auto-substituted after a failed install, without registry, existence, age, and download verification
+- Threats accepted with no recorded rationale, or mitigations verified only by assuming the control exists
 - Server fetches user-supplied URLs without an allowlist (SSRF)
 - LLM/model output passed into a query, the DOM, a shell, or `eval`
 - Secrets, PII, or the full system prompt placed inside an LLM context window
@@ -215,6 +232,9 @@ Before sign-off, walk `../../references/security-checklist.md`: it covers authen
 After implementing security-relevant code:
 
 - [ ] The native audit has no unmitigated reachable critical/high findings; CI preserves the authoritative lockfile and blocks unreviewed dependency scripts
+- [ ] Rigor tier (ASVS L1/L2/L3) stated, each threat's disposition matches the tier's severity rule, and verification depth matches the tier
+- [ ] New packages passed the legitimacy gate (registry, existence, age, download/source signals, verdict, disposition recorded); unverified or suspicious packages were held for human verification
+- [ ] No dependency was auto-substituted after a failed install
 - [ ] No secrets in source code or git history
 - [ ] All user input validated at system boundaries
 - [ ] Destructive filesystem operations resolve symlinks, then verify allowlisted root, minimum depth, and ownership before running

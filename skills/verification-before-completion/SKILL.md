@@ -21,16 +21,17 @@ Evidence before claims, always. The moment you report work as complete, passing,
 ## Critical Rules
 
 - Never claim a check passed without running it yourself this session and reading its output — the command output is the evidence, not your memory of it.
-- Never treat a previous run, a delegate's report, or "it should pass" as evidence.
+- Never treat a previous-session run, a delegate's report, or "it should pass" as evidence.
 - Never express satisfaction or completion ("done", "fixed", "passes") before the verification step has run.
 - The implementer's own verification is a working check, never the closing one — see `../../references/definition-of-done.md`.
+- Stop conditions must be checkable by something other than the agent's own claim — a check the agent writes and grades itself can always pass.
 
 ## Process
 
 Before claiming any status:
 
 1. **Identify** the command that proves the claim.
-2. **Run** the full command — fresh, complete, in this session.
+2. **Run** the full command — fresh, complete, in this session. A cached result is acceptable only when it was recorded in this session and `git status` shows the working tree unchanged since; otherwise re-run.
 3. **Read** the output: exit code, failure counts, the lines that matter.
 4. **Verify** the output confirms the claim.
    - If NO: state the actual status with the evidence you have.
@@ -48,6 +49,16 @@ Before claiming any status:
 | Regression test works | Red-green cycle: fails without the fix, passes with it | The test passing once |
 | Delegate completed the work | The diff, read by you | The delegate's report |
 | Requirements met | Each requirement checked against the artifact | "Tests pass" alone |
+
+## How to State a Claim
+
+| Claim | ✅ State it with | ❌ Never |
+|---|---|---|
+| Tests | `[test command]` → 34/34 pass, then "All tests pass" | "Should pass now" / "Looks correct" |
+| Regression test | Write → run (pass) → revert fix → run (must fail) → restore → run (pass) | "I've written a regression test" |
+| Build | `[build command]` → exit 0, then "Build passes" | "Linter passed" |
+| Requirements | Re-read the plan → checklist → verify each item → report gaps or completion | "Tests pass, phase complete" |
+| Delegated work | Agent reports success → read the VCS diff → re-run checks → report actual state | "The agent said it's done" |
 
 ## Common Rationalizations
 
@@ -73,10 +84,21 @@ Before claiming any status:
 
 Before declaring this skill satisfied:
 
-- [ ] The claim is stated only after the fresh command run, with its output cited
+- [ ] The claim is stated only after the command run, with its output cited — a fresh run, or a same-session cached run whose working tree is unchanged
 - [ ] The evidence matches the claim (a test run for a test claim, not a lint run)
 - [ ] Unverified work, if any, is reported as unverified
 - [ ] If any check cannot be evidenced: stop and state the actual status — never smooth it over
+
+### When someone else finishes
+
+Verify as a skeptical reviewer — reject unless the evidence is strong:
+
+- [ ] **Scope:** only the relevant files changed; no unrelated edits
+- [ ] **Intent:** the change addresses the stated target, not a different problem
+- [ ] **Tests:** you ran the checks yourself and can cite the command and an output snippet
+- [ ] **No cheating:** no disabled tests, skipped assertions, or commented-out checks
+- [ ] **Residual risk:** for medium or higher risk, recommend human review even if tests pass
+- [ ] If scope, intent, or tests fail: reject with specific reasons and the next step — never approve on the report alone
 
 ## See Also
 

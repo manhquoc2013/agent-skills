@@ -223,6 +223,40 @@ Unlike the numbered dimensions, the floor has no de facto tool of its own, so an
 
 A bar made entirely of the third kind is worth less than one with an outside opinion in it. Check that at least one external constraint is present.
 
+### The Gate File: a Machine-Enforced Twin
+
+Prose in `CONSTRAINTS.md` is what an agent reads; an autonomous loop needs a policy it cannot argue past. Keep a machine-readable gate file next to it (for example `gate.yaml`) that a small checker reads before an action:
+
+```yaml
+# Machine-readable twin of the CONSTRAINTS.md guard rails — keep in sync.
+version: 1
+
+denylist:                 # never auto-edit without human approval
+  - "**/.env"
+  - "**/.env.*"
+  - "**/secrets/**"
+  - "**/credentials/**"
+  - "**/*_key*"
+  - "**/*_secret*"
+  - "**/.terraform/**"
+  - "**/k8s/production/**"
+  - "**/migrations/**"    # unless an explicit migration change
+  - "**/auth/**"
+  - "**/payments/**"
+  - "**/billing/**"
+
+maxFiles: 10              # any change touching more files escalates
+
+autoMergeAllowlist:       # default is no auto-merge
+  - "docs/**"
+  - "**/*.md"
+  - "**/*.test.*"
+```
+
+- **The checker enforces it mechanically**, not by asking the agent to remember the denylist. It takes the action type and the changed paths, exits `0` to proceed and a distinct escalate code (e.g. `2`) when a path is denied, the file count exceeds `maxFiles`, or an auto-merge falls outside the allowlist — the same convention your other gates use, so control scripts can chain them.
+- **A drift check keeps prose and gate file in sync.** Compare the denylist and allowlist sections of `CONSTRAINTS.md` with the gate file and report any divergence. Never rewrite either file: which side is correct is a human call.
+- **Denylist beats allowlist, and auto-merge stays off by default.** An allowlist only ever covers trivial, non-behavioral changes such as docs and tests.
+
 ### Step 7: Ratchets, when you don't have a number
 
 Set 80% coverage on a codebase at 62% and you get a red build forever, then a team that learns to ignore red builds.
@@ -271,6 +305,7 @@ Most projects should stop at 2. Move to 3 when you're maintaining more than abou
 | "This will slow the agent down" | Only if you put slow checks in the fast loop. That's a placement error, not an argument against constraints |
 | "I'll remember what our standards are" | The agent won't, and it's writing most of the code |
 | "Constraints will block us shipping" | An exception with an owner and a date unblocks you. Deleting the constraint unblocks everyone forever |
+| "The agent reads CONSTRAINTS.md, so that's the gate" | Prose is advisory to a loop under pressure. Encode the denylist, `maxFiles`, and auto-merge rules in a gate file a checker enforces. |
 
 ## Red Flags
 
@@ -286,6 +321,8 @@ Stop and reconsider if you notice:
 - The agent proposed relaxing a threshold instead of fixing the code
 - Slow checks landed in the edit loop and someone has started passing `--no-verify`
 - Nobody has opened `CONSTRAINTS.md` since it was written
+- A safety rule exists only in prose while an autonomous loop is allowed to edit files
+- `CONSTRAINTS.md` and the gate file have diverged, or the drift check rewrites one side silently
 
 ## Verification
 
@@ -300,6 +337,8 @@ The skill was applied correctly when:
 - [ ] Exceptions have an owner and an expiry date
 - [ ] `AGENTS.md` or `CLAUDE.md` points at the file
 - [ ] A trial run on the current branch produces no failures the user disagrees with
+- [ ] The gate file encodes the path denylist, `maxFiles`, and auto-merge allowlist, and a checker enforces it mechanically
+- [ ] A drift check compares `CONSTRAINTS.md` with the gate file and reports divergence without rewriting either
 
 ## See Also
 

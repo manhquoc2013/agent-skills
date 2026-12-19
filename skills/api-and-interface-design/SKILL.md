@@ -216,6 +216,27 @@ Never let the second caller through because the first "seems stuck". A stalled a
 
 **Set retention from the longest retry chain**, not from disk cost. Keys must outlive every path that can re-deliver the same intent, including a dead-letter queue replayed a week later and any provider dispute window. A 24-hour key TTL behind a 7-day DLQ is a duplicate waiting to happen.
 
+### 7. Full Coverage by Default, Opt-Out Explicitly
+
+"We integrated the API" too often means "we integrated whatever the first use case touched." Every capability you did not build becomes an invisible hole, and nobody decided the gap was acceptable because nobody enumerated it. Before calling an integration done, list the whole API surface and record a decision for each capability:
+
+```markdown
+# API Coverage — <service>
+
+> Full coverage by default. Opt-outs are explicit, reasoned decisions.
+
+| capability | decision | reason |
+|---|---|---|
+| search | INTEGRATE | |
+| playlists | INTEGRATE | |
+| skip | OPT-OUT | not needed yet — tracked for follow-up |
+```
+
+- **`INTEGRATE` is the default.** Every capability starts there; the matrix is the subtraction record.
+- **Every `OPT-OUT` carries a one-line reason** (`not needed`, `not needed yet`, `explicitly out of scope`). An opt-out without a reason is an undecided hole.
+- **No external API? Say so with a reason:** `No external API integration: <reason>`. A reasoned declaration is a decision, not a bypass.
+- **A second integration for the same need starts from full coverage again** — never silently inherit the first integration's opt-outs.
+
 ## REST API Patterns
 
 ### Resource Design
@@ -336,6 +357,7 @@ function getTask(id: TaskId): Promise<Task> { ... }
 | "Accepting the Idempotency-Key header is enough" | The header is the contract; storing the key against the result is the implementation. A key you accept but don't honour tells the client retrying is safe when it isn't. |
 | "Our queue guarantees exactly-once delivery" | No queue does across a consumer crash — the broker's ack and your side effect are not in one transaction. Design for at-least-once with idempotent processing. |
 | "Duplicate requests are rare" | They're *correlated*. Retries spike exactly when a dependency is degraded — the moment duplicates are most likely and most expensive. |
+| "We integrated the API" | That usually means "the first use case's path". Enumerate every endpoint or capability and mark each `INTEGRATE` or `OPT-OUT` with a reason. |
 
 ## Red Flags
 
@@ -350,6 +372,7 @@ function getTask(id: TaskId): Promise<Task> { ... }
 - An idempotency key derived from a UUID, timestamp, or anything else regenerated per attempt
 - The same key accepted with a different request body, silently returning the first response
 - A key retention window shorter than the longest path that can re-deliver the request
+- Capabilities with no decision in the coverage matrix, or an `OPT-OUT` with no reason
 
 ## Verification
 
@@ -367,3 +390,5 @@ After designing an API:
 - [ ] A reused key with a different payload fails loudly rather than replaying the wrong response
 - [ ] The in-flight-duplicate response is a deliberate choice (409, wait, or 202) rather than whatever falls out
 - [ ] Key retention outlives the longest retry path, including dead-letter replay
+- [ ] A coverage matrix lists every endpoint or capability as `INTEGRATE` or `OPT-OUT` (or declares `No external API integration: <reason>`)
+- [ ] Every `OPT-OUT` carries a one-line reason; no capability is left undecided

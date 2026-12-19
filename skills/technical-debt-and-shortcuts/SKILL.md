@@ -1,6 +1,6 @@
 ---
 name: technical-debt-and-shortcuts
-description: Tracks deliberate shortcuts and technical debt across the codebase. Use when marking intentional deferrals or temporary shortcuts, scanning for technical debt, auditing shortcut ceilings, preventing forgotten shortcuts from rotting, or running /s-debt.
+description: Tracks deliberate shortcuts and technical debt across the codebase. Use when marking intentional deferrals or temporary shortcuts, scanning for technical debt, auditing shortcut markers, ceilings, and upgrade triggers, compiling the debt ledger, auditing shortcut hygiene during code review, preventing forgotten shortcuts from rotting, or running /s-debt.
 ---
 
 # Technical Debt and Shortcuts
@@ -37,7 +37,7 @@ Every deliberate shortcut must be marked with a single-line comment specifying b
 /* shortcut: <ceiling / operational limit>, <upgrade trigger> */
 ```
 
-*(Legacy markers using `ponytail:` or `TODO(debt):` are recognized by scanners for compatibility).*
+*(Legacy markers using `ponytail:` or `TODO(debt):` are recognized by scanners for compatibility. `TODO(debt):` takes the same comment prefixes (`//`, `#`, `/* ... */`) and requires the trailing colon — a plain `TODO:` or `TODO(debt)` is not a marker).*
 
 ### Good vs. Bad Markers
 
@@ -54,22 +54,27 @@ Every deliberate shortcut must be marked with a single-line comment specifying b
 
 ### Step 1: Scan the Codebase
 
-Scan all tracked source files, respecting `.gitignore` and skipping vendor or build directories:
+Scan all tracked source files, respecting `.gitignore` and skipping vendor or build directories. The scanner ships as repo-root tooling — run the shell wrapper, or the Node CLI directly for JSON output:
 
 ```bash
-git grep --no-index --exclude-standard -nE '(#|//|/[*]) ?(shortcut|ponytail):'
-```
-
-Alternatively, run the dedicated project command:
-```bash
-/s-debt
-# or via script:
 bash scripts/scan-debt.sh
+# or, machine-readable JSON:
+node scripts/scan-debt.js --json
 ```
+
+`/s-debt` invokes this skill. If the wrapper or Node is unavailable, run the same search as raw `git grep`:
+
+```bash
+git grep --no-index --exclude-standard -nE '(#|//|/[*])[[:space:]]*(shortcut|ponytail|TODO\(debt\)):'
+```
+
+Both forms match `shortcut:`, `ponytail:`, and `TODO(debt):` after a `//`, `#`, or `/*` comment prefix.
 
 ### Step 2: Categorize and Inspect Ceilings
 
-For each discovered marker:
+First, discard false positives. The scanner excludes the paths that legitimately describe the convention (`skills/technical-debt-and-shortcuts`, `scripts/scan-debt*`, `knowledges/`, `docs/references/`), but a raw `git grep` still hits them, and prose elsewhere (READMEs, command docs, code comments) can hit too. Drop any scan hit that merely **mentions** the convention rather than marking code — such as documentation explaining the marker syntax, or the English word "keyboard shortcut". Only actual marker comments belong in the ledger.
+
+For each remaining marker:
 1. **Identify the ceiling**: What input size, user count, or architectural state causes this shortcut to fail?
 2. **Identify the upgrade trigger**: Has this trigger been reached by recent changes or expected load?
    - If the expected load **now crosses the ceiling**, elevate this immediately to a **Must Fix** issue.
@@ -78,7 +83,7 @@ For each discovered marker:
 
 ### Step 3: Compile the Debt Ledger
 
-Generate a structured debt ledger grouped by file:
+Generate a structured debt ledger grouped by file. Attach an optional **Owner** to each row from `git blame -L<line>,<line> -- <file>` (the author of the commit that introduced the marker) so accountability is attached to each row; omit it when blame is unavailable or the line is uncommitted.
 
 ```markdown
 # Technical Debt Ledger: [Project Name]
@@ -89,12 +94,14 @@ Generate a structured debt ledger grouped by file:
 - **Line 42**: In-memory Map for active sessions.
   - **Ceiling**: Up to 10k concurrent sessions on a single instance.
   - **Upgrade Trigger**: Switch to Redis when horizontal scaling is enabled.
+  - **Owner**: Alice Smith <alice@example.com> (`git blame -L42,42 -- src/auth/session.ts`)
   - **Status**: Healthy (current load: ~200 sessions).
 
 ### `src/importer/csv.py`
 - **Line 115**: Synchronous row-by-row insertion.
   - **Ceiling**: Batches under 1,000 rows.
   - **Upgrade Trigger**: `[no-trigger]` ⚠️ Rot Risk: Needs defined volume trigger.
+  - **Owner**: (optional — omitted when blame is unavailable)
 
 ## Summary
 - **Total Markers**: 2
@@ -145,6 +152,16 @@ Before completing a task that introduces or audits shortcuts, verify:
 
 - [ ] Every shortcut added includes both a ceiling and an upgrade trigger
 - [ ] No shortcut compromises security, data integrity, or accessibility
-- [ ] `bash scripts/scan-debt.sh` runs cleanly and parses all markers
+- [ ] `bash scripts/scan-debt.sh` (or `node scripts/scan-debt.js --json`) runs cleanly and parses all markers
 - [ ] Any markers whose ceiling has been crossed are resolved or escalated
 - [ ] The debt ledger accurately reflects the current repository state
+
+**Stop condition:** If the scan errors (e.g. git unavailable) or a ledger row cannot be tied to a line: mark the ledger incomplete and stop.
+
+---
+
+## See Also
+
+- `code-simplification` — the 6-Rung Ladder for replacing a shortcut with the smallest complete fix
+- `code-review-and-quality` — review checks for shortcut hygiene
+- `verification-before-completion` — evidence requirements before declaring debt resolved

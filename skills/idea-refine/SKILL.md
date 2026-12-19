@@ -19,7 +19,7 @@ Refines raw ideas into sharp, actionable concepts worth building through structu
 
 ## How It Works
 
-1.  **Understand & Expand (Divergent):** Restate the idea, ask sharpening questions, and generate variations.
+1.  **Understand & Expand (Divergent):** Restate the idea, run design-tree frontier rounds (numbered questions, each with a recommended answer), and generate variations.
 2.  **Evaluate & Converge:** Cluster ideas, stress-test them, and surface hidden assumptions.
 3.  **Sharpen & Ship:** Produce a concrete markdown one-pager moving work forward.
 
@@ -64,14 +64,14 @@ When the user invokes this skill with an idea (`$ARGUMENTS`), guide them through
 
 1. **Restate the idea** as a crisp "How Might We" problem statement. This forces clarity on what's actually being solved.
 
-2. **Ask 3-5 sharpening questions** — no more. Focus on:
-   - Who is this for, specifically?
-   - What does success look like?
-   - What are the real constraints (time, tech, resources)?
-   - What's been tried before?
-   - Why now?
+2. **Run design-tree frontier rounds.** Treat the open choices as a design tree: each decision hangs off the decisions it depends on, and the **frontier** is the set of decisions whose prerequisites are settled.
 
-   Ask these questions through your harness's interactive-question capability. Do NOT proceed until you understand who this is for and what success looks like.
+   - **Ask the whole independent frontier in one round** — numbered questions, each with a **recommended answer** attached (your best guess plus why, so the user can react, not write from scratch). Present the round as text or through your harness's interactive-question capability.
+   - **Defer dependent questions** to the next round. Answering one frontier question can reshape or invalidate another, so re-check the tree after each round and ask only what is now unblocked. Repeat until the frontier is empty.
+   - Useful first-round branches: who is this for specifically; what success looks like; the real constraints (time, tech, resources); what's been tried before; why now.
+   - **Facts are researched by the agent; decisions belong to the user.** Anything observable in the codebase, docs, config, or environment, look up yourself (dispatch a research subagent if available) instead of asking. Never answer the user's decision for them — a recommended answer is a proposal they accept or correct.
+
+   Do NOT proceed to variations until the frontier questions that establish who this is for and what success looks like are answered.
 
 3. **Generate 5-8 idea variations** using these lenses:
    - **Inversion:** "What if we did the opposite?"
@@ -153,6 +153,8 @@ Ask the user if they'd like to save this to `docs/ideas/[idea-name].md` (or a lo
 - **Don't over-engineer the process.** Three phases, each doing one thing well. Resist adding steps.
 - **Don't just list ideas — tell a story.** Each variation should have a reason it exists, not just be a bullet point.
 - **Don't ignore the codebase.** If you're in a project, the existing architecture is a constraint and an opportunity. Use it.
+- **Don't ask questions the answer can look up, or ask dependent questions in the same round.** Research facts yourself; ask only the independent frontier; leave decisions to the user.
+- **Don't fire free-form "any thoughts?" prompts.** Each frontier question is numbered and carries a recommended answer.
 
 ### Tone
 
@@ -169,6 +171,9 @@ Read `references/examples.md` in this skill directory for examples of what great
 | Who this is for is obvious — no need to ask | Every good idea starts with a person and their problem. Skipping it means designing for nobody. |
 | We'll surface assumptions once we start building | Untested assumptions are the #1 killer of good ideas. Surface them before committing. |
 | A plan without a Not Doing list is fine | The Not Doing list is arguably the most valuable part. Make trade-offs explicit. |
+| I'll ask all my questions in one big list | Ask the frontier — independent questions only — in one round, each numbered with a recommended answer. Dependent questions wait; answers reshape them. |
+| The user just wants the question, not my guess | A recommended answer makes reacting faster and exposes your assumptions. The decision still belongs to the user. |
+| I'll ask them which architecture/convention to use | If it's a fact visible in the codebase, docs, or environment, research it yourself. Facts are looked up; decisions go to the user. |
 
 ## Red Flags
 
@@ -179,6 +184,9 @@ Read `references/examples.md` in this skill directory for examples of what great
 - Producing a plan without a "Not Doing" list
 - Ignoring existing codebase constraints when ideating inside a project
 - Jumping straight to Phase 3 output without running Phases 1 and 2
+- Free-form "any thoughts?" prompts instead of numbered frontier questions with recommended answers
+- A round that mixes dependent questions, or re-asks what a prior answer already settled
+- Asking the user for facts the agent could look up, or answering the user's decisions on their behalf
 
 ## Verification
 
@@ -186,6 +194,8 @@ After completing an ideation session:
 
 - [ ] A clear "How Might We" problem statement exists
 - [ ] The target user and success criteria are defined
+- [ ] Frontier questions were asked in numbered rounds, each with a recommended answer, with dependent questions deferred until unblocked
+- [ ] Facts available in the codebase/docs/environment were researched by the agent; decisions were left to the user
 - [ ] Multiple directions were explored, not just the first idea
 - [ ] Hidden assumptions are explicitly listed with validation strategies
 - [ ] A "Not Doing" list makes trade-offs explicit

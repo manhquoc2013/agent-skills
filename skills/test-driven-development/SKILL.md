@@ -62,6 +62,8 @@ The examples below use TypeScript for illustration; the workflow is identical in
 
 Write the test first. It must fail. A test that passes immediately proves nothing.
 
+Before writing the test body, run the Test-Quality Gate below.
+
 ```typescript
 // RED: This test fails because createTask doesn't exist yet
 describe('TaskService', () => {
@@ -211,6 +213,30 @@ Is it a critical user flow that must work end-to-end?
 
 ## Writing Good Tests
 
+### Test-Quality Gate (Before Writing the Body)
+
+Run this gate before writing the test body. A failed check means redesign the test, not write it:
+
+```
+BEFORE writing the test body:
+  Name the production change that would make this test fail —
+    wrong branch, missing side effect, wrong argument, boundary case,
+    or broken contract (a bug, not an intentional decision).
+
+  Cannot name one            → redesign around an observable behavior
+  Only intentional decisions → change detector; test the behavior
+                               that depends on the decision
+  "The source text changed"  → run the artifact and assert its effects
+
+  Confirm the expected value is derived without the code under test.
+    Reuses the code's logic or helpers → replace it with a literal
+    or a hand-checked fixture
+```
+
+- **Name the break.** A test earns its place by catching a specific production change. A test that can only fail when someone edits an intentional decision — a constant's value, exact message wording, private structure — is a **change detector**: it fires on redesign and sleeps through bugs. Test the behavior that depends on the decision: not asserting `MAX_RETRIES` directly, but that a failing call is retried 5 times and the 6th attempt never happens.
+- **Derive expectations independently.** Use literals and hand-checked fixtures; table-driven tests with literal expected values are the preferred shape. Never compute the expected value with the code under test or its helpers — a **mirror assertion** (`expect(buildQuery({ tag: 'urgent' })).toBe(buildQuery({ tag: 'urgent' }))`) passes no matter what the code does. Compare against a hand-derived literal such as `'tag:"urgent"'`.
+- **Assert behavior, not text.** Asserting that a script, skill, or config contains an exact line proves only that the source is the source. Run scripts against controlled inputs and assert outputs, side effects, or exit codes. Prose written for humans earns no test at all.
+
 ### Test State, Not Interactions
 
 Assert on the *outcome* of an operation, not on which methods were called internally. Tests that verify method call sequences break when you refactor, even if the behavior is unchanged.
@@ -333,6 +359,8 @@ describe('TaskService', () => {
 | No test isolation | Tests pass individually but fail together | Each test sets up and tears down its own state |
 | Mocking everything | Tests pass but production breaks | Prefer real implementations > fakes > stubs > mocks. Mock only at boundaries where real deps are slow or non-deterministic |
 | Tautological tests | Expected values are recomputed the same way the code computes them, so the test can only fail when the implementation changes, never when it is wrong | Assert against concrete expected values derived from the spec, not from the implementation |
+| Change detectors | Fire only when an intentional decision changes; sleep through real bugs | Test the behavior that depends on the decision |
+| Source-text assertions | Prove only that the source is the source; miss runtime behavior | Run the artifact against controlled inputs and assert outputs, side effects, or exit codes |
 
 ## Browser Testing with DevTools
 
@@ -395,7 +423,7 @@ For JavaScript/TypeScript testing patterns illustrating these principles — Jes
 | "I tested it manually" | Manual testing doesn't persist. Tomorrow's change might break it with no way to know. |
 | "The code is self-explanatory" | Tests ARE the specification. They document what the code should do, not what it does. |
 | "It's just a prototype" | Prototypes become production code. Tests from day one prevent the "test debt" crisis. |
-| "Let me run the tests again just to be extra sure" | After a clean test run, repeating the same command adds nothing unless the code has changed since. Run again after subsequent edits, not as reassurance. |
+| "Let me run the tests again just to be extra sure" | After a clean test run, repeating the same command adds nothing unless the code has changed since (reused-run rule: `verification-before-completion`). |
 
 ## Red Flags
 
@@ -407,6 +435,7 @@ For JavaScript/TypeScript testing patterns illustrating these principles — Jes
 - Tests that test framework behavior instead of application behavior
 - Test names that don't describe the expected behavior
 - Skipping tests to make the suite pass
+- Tests that recompute expected values with the code under test, assert source text, or would only fail when an intentional decision changes (change detectors)
 - Running the same test command twice in a row without any intervening code change
 
 ## Verification
@@ -414,10 +443,11 @@ For JavaScript/TypeScript testing patterns illustrating these principles — Jes
 After completing any implementation:
 
 - [ ] Every new behavior has a corresponding test
+- [ ] Every test passes the test-quality gate: it names the production change that would break it, derives expected values independently from the spec (no mirror assertions), is not a change detector, and asserts behavior rather than source text
 - [ ] The full suite passes, run with the repository's own test command (`npm test`, `./gradlew test`, `pytest`, `go test ./...`, ...)
 - [ ] Bug fixes include a reproduction test that failed before the fix
 - [ ] Test names describe the behavior being verified
 - [ ] No tests were skipped or disabled
 - [ ] Coverage hasn't decreased (if tracked)
 
-**Note:** Run each test command after a change that could affect the result. After a clean run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no confidence.
+**Note:** Run each test command after a change that could affect the result. After a clean run, don't repeat the same command unless the code has changed since — see the cached-run rule in `verification-before-completion`.

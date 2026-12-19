@@ -144,7 +144,7 @@ A fix is a hypothesis until you re-measure. This step decides whether it survive
 
 **Change one thing at a time.** Three optimizations landed together produce one number, and you cannot attribute it. If they must ship together, measure each in isolation first.
 
-**Beat the noise, not just the mean.** Repeat the measurement and compare the delta against run-to-run variance. A 3% gain inside ±5% variance is not a gain; it is a different sample.
+**Beat the noise, not just the mean.** Repeat the measurement and compare the delta against run-to-run variance. A 3% gain inside ±5% variance is not a gain; it is a different sample. For page loads, timing is the **median of 3 loads** with the spread shown — one load on a CPU is noise, and a wide spread means the host was busy.
 
 Then decide, strictly:
 
@@ -188,17 +188,27 @@ Use two complementary layers when the surface is user-facing:
 When either guard fires, return to Step 1 and establish a fresh baseline before
 proposing another fix.
 
-**Set budgets and enforce them:**
+**Page budgets (starting thresholds — tune to the product):**
 
-```
-JavaScript bundle: < 200KB gzipped (initial load)
-CSS: < 50KB gzipped
-Images: < 200KB per image (above the fold)
-Fonts: < 100KB total
-API response time: < 200ms (p95)
-Time to Interactive: < 3.5s on 4G
-Lighthouse Performance score: ≥ 90
-```
+| Check | WARN | FAIL |
+|---|---|---|
+| Transfer (text gzipped) | > 1500 KiB | > 3000 KiB |
+| Images total / largest single image | > 1200 / 350 KiB | > 2400 / 700 KiB |
+| JS parsed / CSS | > 450 / 120 KiB | > 900 / 250 KiB |
+| Requests | > 60 | > 110 |
+| Font families / files / bytes | > 2 / 4 / 160 KiB | > 3 / 6 / 320 KiB |
+| Long tasks / blocking time (median) | > 8 / 1.5 s | > 20 / 4 s |
+| FCP / LCP (median) | > 1.8 / 2.5 s | > 3.0 / 4.0 s |
+| CLS (layout shift, median) | > 0.1 | > 0.25 |
+| Long frames on scroll (frames over 50 ms / slowest frame) | > 2% / 100 ms | > 5% / 200 ms |
+
+Sizes are KiB (1024 bytes). Fix every FAIL.
+
+**Read the numbers honestly:**
+
+- **Timing is a median of 3 loads**, with the spread printed. One load is noise; a wide spread means the host was busy.
+- **Sample host load before and after.** Above 50% load, cap timing at WARN and rerun when the machine is idle before believing a timing FAIL. Counts (requests, images, fonts, modules) and bytes are exact and do not depend on host load.
+- **Synthetic timings are CPU-rendered.** Compare pages against each other, never against field data.
 
 **Enforce in CI:**
 ```bash
@@ -229,6 +239,7 @@ For detailed performance checklists, optimization commands, and anti-pattern ref
 | "It didn't help much, but it doesn't hurt" | Neutral changes are a revert. You pay maintenance on them forever and got nothing back. |
 | "We already wrote it, may as well keep it" | Sunk cost. The measurement doesn't care how long the change took to write. |
 | "The improvement is obvious, no need to re-measure" | Then re-measuring is cheap and proves it. Unmeasured wins are how neutral complexity lands. |
+| "One Lighthouse run said it's fine" | Timing is the median of 3 loads with the spread shown, and host load is sampled before and after — above 50% load caps timing at WARN. |
 
 ## Red Flags
 
@@ -247,6 +258,9 @@ For detailed performance checklists, optimization commands, and anti-pattern ref
 - Several optimizations bundled into one measurement, so no single change can be attributed
 - A "win" that required a test to be changed, skipped, or deleted
 - The same failed optimization attempted more than once because nobody recorded the first attempt
+- A page over budget FAIL (transfer, images, JS/CSS, requests, fonts, long tasks, LCP, CLS, or long frames on scroll) left unfixed
+- A timing verdict taken from a single load, or from a run on a busy host without a rerun
+- Treating a synthetic LCP as if it were field data
 
 ## Verification
 
@@ -254,7 +268,7 @@ After any performance-related change:
 
 - [ ] Before and after measurements exist (specific numbers)
 - [ ] The result was re-measured the same way as the baseline (same command, same conditions)
-- [ ] The improvement exceeds run-to-run variance, not just the mean
+- [ ] The improvement exceeds run-to-run variance, not just the mean; page timing is the median of 3 loads with the spread recorded
 - [ ] Changes that didn't beat the baseline were reverted, not kept as neutral
 - [ ] Attempts are logged, kept and reverted alike, so a dead idea isn't re-run
 - [ ] The specific bottleneck is identified and addressed
@@ -264,4 +278,6 @@ After any performance-related change:
 - [ ] Any new index is justified by a query plan before and after, and its write cost was considered
 - [ ] Any new cache states what it keys on and how it goes stale
 - [ ] The measured user-facing metric has a synthetic budget or field monitor that can detect regression
+- [ ] Page budgets were checked against the concrete table (transfer, images, JS/CSS, requests, fonts, long tasks, FCP/LCP, CLS, long frames on scroll); every FAIL is fixed
+- [ ] Host load was sampled before and after (above 50% caps timing at WARN; timing FAIL confirmed on an idle host), and synthetic timings were compared page-to-page, not against field data
 - [ ] Existing tests still pass (optimization didn't break behavior)

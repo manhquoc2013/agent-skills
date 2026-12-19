@@ -196,10 +196,16 @@ Build error → Agent checks config and dependencies
 
 | Class | Signature | Agent response |
 |-------|-----------|----------------|
-| Flake | Same commit, different result | Re-run first; investigate only if it repeats |
+| Flake | Same commit, different result | Quarantine on first fail-then-pass with no code change (ticket attached); investigate if it repeats after quarantine |
 | Regression | A change in the diff plausibly caused it | Reproduce locally, fix, guard with a test |
 | Environment | Credentials, secrets, service outage, infrastructure | Escalate to a human — do not "fix" with code changes |
 | Config | Pipeline, dependency, or script definition changed | Fix the config, not the product code |
+
+**Guardrails for automated triage:**
+
+- **Cap fix attempts at 3 per failure.** Record the attempt count (commit, failing job, action taken) and re-classify before each retry. On the third failed attempt, stop and escalate with the failure context — do not loop on the same failure.
+- **Quarantine flakes; don't chase them.** A test that failed and passed on retry without a code change is a flake: move it to a quarantine list with a tracking ticket rather than auto-fixing or silently disabling it. Investigate only if it repeats after quarantine.
+- **Hand off to a human when:** the failure is infrastructure (runner OOM, registry down, missing secrets); the fix would touch more than ~5 files or core architecture; the failure is security-sensitive; the attempt cap is reached; a flaky test needs quarantine; or the available signals cannot establish whether the PR is safe.
 
 **Missing signals are not passing signals.** Zero checks on a PR means `absent/unknown`, not `passing`. A `mergeable` label says nothing about readiness. When policy cannot be established from the available signals, report the PR as not ready and escalate rather than guessing.
 
@@ -327,7 +333,8 @@ jobs:
 |---|---|
 | "CI is too slow" | Optimize the pipeline (see CI Optimization below), don't skip it. A 5-minute pipeline prevents hours of debugging. |
 | "This change is trivial, skip CI" | Trivial changes break builds. CI is fast for trivial changes anyway. |
-| "The test is flaky, just re-run" | Flaky tests mask real bugs and waste everyone's time. Fix the flakiness. |
+| "The test is flaky, just re-run" | Re-running hides the failure. Classify it as a flake, quarantine it with a ticket, and investigate only if it repeats. |
+| "Let the agent retry the fix until CI is green" | Cap automated fix attempts at 3 per failure. Beyond that you are loop-fixing symptoms — escalate with context. |
 | "We'll add CI later" | Projects without CI accumulate broken states. Set it up on day one. |
 | "Manual testing is enough" | Manual testing doesn't scale and isn't repeatable. Automate what you can. |
 
@@ -340,6 +347,8 @@ jobs:
 - No rollback mechanism
 - Secrets stored in code or CI config files (not secrets manager)
 - Long CI times with no optimization effort
+- The same failure retried past the attempt cap without escalation
+- A flaky test silenced with a skip or retry loop instead of quarantined with a ticket
 
 ## Verification
 
@@ -352,3 +361,6 @@ After setting up or modifying CI:
 - [ ] Secrets are stored in the secrets manager, not in code
 - [ ] Deployment has a rollback mechanism
 - [ ] Pipeline runs in under 10 minutes for the test suite
+- [ ] Automated fix attempts are capped per failure and exhausted attempts escalate to a human with context
+- [ ] Flaky tests are quarantined with a ticket rather than re-run repeatedly or disabled
+- [ ] Human-handoff triggers are documented (infrastructure, >5 files or architecture, security-sensitive, attempt cap, missing signals)

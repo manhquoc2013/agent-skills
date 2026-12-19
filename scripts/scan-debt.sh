@@ -11,7 +11,7 @@ if command -v node >/dev/null 2>&1; then
   node "${SCRIPT_DIR}/scan-debt.js" "$@"
 else
   echo "# Technical Debt Scanner (fallback mode)"
-  git -C "${ROOT_DIR}" grep --no-index --exclude-standard -nE '(#|//|/[*])\s*(shortcut|ponytail):' || {
+  git -C "${ROOT_DIR}" grep --no-index --exclude-standard -nE '(#|//|/[*])[[:space:]]*(shortcut|ponytail|TODO\(debt\)):' || {
     echo "No shortcut debt found. Clean ledger."
   }
 fi

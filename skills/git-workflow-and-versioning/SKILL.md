@@ -142,33 +142,38 @@ refactor/<short-description>  → refactor/auth-module
 
 ## Working with Worktrees
 
-**Before creating any worktree, detect existing isolation.** Worktrees fail confusingly when the repository is already a linked worktree or sits inside a submodule. Check first:
-
-```bash
-git rev-parse --git-dir        # a FILE means you are inside a linked worktree; a DIRECTORY means a main checkout
-git rev-parse --git-common-dir # where the shared object store lives
-```
-
-If `.git` is a file, add new worktrees from the main checkout, and prefer commands that read `git rev-parse` themselves over hand-built paths. Adding worktrees changes the layout of the working directory — name the target directories and get confirmation before creating them.
-
-**Submodule guard.** Worktrees created inside or above a submodule confuse both tools. Confirm `git rev-parse --show-toplevel` resolves to the repository you mean, and verify the target directory sits outside tracked paths before creating it (`git check-ignore -v <target-dir>` should match, or the directory lives outside the repository). A worktree inside an ignored-but-tracked path is how two worktrees end up committing each other's files.
-
 For parallel AI agent work, use git worktrees to run multiple branches simultaneously:
+
+### Worktree Safety (before creating anything)
+
+1. **Detect existing isolation first.** Compare the git dir with the common dir — when they differ you are already in a linked worktree:
+
+   ```bash
+   git rev-parse --git-dir        # a FILE means linked worktree; a DIRECTORY means a main checkout
+   git rev-parse --git-common-dir # where the shared object store lives
+   ```
+
+   Then run the **submodule guard**: `git rev-parse --show-superproject-working-tree` returns a path when you are inside a submodule. A submodule is not an isolated workspace — treat it as a normal repo, not as existing isolation. If you are already isolated (and not in a submodule), don't create another worktree: work there and report the branch and HEAD you found.
+2. **Ask consent before creating directories.** Adding worktrees changes the layout of the working directory. If the user hasn't already declared a preference, ask; name the target directory before creating it. If they decline, work in place. Honor a declared preference when there is one.
+3. **Prefer native worktree tooling.** If your harness has a native worktree tool or flag (e.g. `/worktree`, `--worktree`), use it before manual `git worktree add` — manual creation leaves state the harness cannot see. Fall back to manual git only when no native tool exists.
+4. **Confirm the target is git-ignored.** Before creating the directory, check `git check-ignore -q <target-dir>` (a repo-local `.worktrees/` directory is the preferred default). If it is not ignored, add it to `.gitignore` (e.g. `.worktrees/`) and commit that first, so the worktree isn't staged as untracked files in the main checkout. Also confirm with `git rev-parse --show-toplevel` that you are in the repository you mean and the target sits outside tracked paths — a worktree inside an ignored-but-tracked path is how two worktrees end up committing each other's files.
+5. **If creation is blocked** (sandbox, missing permissions), say so and work in place rather than hand-building paths. When adding worktrees from a linked worktree, start from the main checkout, and prefer commands that read `git rev-parse` themselves over hand-built paths.
+
+**Manual example (only when no native tool exists and consent is given):**
 
 ```bash
 # Create a worktree for a feature branch
-git worktree add ../project-feature-a feature/task-creation
-git worktree add ../project-feature-b feature/user-settings
+git worktree add .worktrees/feature-a feature/task-creation
+git worktree add .worktrees/feature-b feature/user-settings
 
 # Each worktree is a separate directory with its own branch
 # Agents can work in parallel without interfering
-ls ../
-  project/              ← main branch
-  project-feature-a/    ← task-creation branch
-  project-feature-b/    ← user-settings branch
+ls .worktrees/
+  feature-a/            ← task-creation branch
+  feature-b/            ← user-settings branch
 
 # When done, merge and clean up
-git worktree remove ../project-feature-a
+git worktree remove .worktrees/feature-a
 ```
 
 Benefits:
@@ -341,6 +346,7 @@ Write the entry in the same change that makes the change, while the impact is fr
 | "It's just a small fix, bump the patch" | Check what consumers can observe. A behavior change they relied on is a major, whatever the diff size. |
 | "The changelog is just the commit log" | Commits are for you; the changelog is for consumers, curated by impact. Generating one from raw commits buries what matters. |
 | "We'll write the changelog at release time" | By then the impact is reconstructed from memory and half of it is missing. Write the entry with the change. |
+| "I'll just add a worktree from here" | Check `--git-dir` vs `--git-common-dir` and the submodule guard first; prefer native tooling, ask before creating directories, and confirm the target is git-ignored. |
 
 ## Red Flags
 
@@ -354,6 +360,8 @@ Write the entry in the same change that makes the change, while the impact is fr
 - A breaking change shipped under a minor or patch version bump
 - A release with no tag, or a version number hand-edited out of sync with the tag
 - A user-facing release with no changelog entry, or a changelog that's just dumped commit messages
+- Creating a worktree without checking for existing isolation or a submodule
+- A `.worktrees/` directory that is not git-ignored, or worktree directories created without asking
 
 ## Verification
 
@@ -371,3 +379,10 @@ For every release (anything with consumers):
 - [ ] The version bump matches the change: breaking → major, additive → minor, fix → patch
 - [ ] The release is tagged, and the version is derived from the tag, not hand-edited out of sync
 - [ ] The changelog has a curated, human-readable entry grouped by impact for this version
+
+Before creating a worktree:
+
+- [ ] Existing isolation was detected first (`git rev-parse --git-dir` vs `--git-common-dir`, plus the submodule guard), and no nested worktree was created
+- [ ] Native worktree tooling was preferred over manual `git worktree add`
+- [ ] Consent was obtained (or a declared preference followed) and the target directory named before creation
+- [ ] The target directory is confirmed git-ignored (`git check-ignore`) or added to `.gitignore` first

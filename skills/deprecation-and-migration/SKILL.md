@@ -66,6 +66,16 @@ Before deprecating anything, answer these questions:
 
 **Default to advisory.** Use compulsory only when the maintenance cost or risk justifies forcing migration. Compulsory deprecation requires providing migration tooling, documentation, and support — you can't just announce a deadline.
 
+## The Deprecation Window Contract
+
+Before announcing a deprecation, classify the change and define its window:
+
+- **Additive (no version bump required):** a new optional field, option, or value that existing consumers can ignore. Additive is the default — grow the vocabulary rather than change it.
+- **Breaking (requires a version bump):** removing or renaming a field or value, changing a call/return shape, narrowing accepted values. A breaking change is never silent: it is announced, versioned, and gated.
+- **At least one minor-release window.** A deprecated form is deprecated, not removed, for at least one minor release cycle. During the window it still works exactly as before; removal happens in a later release as a breaking change.
+- **Docs name the successor and the removal version.** Every deprecation notice states what replaces the old form and the version it will be removed in.
+- **Emit a runtime warning on use.** When a consumer calls a deprecated form, emit a warning (response header, log line, or metric) naming the successor. Usage during the window is the signal that shows who has not migrated yet.
+
 ## The Migration Process
 
 ### Step 1: Build the Replacement
@@ -83,7 +93,7 @@ Don't deprecate without a working alternative. The replacement must:
 
 **Status:** Deprecated as of 2025-03-01
 **Replacement:** NewService (see migration guide below)
-**Removal date:** Advisory — no hard deadline yet
+**Removal version:** v3.0 (target 2026-09-01)
 **Reason:** OldService requires manual scaling and lacks observability.
             NewService handles both automatically.
 
@@ -207,6 +217,8 @@ Zombie code is code that nobody owns but everybody depends on. It's not actively
 | "Just rename the column, it's one line" | During the rollout, old and new code run together — one will query a column that no longer exists. Expand/contract, never rename in place. |
 | "I'll add the column and drop the old one in the same migration" | That couples a safe add to a destructive drop. Drops get their own deploy, after no code references the old shape. |
 | "We'll write the rollback if we need it" | A migration with no down path is a deploy you can't reverse. Write and run the `down` before merging. |
+| "We'll announce it and remove it in the same release" | Consumers need at least one minor release cycle to migrate. Deprecate, warn, then remove in a later breaking release. |
+| "The docs say it's deprecated, that's enough" | Docs reach people who look; a runtime warning reaches everyone still calling it, and names the successor. |
 
 ## Red Flags
 
@@ -220,6 +232,9 @@ Zombie code is code that nobody owns but everybody depends on. It's not actively
 - A schema change and the code that depends on it shipped in the same deploy
 - A column renamed or dropped in place rather than via expand/contract
 - A migration merged with no tested down path, or a backfill that locks the table
+- A deprecated form removed in the same release it was announced
+- A deprecation notice with no successor or removal version
+- Deprecated usage removed with no runtime warning or usage signal
 
 ## Verification
 
@@ -231,6 +246,10 @@ After completing a deprecation:
 - [ ] Old code, tests, documentation, and configuration are fully removed
 - [ ] No references to the deprecated system remain in the codebase
 - [ ] Deprecation notices are removed (they served their purpose)
+- [ ] The change is classified additive or breaking; breaking removals follow the version-bump rule
+- [ ] Every deprecated form stays working for at least one minor release cycle before removal
+- [ ] Deprecation docs name the successor and the removal version
+- [ ] Using a deprecated form emits a runtime warning naming the successor
 
 After a database schema migration:
 

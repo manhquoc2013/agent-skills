@@ -25,6 +25,18 @@ Sequential investigation wastes time that could run in parallel: two independent
 - You don't yet know what is broken — that is exploratory debugging, one focused investigation.
 - One agent could finish the whole job faster than you can write two briefs.
 
+Decision point:
+
+```
+Multiple failures?
+|-- no  -> do the work directly
+`-- yes -> Are they independent?
+           |-- no (related) -> one agent investigates all
+           `-- yes -> Can they run in parallel (no shared state)?
+                     |-- yes -> one agent per domain, dispatched together
+                     `-- no  -> dispatch sequentially
+```
+
 ## Process
 
 ### 1. Identify Independent Domains
@@ -39,6 +51,7 @@ Each agent gets exactly what it needs and nothing inherited:
 - **Goal:** what "done" means, in checkable terms.
 - **Constraints:** what it must NOT touch.
 - **Expected output:** the summary it must return.
+- **Anti-recursion:** "Do not invoke this skill or spawn sub-agents; do this task directly." A sub-agent that can find this skill again can fan out recursively.
 
 Paste the relevant error messages and test names into the brief — the agent has no other context.
 
@@ -59,6 +72,26 @@ When the agents return: read each summary, check that the changes do not conflic
 | No constraints | "Do NOT change production code" |
 | "Fix it" | "Return the root cause and the changes you made" |
 
+### Worked Brief Example
+
+Copy and adapt:
+
+```markdown
+Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
+
+1. "should abort tool with partial output capture" - expects 'interrupted at' in message
+2. "should handle mixed completed and aborted tools" - fast tool aborted instead of completed
+3. "should properly track pendingToolCount" - expects 3 results but gets 0
+
+These look like timing/race conditions. Read the test file, identify whether each failure is a timing issue or a real bug, and fix the root cause — replace arbitrary timeouts with event-based waiting, fix the abort implementation if it is wrong. Do NOT just increase timeouts.
+
+Scope: src/agents/agent-tool-abort.test.ts and the abort implementation only. Do NOT change other test files.
+
+Do not invoke this skill or spawn sub-agents; do this task directly.
+
+Return: the root cause of each failure, the changes you made, and the test output proving the 3 tests pass.
+```
+
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -75,6 +108,8 @@ When the agents return: read each summary, check that the changes do not conflic
 - Issuing dispatches one per message and calling it parallel
 - Integrating changes without running the full suite
 - No expected-output line in a brief
+- A brief that does not forbid re-invoking this skill or spawning sub-agents — recursive fan-out
+- A sub-agent that has spawned agents of its own
 
 ## Verification
 
@@ -86,6 +121,7 @@ Before declaring the fan-out complete:
 - [ ] Each returned summary was read, and conflicting changes were checked
 - [ ] The full suite passes after integration — run by the coordinator, not reported by the agents
 - [ ] If any agent returned without evidence: re-check its work before integrating — never assume
+- [ ] If integration hits a conflict or the full suite fails after integration: do not re-dispatch the fan-out — diagnose in the coordinator, or reopen only the owning domain with the failing output pasted into its brief
 
 ## See Also
 

@@ -80,31 +80,35 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 - [ ] Changelog updated
 - [ ] User-facing documentation updated (if applicable)
 
-## Broken-Windows Audit Pass (No-Defer Gate)
+## Broken-Windows Ledger (WINDOWS.md)
 
-Operationalize the no-defer discipline before declaring a launch decision. Staged changes or release branches frequently accumulate "broken windows" — temporary stubs, skipped tests, suppressed errors, or mock fallbacks that silently degrade maintainability.
+Broken windows — stubs, skipped tests, suppressed errors, mock fallbacks, unrun verifies — accumulate across a release and silently degrade maintainability. Track them in a **persistent ledger** at `.planning/WINDOWS.md` (or the project's designated planning directory) rather than auditing them once at launch. The ledger is cumulative across phases and releases.
 
-### The Broken-Windows Scanner
+### Recording Entries
 
-Before finalizing the review, execute a scan across staged files or branch diff (`git diff origin/main...HEAD`):
+Scan the release diff (`git diff origin/main...HEAD`) for:
 
-1. **Stubs and Unresolved Markers:**
-   - Scan for markers: `TODO`, `FIXME`, `HACK`, `STUB`, `XXX`, `TEMP`
-   - Command: `git diff origin/main...HEAD | grep -E "^\+[[:space:]]*(//|#|/\*)[[:space:]]*(TODO|FIXME|HACK|STUB|XXX)"`
-2. **Skipped or Disabled Tests:**
-   - Scan for skipped tests: `it.skip`, `describe.skip`, `test.skip`, `@unittest.skip`, `#[ignore]`
-3. **Suppressed Quality Checks:**
-   - Scan for bypassed compiler or linter rules: `@ts-ignore`, `@ts-nocheck`, `eslint-disable`, `noqa`
-4. **Hardcoded Mock Fallbacks:**
-   - Scan for leftover mock/fake data in production paths: `mockData`, `dummyResult`, `placeholder`
+1. **Stubs and unresolved markers:** `TODO`, `FIXME`, `HACK`, `STUB`, `XXX`, `TEMP`
+2. **Skipped or disabled tests:** `it.skip`, `describe.skip`, `test.skip`, `@unittest.skip`, `#[ignore]`
+3. **Suppressed quality checks:** `@ts-ignore`, `@ts-nocheck`, `eslint-disable`, `noqa`
+4. **Hardcoded mock fallbacks:** `mockData`, `dummyResult`, `placeholder` in production paths
+5. **Unrun verifies and unmet truths:** a verification step that was skipped, or a stated requirement that was not proven
 
-### The No-Defer Rule
+Append every hit as a row with an ID, location, what it is, status, milestone, and reason:
 
-- **Default Action: Block Ship (NO-GO).** If any broken window is detected, the launch decision is blocked until the stub is implemented or cleaned up.
-- **Waiver Exception:** A broken window may be deferred ONLY IF it is explicitly cataloged in the `Acknowledged risks` section of the ship decision with:
-  1. Justification of why the deferral does not impact production safety or user experience.
-  2. An identified owner and follow-up tracking issue.
-  3. A mitigation plan in case the deferred stub causes an unexpected edge case.
+| ID | Location | Window | Status | Milestone | Reason / Owner / Follow-up |
+|----|----------|--------|--------|-----------|----------------------------|
+| W-001 | `src/checkout/retry.ts:42` | TODO: retry backoff | open | 2026-Q4 | — |
+
+- **Status is `open`, `waived`, or `fixed`.** `fixed` entries leave the blocking set (verify the fix landed, then keep the row for audit or remove it).
+- **`waived` requires a recorded reason.** A waiver is valid only with a recorded reason, an owner, a follow-up issue, and a mitigation plan; an entry with no reason stays `open` and blocks.
+- **Milestone attribution.** Stamp each entry with the milestone or release train it was recorded under. Phase numbers get reused once a milestone closes, so the milestone field is what keeps an entry attributable to the release that introduced it.
+
+### The Ship Gate
+
+- **Block ship while any entry is `open`.** The launch decision is NO-GO until every open entry is fixed or formally `waived` with its reason recorded.
+- **Report the counts.** State open and waived counts in the ship decision; a waiver buried in the release note is not a waiver.
+- **No ledger means zero open.** A project with no ledger file ships cleanly; the gate activates once entries are recorded. Don't create an empty ledger where none exists.
 
 ## Feature Flag Strategy
 
@@ -332,7 +336,7 @@ Every deployment needs a rollback plan before it happens:
 | "We'll add monitoring later" | Add it before launch. You can't debug what you can't see. |
 | "Rolling back is admitting failure" | Rolling back is responsible engineering. Shipping a broken feature is the failure. |
 | "The error rate looks fine, let's keep shipping" | Check the burn rate, not just the current error rate. Consuming budget faster than baseline is a hold signal even when individual thresholds are green. |
-| "We can leave this TODO and fix it next sprint" | Broken windows compound into silent regressions. Either implement it now, or document an explicit waiver with an owner and issue before shipping. |
+| "We can leave this TODO and fix it next sprint" | Broken windows compound into silent regressions. Record it in the WINDOWS.md ledger; the ship gate blocks while it stays `open`. Either fix it now or record an explicit waiver with a reason, owner, follow-up, and milestone. |
 
 ## Red Flags
 
@@ -344,14 +348,17 @@ Every deployment needs a rollback plan before it happens:
 - Production environment configuration done by memory, not code
 - "It's Friday afternoon, let's ship it"
 - Error budget exhausted but feature work continues unchanged
-- Unresolved TODOs, disabled tests (`it.skip`), or suppressed compiler warnings in release diff without an explicit waiver
+- Unresolved TODOs, disabled tests (`it.skip`), or suppressed compiler warnings in the release diff that are not in the WINDOWS.md ledger as `fixed` or `waived` with a reason
+- Shipping with `open` entries in the WINDOWS.md ledger
+- Ledger entries with no milestone attribution, or waivers with no recorded reason and owner
 
 ## Verification
 
 Before deploying:
 
 - [ ] Pre-launch checklist completed (all sections green)
-- [ ] Broken-windows audit clean: zero unhandled TODOs/stubs, skipped tests, or suppressed lint rules in the release diff
+- [ ] WINDOWS.md ledger blocks ship: zero `open` entries remain; every `waived` entry records a reason, owner, follow-up, and milestone; every `fixed` entry is verified resolved
+- [ ] Every stub, skipped test, suppressed check, mock fallback, or unrun verify in the release diff is recorded in the ledger (or none exist)
 - [ ] Feature flag configured (if applicable)
 - [ ] Rollback plan documented
 - [ ] Monitoring dashboards set up

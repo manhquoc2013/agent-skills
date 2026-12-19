@@ -76,6 +76,11 @@ Wait for the user to react before asking the next question.
 
 The risk here is a polite user agreeing with your guess to be agreeable. Mitigate by being visibly willing to be wrong, and occasionally guess in a direction you expect the user to push back on.
 
+**Facts vs. decisions.** Before asking anything, classify the question:
+
+- **Fact** — anything observable in the codebase, docs, config, tests, environment, or the user's own files. Look it up yourself (search, read, run the check). Don't spend the user's attention on something you can verify, and don't state an assumption where a lookup is possible.
+- **Decision** — a value only the user holds: priorities, who it's for, what success means, which trade-off to accept. Ask the user. **Never answer your own decision** — a guess attached to a question is a proposal to react to, not a substitute for their answer.
+
 ### Step 3: Listen for "want vs. should want"
 
 The most dangerous answers are the ones where the user says what a thoughtful answer *sounds like* rather than what they actually want. Watch for:
@@ -138,6 +143,10 @@ You're done when you can answer yes to this:
 If yes, you have shared understanding. Stop interviewing and produce the restate. If no, you're not done; ask the next question.
 
 This is a checkable test, not a vibe. It also has a floor: if you've gone several rounds and still can't predict, that's information about the ask, not a reason to keep grinding. Stop and tell the user: "I've asked X questions and I still can't predict your reactions. Something foundational is missing. Want to step back?"
+
+### When a question is ungrillable: build a throwaway prototype
+
+Some questions can't be answered by talking, no matter how you rephrase them: "one long form or three pages?", "how should this interaction feel?", "which layout reads better?". The user needs something to react to before they can answer. When you hit one, **stop grilling and build a throwaway prototype** — just enough to look at, not production code. Then come back and the user answers in one line. More interview rounds on an ungrillable question just grow the session and the scope.
 
 ## Output
 
@@ -205,6 +214,9 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 | "If I attach my guess, I'm leading them" | Leading is the point. Reacting is faster than generating from scratch. The risk is sycophancy, not leading; mitigate by being visibly willing to be wrong. |
 | "We've talked enough, I get it" | Test it: can you predict their reaction to the next three questions? If not, you don't get it yet. |
 | "The user said yes, we're done" | If the yes followed a vague restate or an open-ended "sounds good," the yes is hollow. Restate concretely and re-confirm. |
+| "I'll just ask them how the codebase handles X" | If it's a fact in the codebase, docs, or environment, look it up yourself. Spend the user's attention on decisions only. |
+| "I know what they'd choose, so I'll decide it" | Decisions belong to the user. A guess is a proposal to react to, never the answer. |
+| "We just need to talk through how it should feel" | Some questions are ungrillable — the user needs something to react to. Build a throwaway prototype, then ask. |
 
 ## Red Flags
 
@@ -219,6 +231,9 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 - A confidence number below ~70% with no reason attached: the user can't help close the gap if they don't know what's missing
 - Saving the intent doc before the user has confirmed (the doc itself implies a yes the user didn't give)
 - Skipping the "Out of scope" line in the restate (silent disagreement about non-goals is half of misalignment)
+- Asking the user for facts available in the codebase, docs, or environment
+- Answering your own decision, or treating your guess as the user's answer
+- Grilling an ungrillable question (look/feel/layout) for multiple rounds instead of building a throwaway prototype
 
 ## Verification
 
@@ -227,6 +242,9 @@ After applying interview-me:
 - [ ] An explicit hypothesis with a confidence number was stated in the first turn
 - [ ] Every confidence number below ~70% was accompanied by a one-line reason (what's still unresolved or missing)
 - [ ] Questions were asked one at a time, each with the agent's guess attached
+- [ ] Facts observable in the codebase, docs, or environment were looked up by the agent, not asked of the user
+- [ ] Every decision was left to the user; no decision was answered on their behalf (guesses stayed proposals)
+- [ ] Ungrillable questions (look/feel/layout) exited to a throwaway prototype instead of more interview rounds
 - [ ] At least one "what would you actually want if you didn't have to justify it?" probe ran when the user gave a sophistication-signaling or convention-signaling answer
 - [ ] A concrete restate (Outcome / User / Why now / Success / Constraint / Out of scope) was written back to the user
 - [ ] The user confirmed the restate with an explicit yes (not "whatever you think," not "sounds good," not silence)

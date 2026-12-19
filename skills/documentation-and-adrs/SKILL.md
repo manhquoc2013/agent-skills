@@ -24,21 +24,22 @@ Document decisions, not just code. The most valuable documentation captures the 
 
 ADRs capture the reasoning behind significant technical decisions. They're the highest-value documentation you can write.
 
-### When to Write an ADR
+### When to Write an ADR — the three-gate rule
 
-- Choosing a framework, library, or major dependency
-- Designing a data model or database schema
-- Selecting an authentication strategy
-- Deciding on an API architecture (REST vs. GraphQL vs. tRPC)
-- Choosing between build tools, hosting platforms, or infrastructure
-- Any decision that would be expensive to reverse
+A decision earns an ADR only when **all three** hold:
+
+1. **Hard to reverse** — changing it later costs real rework or migration.
+2. **Surprising without context** — a future reader would not guess this choice from the code alone.
+3. **A real trade-off** — credible alternatives existed and were rejected for reasons worth recording.
+
+If any gate fails, skip the ADR and let the decision live in the conversation or a code comment. Decisions that typically clear all three: choosing a framework, library, or major dependency; designing a data model or database schema; selecting an authentication strategy; choosing an API architecture (REST vs. GraphQL vs. tRPC); choosing build tools, hosting platforms, or infrastructure.
 
 ### Match the existing convention first
 
 Before creating an ADR, inspect the available repository context for an established convention — existing ADRs, project instructions, and ADR-related configuration or tooling (e.g. an `.adr-dir` file). An established convention overrides the defaults below. Match:
 
 - **Location and format** — e.g. `docs/adr/*.md`, `Documentation/Decisions/*.rst`, a MADR layout, or an `adr-tools` setup. Match the existing directory, file extension, and markup (Markdown vs reStructuredText).
-- **Numbering and naming** — continue the existing sequence and filename pattern (`ADR-004-Title.rst`, `0004-title.md`, …); don't restart at 001 or introduce a second scheme.
+- **Numbering and naming** — continue the existing sequence and filename pattern (`ADR-004-Title.rst`, `0004-title.md`, `1234-kebab-slug.md`, …); don't restart at 001 or introduce a second scheme. An issue-number prefix in the filename (`<issue#>-kebab-slug.md`) is optional and avoids collisions when several authors open ADRs in parallel. In prose, refer to an issue as `#857`, never `ADR-857`.
 - **Section headings** — reuse the project's heading set rather than imposing this template's.
 
 If the available evidence conflicts, surface the conflict rather than silently introducing another scheme. Only when no convention can be established do you apply the default below.
@@ -51,7 +52,7 @@ Store ADRs in `docs/decisions/` with sequential numbering (unless the project al
 # ADR-001: Use PostgreSQL for primary database
 
 ## Status
-Proposed | Accepted | Superseded by ADR-XXX | Deprecated
+Proposed | Accepted | Superseded by [ADR-XXX](xxx-slug.md) | Retired | Legacy
 
 ## Date
 2025-01-15
@@ -92,12 +93,28 @@ Use PostgreSQL with Prisma ORM.
 
 ### ADR Lifecycle
 
-```
-PROPOSED → ACCEPTED → (SUPERSEDED or DEPRECATED)
-```
+Every ADR declares exactly one status from the canonical vocabulary:
 
-- **Don't delete old ADRs.** They capture historical context.
-- When a decision changes, write a new ADR that references and supersedes the old one.
+| Status | Means | Obligation |
+|---|---|---|
+| **Accepted** | Decided and in force. Cite it. | — |
+| **Proposed** | Decided in principle, not ratified. Do not cite as settled. | Ratify it once the work has demonstrably shipped; don't leave the label lying. |
+| **Superseded** | A specific newer ADR replaced this decision. | **Must name the successor as a file link.** |
+| **Retired** | What this ADR decided no longer exists and no single ADR replaced it (the older "Deprecated" label maps here). | Say what was removed and when. |
+| **Legacy** | Frozen historical record kept for provenance; not a pattern to follow. | Say why it is frozen. |
+
+Prose may follow the token — e.g. `Superseded by [ADR-0174](0174-retire-sdk.md) (2026-05-23); originally Accepted (2026-05-09)`.
+
+- **ADRs are append-only.** Don't delete, renumber, or rewrite old ADRs; they capture historical context. When a decision changes, write a new ADR that references and supersedes the old one. Amend an existing ADR only with a dated section: `## Amendment (YYYY-MM-DD): <topic>`.
+- **Cross-references are file links, never bare ids.** Write `[ADR-0011](0011-skill-budget.md)`, not `ADR-0011` — bare ids are ambiguous and unlinked references cannot be checked. Supersession is reciprocal: if A supersedes B, B records the successor and status `Superseded`.
+
+### Ubiquitous Language (`GLOSSARY.md`)
+
+Resolved terms get written down the moment they are agreed, in a `GLOSSARY.md` at the repo root (or the relevant context's `GLOSSARY.md` when a root `GLOSSARY-MAP.md` marks the repo as multi-context). Create the file only when the first term settles.
+
+- **What belongs:** project-specific terms whose meaning was decided — one tight definition each, in the project's own words.
+- **What does not:** implementation details, specs, meeting notes, or scratch reasoning. A glossary holds definitions only; if a term needs a paragraph of design, it belongs in an ADR or a spec.
+- **Use it as the vocabulary** in ADRs, code, and conversation — one name per concept, no synonyms drifting apart.
 
 ## Inline Documentation
 
@@ -273,6 +290,10 @@ After checking the technical content, review the prose for the people who will u
 | "Nobody reads docs" | Agents do. Future engineers do. Your 3-months-later self does. |
 | "ADRs are overhead" | A 10-minute ADR prevents a 2-hour debate about the same decision six months later. |
 | "Comments get outdated" | Comments on *why* are stable. Comments on *what* get outdated — that's why you only write the former. |
+| "Every decision deserves an ADR" | Most decisions fail the three-gate rule. Write ADRs for decisions that are hard to reverse, surprising without context, and a real trade-off. |
+| "I'll edit the old ADR to match the new decision" | ADRs are append-only. Amend with a dated section or supersede with a new, file-linked ADR. |
+| "Just link to ADR-12" | Bare ids are ambiguous and uncheckable. Link to the file. |
+| "The glossary can double as a spec" | A glossary holds definitions only. Design detail and open questions belong in an ADR or a spec. |
 
 ## Red Flags
 
@@ -283,12 +304,21 @@ After checking the technical content, review the prose for the people who will u
 - TODO comments that have been there for weeks
 - No ADRs in a project with significant architectural choices
 - Documentation that restates the code instead of explaining intent
+- ADR status outside the canonical vocabulary (Proposed, Accepted, Superseded, Retired, Legacy), or `Superseded` without a file-linked successor
+- ADR cross-references written as bare ids (`ADR-0008`) instead of file links
+- An ADR rewritten in place or deleted instead of amended or superseded
+- Trivial, easily reversible decisions minted as ADRs (fail the three-gate rule)
+- `GLOSSARY.md` polluted with implementation details, specs, or scratch notes
 
 ## Verification
 
 After documenting:
 
-- [ ] ADRs exist for all significant architectural decisions
+- [ ] Each new ADR cleared the three-gate test (hard to reverse, surprising without context, a real trade-off); trivial decisions were not minted as ADRs
+- [ ] Every ADR declares one canonical status (Proposed, Accepted, Superseded, Retired, Legacy); `Superseded` names its successor as a file link; `Retired`/`Legacy` state what was removed and when, or why frozen
+- [ ] ADRs are append-only: changes arrive as dated amendments or a new superseding ADR, and no old record was deleted, renumbered, or rewritten
+- [ ] Cross-references to other ADRs are file links, never bare ids
+- [ ] `GLOSSARY.md` (when one exists) defines resolved project terms in project words, with no implementation detail, spec, or scratch notes
 - [ ] README covers quick start, commands, and architecture overview
 - [ ] API functions have parameter and return type documentation
 - [ ] Known gotchas are documented inline where they matter

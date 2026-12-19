@@ -40,7 +40,16 @@ For each slice:
 3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check)
 4. **Commit** -- save your progress with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
 5. **Track Progress** — mark task `[x]`, recalculate progress (`X/Y tasks, Z%`), and update banner in `tasks/todo.md`
-6. **Move to the next slice** — carry forward, don't restart
+6. **Finish the ticket, clear context, then start the next** — carry forward the plan and repo state, not the previous ticket's exploratory reasoning
+
+### Right-Size Each Slice as a Tracer-Bullet Ticket
+
+Each slice is a **tracer-bullet ticket**: the smallest end-to-end change that proves the path works, sized to fit **one fresh context window**.
+
+- **One ticket, one context window.** If a ticket won't fit in a fresh context — too many files to hold in mind, too many unknowns — split it before starting; don't push through.
+- **Clear context between tickets.** Finish a ticket (test, verify, commit), then start the next in a fresh context using only the ticket and the current repo state.
+- **Don't reopen the plan mid-implementation.** What the spec and plan decided is the input to implementation, not a draft to relitigate. If you discover the plan is wrong, stop and surface the problem to the user — don't silently redesign, re-interview, or swap approaches mid-slice.
+- **Tests live at pre-agreed seams.** Agree the observable seams (public API, component boundary, CLI entry, route) before code exists, and write tests at those seams — not against private internals. Follow `test-driven-development` at those seams.
 
 ## Slicing Strategies
 
@@ -241,7 +250,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 - [ ] The new functionality works as expected
 - [ ] The change is committed with a descriptive message
 
-**Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
+**Note:** Run each verification command after a change that could affect it. Reusing a previous run follows the cached-run rule owned by `verification-before-completion` (recorded this session, working tree unchanged per `git status`); otherwise re-run.
 
 ## Common Rationalizations
 
@@ -252,7 +261,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 | "These changes are too small to commit separately" | Small commits are free. Large commits hide bugs and make rollbacks painful. |
 | "I'll add the feature flag later" | If the feature isn't complete, it shouldn't be user-visible. Add the flag now. |
 | "This refactor is small enough to include" | Refactors mixed with features make both harder to review and debug. Separate them. |
-| "Let me run the build command again just to be sure" | After a successful run, repeating the same command adds nothing unless the code has changed since. Run it again after subsequent edits, not as reassurance. |
+| "Let me run the build command again just to be sure" | After a successful run, repeating the same command adds nothing unless the code has changed since. A reused run must satisfy the cached-run rule in `verification-before-completion`. |
 
 ## Red Flags
 
@@ -265,13 +274,20 @@ After each increment, verify with the repository's own commands (see the test-dr
 - Building abstractions before the third use case demands it
 - Touching files outside the task scope "while I'm here"
 - Creating new utility files for one-time operations
-- Running the same build/test command twice in a row without any intervening code change
+- Running the same build/test command twice in a row without any intervening code change, or reusing a cached run whose working tree has since changed
+- A slice too large to finish in one fresh context window, or carrying the previous ticket's reasoning into the next
+- Reopening the plan mid-implementation instead of surfacing the problem to the user
+- Tests written against private internals instead of the pre-agreed seam
 
 ## Verification
 
 After completing all increments for a task:
 
+- [ ] Each slice was right-sized as a tracer-bullet ticket fitting one fresh context window, with context cleared between tickets
+- [ ] Tests sit at pre-agreed seams agreed before the code was written
+- [ ] The plan was not reopened mid-implementation; any plan-level problem was surfaced, not silently redesigned
 - [ ] Each increment was individually tested and committed
+- [ ] Any reused verification run satisfies the cached-run rule in `verification-before-completion`
 - [ ] The full test suite passes
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified

@@ -27,7 +27,7 @@ Before decomposing work, inspect existing specifications and plan state:
 
 1. **Missing Spec**: If no `SPEC.md` (or `docs/SPEC.md`, `spec/*`) exists:
    - **Do NOT guess or invent tasks.**
-   - Immediately invoke `/s-spec` (which presents the interactive modal interview via `ask_question`).
+   - Immediately switch to the `spec-driven-development` skill (which clarifies requirements through the available interactive question capability).
    - Resume planning once the spec is generated and approved.
 
 2. **Completed Prior Work (Auto-Archival)**:
@@ -37,8 +37,8 @@ Before decomposing work, inspect existing specifications and plan state:
      mkdir -p docs/specs/archive/$(date +%Y-%m-%d)-<initiative-name>
      mv SPEC.md tasks/plan.md tasks/todo.md docs/specs/archive/$(date +%Y-%m-%d)-<initiative-name>/
      ```
-   - Inform the user: *"Previous initiative is 100% complete and archived to `docs/specs/archive/`. Initiating `/s-spec` to define requirements for your new feature."*
-   - Seamlessly launch `/s-spec` with the interactive modal interview.
+   - Inform the user: *"Previous initiative is 100% complete and archived to `docs/specs/archive/`. Starting `spec-driven-development` to define requirements for your new feature."*
+   - Seamlessly start `spec-driven-development` with the interactive question capability.
 
 3. **In-Progress Work (Conflict Guard)**:
    - If `tasks/todo.md` exists with pending/unchecked tasks (`- [ ]`), do NOT overwrite.
@@ -130,6 +130,18 @@ Each task follows this structure, whether it lands in the markdown task list or 
 **Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
 ```
 
+#### Step Granularity
+
+Each step is one action with a checkable result:
+
+- "Write the failing test" — step
+- "Run it and confirm it fails" — step
+- "Implement the minimal code to make it pass" — step
+- "Run the tests and confirm they pass" — step
+- "Commit" — step
+
+A step that bundles several actions or has no observable result hides where the work stopped.
+
 #### Compact Format for XS/S Tasks (Token Efficiency)
 
 To keep `tasks/todo.md` concise (<100 lines) and avoid burning tokens re-reading boilerplate across turns, small tasks (single function, minor config, simple component) can use this streamlined 3-4 line checklist format:
@@ -172,6 +184,7 @@ Before presenting the plan for human approval, run a convergence audit to elimin
 3. **Step scan:** Every task must let an implementer write exactly one reasonable thing — a task that decides nothing is a gap; one that prescribes the whole body is a transcript.
 4. **Type consistency:** Names and signatures used in later tasks match what earlier tasks define — `clearLayers()` in one task and `clearFullLayers()` in the next is a bug.
 5. **Concrete verification:** Every task specifies exact test or validation commands rather than vague "verify it works".
+6. **Review Focus:** Name the input classes or failure modes the spec implies but no task's tests exercise — one line each, naming the input or condition and the behavior a reasonable person would expect, most likely first. The spec says what the software must do, not everything it will meet; its silence on an input is not permission for that input to break the program. Put the list in the plan's Review Focus block and add the pinning test to the task that owns the code.
 
 Fix what you find inline. A spec requirement with no task gets a task.
 
@@ -186,6 +199,25 @@ Fix what you find inline. A spec requirement with no task gets a task.
 | **XL** | 8+ | **Too large — break it down further** | — |
 
 If a task is L or larger, it should be broken into smaller tasks. An agent performs best on S and M tasks.
+
+### Task Right-Sizing
+
+A task is the smallest unit that carries its own test cycle and is worth a fresh reviewer's gate. When drawing task boundaries:
+
+- **Fold in supporting work.** Setup, configuration, scaffolding, and documentation steps belong to the task whose deliverable needs them — not in separate tasks.
+- **Split at review boundaries.** Split only where a fresh reviewer could meaningfully reject one task while approving its neighbor.
+- **End with an independently testable deliverable.** Each task closes with a result its own tests can prove.
+
+### SPIDR Size Triggers
+
+Check every task against these size signals. If any fires, split the task using one SPIDR axis — Spike (unknown research first), Paths (happy path before edge cases), Interfaces (one interface first), Data (smallest scope first), Rules (minimum viable rules first):
+
+1. **Compound capabilities** — names two or more independent actions joined by "and"; each "and" is a candidate split point.
+2. **Multi-actor** — names more than one role (e.g. "user or admin"); each role is a candidate split.
+3. **Length** — the task statement exceeds ~120 characters on one line.
+4. **Vague capability** — a noun phrase rather than a verb-noun pair (e.g. "use the dashboard" needs *which interaction*).
+
+One axis per split; split on one, then re-evaluate the result.
 
 **When to break a task down further:**
 - It would take more than one focused session (roughly 2+ hours of agent work)
@@ -223,6 +255,9 @@ When using an external tracker, note it in `tasks/plan.md` (e.g. "Tasks tracked 
 
 ## Overview
 [One paragraph summary of what we're building]
+
+## Review Focus
+[Input classes or failure modes the spec implies but no task's tests exercise — one line each, most likely first, each pinned by a test in its owning task]
 
 ## Architecture Decisions
 - [Key decision 1 and rationale]
@@ -280,6 +315,7 @@ When multiple agents or sessions are available:
 | "Planning is overhead" | Planning is the task. Implementation without a plan is just typing. |
 | "I can hold it all in my head" | Context windows are finite. Written plans survive session boundaries and compaction. |
 | "The old `tasks/plan.md` is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session. Overwriting them destroys work state that exists nowhere else. Stop and ask. |
+| "The spec doesn't mention that input, so it's out of scope" | The spec is a vision document: silence on an input is not permission for that input to break the program. Name the untested failure mode in Review Focus and pin it with a test. |
 
 ## Red Flags
 
@@ -287,6 +323,9 @@ When multiple agents or sessions are available:
 - Overwriting a `tasks/plan.md` or `tasks/todo.md` that still has unchecked tasks for different work, without asking
 - Writing `tasks/todo.md` when the project has designated an external tracker (or scattering tasks across both)
 - Tasks that say "implement the feature" without acceptance criteria
+- Tasks that bundle two independent actions or roles without applying SPIDR
+- Steps that hide several actions with no checkable result
+- No Review Focus block naming the failure modes no task's tests exercise
 - No verification steps in the plan
 - All tasks are XL-sized
 - No checkpoints between tasks
@@ -298,8 +337,12 @@ Before starting implementation, confirm:
 
 - [ ] Every task has acceptance criteria
 - [ ] Every task has a verification step
+- [ ] Each task is the smallest unit that carries its own test cycle and a fresh-reviewer gate; supporting work is folded into the task that needs it
+- [ ] Steps are one action each with a checkable result
+- [ ] SPIDR size triggers checked (compound "and", multi-actor, ~120 chars, vague capability); any that fired were split on one axis
 - [ ] Tasks grouped into explicit Execution Waves (Wave 1: Foundation → Wave 2: Parallel → Wave 3: Integration)
 - [ ] Plan convergence self-critique completed: 100% spec coverage with disjoint file sets for parallel tasks
+- [ ] Plan includes a Review Focus block naming untested failure modes, each pinned by a test in its owning task
 - [ ] Task dependencies are identified and ordered correctly
 - [ ] Tasks are recorded in the task list target (default `tasks/todo.md`)
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation

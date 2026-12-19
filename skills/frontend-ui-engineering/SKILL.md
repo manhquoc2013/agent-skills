@@ -211,6 +211,26 @@ AI models default to repetitive, generic design habits. Actively eliminate them:
 
 ---
 
+## Motion Performance
+
+Motion should feel designed and stay on the compositor. Pick the tool by the job:
+
+| Need | Use |
+|---|---|
+| Simple state/transition (hover, focus, fade, open/close) | **CSS** transition / animation |
+| Sequencing, runtime control (pause, reverse, seek), or JS-calculated values | **JS** timeline library (or the `motion` presets from `search.py --domain motion`) |
+| Scroll-driven or scroll-linked animation | **JS** scroll-trigger library |
+| Responsive breakpoint or reduced-motion branch | Media query matching that **auto-reverts** when the preference changes (e.g. `matchMedia` / `gsap.matchMedia()`) |
+
+- **Animate transform and opacity only** (`transform`, `opacity`; prefer transform aliases over raw `transform` strings). Avoid `width`, `height`, `top`, `left`, or margins when a transform achieves the same look.
+- **`will-change` only on elements that are actually animating** — not every element "just in case".
+- **High-frequency pointer updates** (cursor followers, drag): reuse a **single interpolating tween** instead of creating a new tween or timeline per event.
+- **Pause or skip off-screen animations**, and don't ship hundreds of overlapping tweens/scroll triggers without testing on low-end devices. Refresh scroll-trigger positions only after layout changes (new content, images, fonts); resize is handled automatically.
+- **Clean up on unmount:** kill timelines, scroll triggers, and listeners (scope cleanup such as `useGSAP` or `ctx.revert()` in effect cleanup; wrap animations created in callbacks as context-safe). Never run animation code during SSR.
+- **Reduced motion:** branch on `prefers-reduced-motion: reduce` with `duration: 0` or skip the animation, and let the branch **auto-revert when the preference changes** so toggling the setting takes effect without a reload.
+
+---
+
 ## Pre-Delivery UI Polish Checklist
 
 Before declaring any frontend work complete, verify every item. For comprehensive checklist details, refer to [pro-rules.md](references/pro-rules.md).
@@ -226,7 +246,9 @@ Before declaring any frontend work complete, verify every item. For comprehensiv
   - [ ] No horizontal scroll at 375px viewport
 - [ ] **Motion & Polish**:
   - [ ] Smooth transitions on interactive states (150-250ms)
-  - [ ] `@media (prefers-reduced-motion: reduce)` respected (animations disabled or instant)
+  - [ ] Animates transform/opacity only; `will-change` is set only on animating elements; pointer-driven animations reuse one interpolating tween
+  - [ ] Off-screen animations pause; timelines, scroll triggers, and listeners are cleaned up on unmount
+  - [ ] `@media (prefers-reduced-motion: reduce)` respected (animations disabled or instant) and the branch auto-reverts when the preference changes
   - [ ] Cursor set to `cursor-pointer` on all clickable non-button elements
 - [ ] **The "SEE IT" Gate**:
   - [ ] The developer/agent has visually inspected the rendered output at 375px, 768px, and 1440px in all states: loading, empty, error, and populated.
@@ -241,6 +263,7 @@ Before declaring any frontend work complete, verify every item. For comprehensiv
 | "I'll add responsive styles in a follow-up PR" | Retrofitting responsive layouts is 3x harder than mobile-first scaffolding from step one. |
 | "A generic gradient makes the app look modern" | It screams "AI generated prototype". Curated palettes with proper CTA hierarchy build user trust. |
 | "Tests pass, so the UI is good" | Tests only check DOM structure, not whether a button is clipped or unreadable. The "SEE IT" gate is mandatory. |
+| "It's just a hover effect, animation performance doesn't matter" | Layout-property animations and leftover tweens jank on low-end devices and leak after navigation. Transform/opacity only, and clean up on unmount. |
 
 ## Red Flags
 
@@ -250,6 +273,9 @@ Before declaring any frontend work complete, verify every item. For comprehensiv
 - Removing outline on focus (`outline-none` without replacement)
 - Missing empty or error states (rendering empty white boxes on failed network calls)
 - Relying exclusively on color to convey error or status (must include text or icon)
+- Animating layout properties (`width`, `height`, `top`, `left`, margins) or setting `will-change` on every element
+- Scroll triggers or timelines left running after unmount, or a new tween created on every pointer event
+- Reduced-motion handling that only applies on load and ignores preference changes
 
 ## Verification
 
@@ -260,4 +286,6 @@ After building or modifying any UI:
 - [ ] Responsive behavior verified at 375px, 768px, 1024px, 1440px
 - [ ] Loading, empty, and error states explicitly handled
 - [ ] Color tokens and typography conform to `.agents/design-system/MASTER.md`
+- [ ] Motion follows the Motion Performance rules: transform/opacity only, `will-change` only on animating elements, pointer updates reuse one interpolating tween, off-screen work paused, and timelines/scroll triggers/listeners cleaned up on unmount
+- [ ] Reduced-motion branch is applied and auto-reverts when the preference changes
 - [ ] Passes Pre-Delivery UI Polish Checklist with zero violations
