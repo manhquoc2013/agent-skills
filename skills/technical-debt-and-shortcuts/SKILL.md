@@ -72,7 +72,7 @@ Both forms match `shortcut:`, `ponytail:`, and `TODO(debt):` after a `//`, `#`, 
 
 ### Step 2: Categorize and Inspect Ceilings
 
-First, discard false positives. The scanner excludes the paths that legitimately describe the convention (`skills/technical-debt-and-shortcuts`, `scripts/scan-debt*`, `knowledges/`, `docs/references/`), but a raw `git grep` still hits them, and prose elsewhere (READMEs, command docs, code comments) can hit too. Drop any scan hit that merely **mentions** the convention rather than marking code — such as documentation explaining the marker syntax, or the English word "keyboard shortcut". Only actual marker comments belong in the ledger.
+First, discard false positives. The scanner excludes the paths that legitimately describe the convention (`skills/technical-debt-and-shortcuts`, `scripts/scan-debt*`, `knowledges/`), but a raw `git grep` still hits them, and prose elsewhere (READMEs, command docs, code comments) can hit too. Drop any scan hit that merely **mentions** the convention rather than marking code — such as documentation explaining the marker syntax, or the English word "keyboard shortcut". Only actual marker comments belong in the ledger.
 
 For each remaining marker:
 1. **Identify the ceiling**: What input size, user count, or architectural state causes this shortcut to fail?

@@ -3,6 +3,9 @@
   "hooks": {
     "sessionStart": [
       {
+        "command": "node hooks/session-start.js --host cursor"
+      },
+      {
         "command": "node hooks/agent-mode-hook.js"
       }
     ]

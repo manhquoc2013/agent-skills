@@ -449,11 +449,15 @@ function lintSkillContent(dirName, content, knownSkills) {
   const verificationSection = stripFencedCodeBlocks(content).match(
     /^## Verification\s*\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/m
   );
-  if (verificationSection && !/do not mark the skill complete/i.test(verificationSection[1])) {
-    errors.push(
-      'Verification section is missing the closing stop condition ' +
-      '("... stop and escalate with the failing evidence — do not mark the skill complete.")',
-    );
+  if (verificationSection) {
+    const lines = verificationSection[1].split(/\r?\n/).filter((line) => line.trim());
+    const lastLine = lines[lines.length - 1] || '';
+    if (!/do not mark the skill complete/i.test(lastLine)) {
+      errors.push(
+        'Verification section must END with the closing stop condition ' +
+        '("... stop and escalate with the failing evidence — do not mark the skill complete.")',
+      );
+    }
   }
 
   // A named workflow that advertises numbered steps must document each step
