@@ -119,6 +119,21 @@ With tests green, improve the code without changing behavior:
 
 Run tests after every refactor step to confirm nothing broke.
 
+## Legacy / Untested Code (Safety Net First)
+
+When there is no test suite, or the code is hard to test because its dependencies are wired inside it, the red-green-refactor loop has nothing to run against. Build the safety net before changing behavior:
+
+```
+1. Write characterization tests that pin the current observable behavior — including bugs you must preserve for now; mark each preserved bug with a comment naming the expected fix
+2. Find a seam — inject the clock, I/O, network, or database through a parameter, constructor, or adapter
+3. Test through public interfaces, not internals: inputs and outputs, not private helpers
+4. Get the suite green on untouched code before changing a single line of it
+5. Switch to the normal red-green-refactor loop for the actual change
+```
+
+- A characterization test that fails on untouched code has revealed a real defect: stop and hand off to `debugging-and-error-recovery` with the failing test rather than editing the test to pass.
+- Refactoring-only work (no behavior change requested) belongs to `code-simplification`; TDD starts when the behavior itself changes.
+
 ## The Prove-It Pattern (Bug Fixes)
 
 When a bug is reported, **do not start by trying to fix it.** Start by writing a test that reproduces it.
@@ -423,6 +438,7 @@ For JavaScript/TypeScript testing patterns illustrating these principles — Jes
 | "I tested it manually" | Manual testing doesn't persist. Tomorrow's change might break it with no way to know. |
 | "The code is self-explanatory" | Tests ARE the specification. They document what the code should do, not what it does. |
 | "It's just a prototype" | Prototypes become production code. Tests from day one prevent the "test debt" crisis. |
+| "There's no test suite, so there's nothing to test against" | Untested code still has observable behavior. Write characterization tests that pin today's behavior, get them green on untouched code, then change it. |
 | "Let me run the tests again just to be extra sure" | After a clean test run, repeating the same command adds nothing unless the code has changed since (reused-run rule: `verification-before-completion`). |
 
 ## Red Flags
@@ -432,6 +448,7 @@ For JavaScript/TypeScript testing patterns illustrating these principles — Jes
 - Tests that pass on the first run (they may not be testing what you think)
 - "All tests pass" but no tests were actually run
 - Bug fixes without reproduction tests
+- Changing legacy code before a characterization suite is green on the untouched code
 - Tests that test framework behavior instead of application behavior
 - Test names that don't describe the expected behavior
 - Skipping tests to make the suite pass

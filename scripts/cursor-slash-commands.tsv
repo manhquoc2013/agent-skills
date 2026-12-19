@@ -25,8 +25,10 @@ s-debt	technical-debt-and-shortcuts	Audit deliberate shortcuts and technical deb
 s-security	security-and-hardening	Harden input handling, auth, and secrets
 s-perf	performance-optimization	Measure first, then fix the proven bottleneck
 s-git	git-workflow-and-versioning	Make a small trunk-based commit
+s-commit	git-workflow-and-versioning	Shape the working tree into clean trunk-based commits and a PR description
 s-ci	ci-cd-and-automation	Change the build, test, or deploy pipeline
 s-deprecate	deprecation-and-migration	Remove or migrate old behavior
 s-docs	documentation-and-adrs	Write the decision or the API docs
+s-doc	documentation-and-adrs	Write an ADR, README update, API reference, or prose review
 s-observe	observability-and-instrumentation	Add logs, metrics, or traces
 s-ship	shipping-and-launch	Run the pre-launch checklist and decide go or no-go

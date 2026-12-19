@@ -116,6 +116,7 @@ The `agents/` directory contains pre-configured agent personas:
 | `test-engineer.md` | Test strategy and writing |
 | `security-auditor.md` | Vulnerability detection |
 | `web-performance-auditor.md` | Core Web Vitals & performance audit (via `/s-perf`) |
+| `accessibility-auditor.md` | WCAG 2.2 AA accessibility audit |
 
 Load an agent definition when you need specialized review. For example, ask your coding agent to "review this change using the code-reviewer agent persona" and provide the agent definition.
 
@@ -138,6 +139,9 @@ The `.claude/commands/` directory contains slash commands for Claude Code:
 | `/s-simplify` | code-simplification |
 | `/s-ship` | shipping-and-launch |
 | `/s-perf` | web-performance-auditor (specialist agent, web apps only) |
+| `/s-commit` | git-workflow-and-versioning |
+| `/s-doc` | documentation-and-adrs |
+| `/s-security` | security-and-hardening |
 
 > **Note:** When installed as a Claude Code plugin you may see a warning like
 > _"Default commands/ folder is ignored because the manifest sets 'commands'"_.

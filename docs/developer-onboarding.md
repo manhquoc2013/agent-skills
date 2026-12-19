@@ -4,7 +4,7 @@ This guide is for people working **on** the agent-skills repository itself: cont
 
 It's a guided tour, not a rulebook. The rules live in [CONTRIBUTING.md](../CONTRIBUTING.md) (contribution workflow), [skill-anatomy.md](skill-anatomy.md) (skill format), and [evals/README.md](../evals/README.md) (eval framework); this document tells you when to read each one and how the pieces fit.
 
-For a task-oriented tour of all 31 skills and 12 commands — what to run when, how routing works, and which scripts verify the pack — see [usage-guide.md](usage-guide.md).
+For a task-oriented tour of all 37 skills and 15 commands - what to run when, how routing works, and which scripts verify the pack - see [usage-guide.md](usage-guide.md).
 
 ---
 

@@ -15,7 +15,7 @@ Install via the Claude Code plugin marketplace:
 /plugin install agent-skills@addy-agent-skills
 ```
 
-Once installed, all 12 slash commands (`/s-agent`, `/s-spec`, `/s-plan`, `/s-build`, `/s-test`, `/s-debug`, `/s-guard`, `/s-debt`, `/s-review`, `/s-perf`, `/s-simplify`, `/s-ship`), the skills, and the `SessionStart` hook that injects the `using-agent-skills` router are loaded automatically. `.claude-plugin/plugin.json` exposes only `./.claude/commands` (generated from `commands/*.toml`) and `./hooks/hooks.json`.
+Once installed, all 15 slash commands (`/s-agent`, `/s-spec`, `/s-plan`, `/s-build`, `/s-test`, `/s-debug`, `/s-guard`, `/s-debt`, `/s-review`, `/s-perf`, `/s-simplify`, `/s-ship`, `/s-commit`, `/s-doc`, `/s-security`), the skills, and the `SessionStart` hook that injects the `using-agent-skills` router are loaded automatically. `.claude-plugin/plugin.json` exposes only `./.claude/commands` (generated from `commands/*.toml`) and `./hooks/hooks.json`.
 
 ---
 
@@ -78,7 +78,7 @@ Install as native skills (recommended), so Gemini CLI auto-discovers them on dem
 gemini skills install https://github.com/manhquoc2013/agent-skills.git --path skills
 ```
 
-From a local clone: `gemini skills install /path/to/agent-skills/skills/`. Add skills to your project's `GEMINI.md` only for always-on context. The 12 `.gemini/commands/*.toml` slash commands (generated from `commands/*.toml`) are auto-discovered when you run Gemini CLI from the repo root; the extension manifest (`gemini-extension.json`) points its context file at `plugin-context.md`. See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
+From a local clone: `gemini skills install /path/to/agent-skills/skills/`. Add skills to your project's `GEMINI.md` only for always-on context. The 15 `.gemini/commands/*.toml` slash commands (generated from `commands/*.toml`) are auto-discovered when you run Gemini CLI from the repo root; the extension manifest (`gemini-extension.json`) points its context file at `plugin-context.md`. See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
 
 ---
 

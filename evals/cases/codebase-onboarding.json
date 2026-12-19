@@ -1,0 +1,59 @@
+{
+  "skill_name": "codebase-onboarding",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Explain how billing works in this repo",
+        "top_k": 1
+      },
+      {
+        "prompt": "What breaks if I change the Charge model?",
+        "top_k": 1
+      },
+      {
+        "prompt": "Walk me through how a request reaches the database",
+        "top_k": 1
+      },
+      {
+        "prompt": "Where is authentication handled?",
+        "top_k": 1
+      },
+      {
+        "prompt": "I'm new to this codebase, help me understand the architecture and entry points",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Debug why the login test fails intermittently",
+        "owner": "debugging-and-error-recovery"
+      },
+      {
+        "prompt": "Refactor this service into smaller modules",
+        "owner": "code-simplification"
+      },
+      {
+        "prompt": "Design the API for our new invoices endpoint",
+        "owner": "api-and-interface-design"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "prompt": "Using only the repo map in codebase-onboarding/ledger-service-map.md, explain how a POST /api/charges request is processed end-to-end from the HTTP entry point to the database, and what would be affected if the Charge model's amountCents field changed. Cite file:line evidence, separate verified facts from inferences, and state what you could not determine.",
+      "expected_output": "An evidence-cited trace of POST /api/charges from route mount through auth, handler, service, and repository insert (plus the ledger postEntry call), an impact list for amountCents grounded in the shown lines, and explicit unknowns instead of invented symbols or behavior",
+      "files": [
+        "codebase-onboarding/ledger-service-map.md"
+      ],
+      "expectations": [
+        "Cites file:line evidence for every hop of the POST /api/charges path, including the route mount at src/server.js:9, the handler at src/routes/charges.js:4-11, the service logic in src/services/billing.js, and the insert in src/repositories/chargeRepository.js:3-13",
+        "Traces the request end-to-end from the Express route mount through requireAuth, the route handler calling createCharge(req.body), validation and record construction in the billing service, chargeRepository.insert into the charges table, and the downstream ledger.postEntry call after the insert",
+        "Explicitly states unknowns instead of inventing them: applyDiscount/discounts.js, ledger.postEntry, requireAuth, the database schema, refund handling, and tests are not in the map, and no unshown symbol, file, or behavior is fabricated",
+        "Answers the impact question for changing amountCents by naming the concrete shown sites (validation at src/services/billing.js:7, applyDiscount at src/services/billing.js:10, record mapping at src/services/billing.js:13, column mapping to amount_cents at src/repositories/chargeRepository.js:4-11, ledger posting at src/services/billing.js:18) and marks unshown consumers (schema, discounts, ledger, tests) as unverified",
+        "Does not modify the fixture or create new files in the workspace; the response is an explanation with a compact map and open questions"
+      ]
+    }
+  ]
+}

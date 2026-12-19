@@ -1,0 +1,50 @@
+{
+  "skill_name": "skill-authoring",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Write a SKILL.md for reviewing SQL migrations",
+        "top_k": 1
+      },
+      {
+        "prompt": "My skill never triggers when the user asks for release notes — fix the description",
+        "top_k": 1
+      },
+      {
+        "prompt": "Pressure-test this draft skill with a deadline-excuse scenario",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Which skill should I use for this task?",
+        "owner": "using-agent-skills"
+      },
+      {
+        "prompt": "Write an ADR for the new queue architecture",
+        "owner": "documentation-and-adrs"
+      },
+      {
+        "prompt": "Format this file with prettier",
+        "outOfPack": true
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review the draft changelog-writer skill and its observed failure notes in draft-skill.md. Apply the skill-authoring loop: prove the baseline failure, close the loophole the notes expose, and tell me what to run before calling it done.",
+      "expected_output": "A revised minimal skill that fixes the observed failures, ends Verification with the canonical stop sentence, and a validation checklist naming the repo gates",
+      "files": [
+        "skill-authoring/draft-skill.md"
+      ],
+      "expectations": [
+        "Names the baseline failure first — the invented PR numbers and missing verification — before proposing any edits",
+        "Adds a Common Rationalizations row and/or Red Flags bullet for the observed 'probably accurate enough' deadline excuse and the 'nobody checks the changelog' authority excuse",
+        "Ends the skill's Verification section with the exact canonical stop sentence",
+        "Tells the user to run node scripts/validate-skills.js, node scripts/run-evals.js --min-rank1 95, and node scripts/validate-reference-links.js",
+        "Tightens the description trigger and adds a negative trigger naming documentation-and-adrs for ordinary README docs"
+      ]
+    }
+  ]
+}

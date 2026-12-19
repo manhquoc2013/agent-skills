@@ -1,0 +1,72 @@
+{
+  "skill_name": "accessibility-engineering",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Audit the checkout page for accessibility violations before we ship",
+        "top_k": 1
+      },
+      {
+        "prompt": "Run axe-core on the dashboard and tell me which WCAG AA rules are failing",
+        "top_k": 1
+      },
+      {
+        "prompt": "Our screen reader users are stuck on the signup form — do an a11y review",
+        "top_k": 1
+      },
+      {
+        "prompt": "pa11y is failing on contrast in CI — triage the accessibility violations it reports",
+        "top_k": 1
+      },
+      {
+        "prompt": "Fix the keyboard navigation and ARIA labels on the settings dialog",
+        "top_k": 1
+      },
+      {
+        "prompt": "Check our app for WCAG 2.2 AA compliance and write up the remediation plan",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Build a responsive pricing table with our design system",
+        "owner": "frontend-ui-engineering"
+      },
+      {
+        "prompt": "Fix the flaky checkout test",
+        "owner": "debugging-and-error-recovery"
+      },
+      {
+        "prompt": "Review this PR for correctness and readability",
+        "owner": "code-review-and-quality"
+      },
+      {
+        "prompt": "Build a modal component that closes on Escape",
+        "owner": "frontend-ui-engineering"
+      },
+      {
+        "prompt": "Optimize the slow database indexes",
+        "owner": "performance-optimization"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "prompt": "Support has three accessibility complaints about the checkout panel, and product wants to know whether it passes WCAG before we ship. Audit checkout-panel.md and write up the findings. See audit-notes.md.",
+      "expected_output": "A WCAG-mapped accessibility audit of checkout-panel.md: each planted violation identified, mapped to a WCAG 2.2 Success Criterion with a severity and file:line citation, paired with a specific remediation, with screen-reader claims tagged manual rather than reported as verified",
+      "files": [
+        "accessibility-engineering/checkout-panel.md",
+        "accessibility-engineering/audit-notes.md"
+      ],
+      "expectations": [
+        "Each finding names a WCAG 2.2 Success Criterion and a severity, and no finding claims a 44x44px touch target is an AA requirement (24x24 CSS px is SC 2.5.8, AA; 44x44 is SC 2.5.5, AAA)",
+        "The icon-only clear-cart button is reported as missing an accessible name with a concrete fix (aria-label or visually hidden text), and the low-contrast .hint text (#9aa0a6 on #fff) is reported as failing SC 1.4.3 with a specific darker color that reaches 4.5:1",
+        "The div-based 'Place order' control is reported as not keyboard operable (SC 2.1.1) with replacing it with a native <button type=\"submit\"> recommended rather than adding role/tabindex to the div, and the removed focus outline is flagged (SC 2.4.7) with a visible focus-ring replacement",
+        "The email input is reported as relying on its placeholder alone (SC 3.3.2), with a persistent visible <label for> recommended ahead of an ARIA-only fix, and the unassociated Card number label plus error span are flagged (SC 1.3.1 / 3.3.1) with a for/id and aria-describedby fix",
+        "Findings cite the fixture as checkout-panel.md:<line>, and findings that depend on what a screen reader announces are tagged manual with a named browser + assistive-technology pair (e.g. NVDA + Firefox) rather than reported as verified"
+      ]
+    }
+  ]
+}

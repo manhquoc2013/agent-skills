@@ -40,10 +40,12 @@ Skills are mandatory hops when a task matches — not optional reading.
 |---|---|---|---|
 | DEFINE | `spec-driven-development` | `/s-spec` | `interview-me`, `idea-refine`, `document-clarification`, `constraint-driven-development` (`/s-guard`) |
 | PLAN | `planning-and-task-breakdown` | `/s-plan` | `spec-driven-development` when no spec exists yet |
-| BUILD | `incremental-implementation` | `/s-build` | `test-driven-development` (`/s-test`), `api-and-interface-design`, `frontend-ui-engineering`, `source-driven-development`, `doubt-driven-development`, `context-engineering`, `dispatching-parallel-agents` |
+| BUILD | `incremental-implementation` | `/s-build` | `test-driven-development` (`/s-test`), `api-and-interface-design`, `frontend-ui-engineering`, `source-driven-development`, `doubt-driven-development`, `context-engineering`, `dispatching-parallel-agents`, `dependency-upgrades`, `animation-with-gsap` |
 | VERIFY | `test-driven-development` | `/s-test` | `debugging-and-error-recovery` (`/s-debug`), `browser-testing-with-devtools`, `verification-before-completion` |
-| REVIEW | `code-review-and-quality` | `/s-review` | `receiving-code-review`, `code-simplification` (`/s-simplify`), `security-and-hardening`, `performance-optimization` (`/s-perf`), `technical-debt-and-shortcuts` (`/s-debt`) |
-| SHIP | `shipping-and-launch` | `/s-ship` | `git-workflow-and-versioning`, `ci-cd-and-automation`, `deprecation-and-migration`, `documentation-and-adrs`, `observability-and-instrumentation` |
+| REVIEW | `code-review-and-quality` | `/s-review` | `receiving-code-review`, `code-simplification` (`/s-simplify`), `security-and-hardening` (`/s-security`), `performance-optimization` (`/s-perf`), `accessibility-engineering`, `technical-debt-and-shortcuts` (`/s-debt`) |
+| SHIP | `shipping-and-launch` | `/s-ship` | `git-workflow-and-versioning` (`/s-commit`), `ci-cd-and-automation`, `deprecation-and-migration`, `documentation-and-adrs` (`/s-doc`), `observability-and-instrumentation` |
+
+Cross-cutting skills: `codebase-onboarding` explains existing code and impact ("what breaks if I change X"); `incident-response` runs a live outage (mitigate first, then postmortem); `skill-authoring` writes or revises a skill, command, persona, or rule; `autonomous-agent-workflow` (`/s-agent`) chains the phases end to end.
 
 For end-to-end autonomous work, invoke `autonomous-agent-workflow` (`/s-agent`),
 which chains the phases with an independent verifier.

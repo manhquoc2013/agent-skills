@@ -1,6 +1,6 @@
 # Usage Guide
 
-A task-oriented guide to the agent-skills pack: how routing works, what each of the 31 skills and 12 commands is for, how the lifecycle fits together, and which scripts verify the pack itself.
+A task-oriented guide to the agent-skills pack: how routing works, what each of the 37 skills and 15 commands is for, how the lifecycle fits together, and which scripts verify the pack itself.
 
 If you have not installed it yet, start with [getting-started.md](getting-started.md) or [INSTALL.md](../INSTALL.md). For rolling the pack out to an existing codebase, see [adoption-guide.md](adoption-guide.md). For contributing, see [developer-onboarding.md](developer-onboarding.md).
 
@@ -8,9 +8,9 @@ If you have not installed it yet, start with [getting-started.md](getting-starte
 
 | Layer | Location | Count | Role |
 |---|---|---|---|
-| Skills | `skills/<name>/SKILL.md` | 31 | Workflows with steps and exit criteria — the *how* |
-| Personas | `agents/<role>.md` | 4 | Specialist roles with a report format — the *who* |
-| Slash commands | `commands/*.toml` (+ generated `.claude/commands/s-*.md`) | 12 | User-invoked entry points — the *when* |
+| Skills | `skills/<name>/SKILL.md` | 37 | Workflows with steps and exit criteria — the *how* |
+| Personas | `agents/<role>.md` | 5 | Specialist roles with a report format — the *who* |
+| Slash commands | `commands/*.toml` (+ generated `.claude/commands/s-*.md`) | 15 | User-invoked entry points — the *when* |
 | Reference checklists | `references/*.md` | 8 | Shared checklists and orchestration patterns |
 | Runtime contract | `plugin-context.md` | 1 | What installed plugins and extensions load instead of `AGENTS.md` |
 | Router | `skills/using-agent-skills/SKILL.md` | 1 | The canonical intent → skill decision tree |
@@ -72,27 +72,28 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 
 | Phase | Skills | Commands | Primary artifacts |
 |---|---|---|---|
-| **DEFINE** | `spec-driven-development`, `document-clarification`, `interview-me`, `idea-refine`, `constraint-driven-development` | `/s-spec`, `/s-guard` | `SPEC.md`, `CONSTRAINTS.md`, `CONTEXT.md` |
+| **DEFINE** | `spec-driven-development`, `document-clarification`, `interview-me`, `idea-refine`, `constraint-driven-development`, `codebase-onboarding` | `/s-spec`, `/s-guard` | `SPEC.md`, `CONSTRAINTS.md`, `CONTEXT.md` |
 | **PLAN** | `planning-and-task-breakdown` | `/s-plan` | `tasks/plan.md`, `tasks/todo.md`, `STATE.md` |
-| **BUILD** | `incremental-implementation`, `test-driven-development`, `context-engineering`, `source-driven-development`, `doubt-driven-development`, `frontend-ui-engineering`, `api-and-interface-design`, `dispatching-parallel-agents` | `/s-build`, `/s-build auto`, `/s-test`, `/s-agent` | Code, tests, commits, `STATE.md` |
+| **BUILD** | `incremental-implementation`, `test-driven-development`, `context-engineering`, `source-driven-development`, `doubt-driven-development`, `frontend-ui-engineering`, `animation-with-gsap`, `api-and-interface-design`, `dispatching-parallel-agents`, `dependency-upgrades` | `/s-build`, `/s-build auto`, `/s-test`, `/s-agent` | Code, tests, commits, `STATE.md` |
 | **VERIFY** | `verification-before-completion`, `debugging-and-error-recovery`, `browser-testing-with-devtools` | `/s-test`, `/s-debug` | Evidence in `STATE.md` |
-| **REVIEW** | `code-review-and-quality`, `receiving-code-review`, `code-simplification`, `technical-debt-and-shortcuts`, `security-and-hardening`, `performance-optimization` | `/s-review`, `/s-simplify`, `/s-debt`, `/s-perf` | Review report, debt ledger |
-| **SHIP** | `git-workflow-and-versioning`, `ci-cd-and-automation`, `deprecation-and-migration`, `documentation-and-adrs`, `observability-and-instrumentation`, `shipping-and-launch` | `/s-ship` | Changelog, ADRs, rollout + rollback plan |
+| **REVIEW** | `code-review-and-quality`, `receiving-code-review`, `code-simplification`, `technical-debt-and-shortcuts`, `security-and-hardening`, `accessibility-engineering`, `performance-optimization` | `/s-review`, `/s-simplify`, `/s-debt`, `/s-perf`, `/s-security` | Review report, debt ledger |
+| **SHIP** | `git-workflow-and-versioning`, `ci-cd-and-automation`, `deprecation-and-migration`, `documentation-and-adrs`, `observability-and-instrumentation`, `shipping-and-launch`, `incident-response` | `/s-ship`, `/s-commit`, `/s-doc` | Changelog, ADRs, rollout + rollback plan |
 
 **Across sessions.** `STATE.md` (current position, decisions, blockers, next step) and `CONTEXT.md` (decisions settled before planning, open assumptions) are the durable substrate. Fresh sessions and subagents read them from disk instead of trusting chat history. The full contract, templates, and which skills read/write them is in [state-and-context.md](../references/state-and-context.md).
 
 **Autonomy levels.** Default commands operate as assisted work (the human approves each change). `/s-agent` and `/s-build auto` are the opt-in paths toward unattended execution; promote to them only after the verifier has shown it catches failures reliably. See "Invariants for verified autonomy" in [orchestration-patterns.md](../references/orchestration-patterns.md).
 
-## 4. The 31 Skills
+## 4. The 37 Skills
 
-### Meta — discover and orchestrate (2)
+### Meta — discover and orchestrate (3)
 
 | Skill | What it does | Use when |
 |---|---|---|
 | `using-agent-skills` | Canonical router: trigger table, sibling handoffs, operating behaviors, lifecycle sequence | You are unsure which skill or workflow applies, or need to route a request |
 | `autonomous-agent-workflow` | Runs the full lifecycle end to end: clarification, spec and plan, subagent dispatch, self-healing TDD, independent verifier, final verification | You want a whole task carried through with checkpoints (`/s-agent`) |
+| `skill-authoring` | Authors and hardens skills, commands, personas, and rules docs: baseline failure, minimal change, loophole closure, pressure cases | Writing or editing a `SKILL.md`, command, persona, or rules doc, or fixing a description that never triggers |
 
-### Define — clarify what to build (5)
+### Define — clarify what to build (6)
 
 | Skill | What it does | Use when |
 |---|---|---|
@@ -101,6 +102,7 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 | `interview-me` | Interviews you one question at a time to turn a vague idea into an agreed brief | The idea is real but not yet shaped |
 | `idea-refine` | Pressure-tests an idea: the riskiest assumption, the sharpest objection, the smallest test | Before committing to a spec |
 | `constraint-driven-development` | Defines the project's quality bar in `CONSTRAINTS.md` — tests, lint, coverage floors, safety rules | A project needs an explicit bar, or you want it enforced (`/s-guard`) |
+| `codebase-onboarding` | Explains how existing code works and analyzes change impact: entry points, request and data flows, where behavior lives | Onboarding to an unfamiliar codebase or asking what breaks if you change something |
 
 ### Plan — break it down (1)
 
@@ -108,7 +110,7 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 |---|---|---|
 | `planning-and-task-breakdown` | Decomposes a spec into small, verifiable tasks with acceptance criteria, dependency order, and a test plan; writes `tasks/plan.md`, `tasks/todo.md`, and `STATE.md` | A spec or change is ready to be scheduled (`/s-plan`) |
 
-### Build — write the code (8)
+### Build — write the code (10)
 
 | Skill | What it does | Use when |
 |---|---|---|
@@ -118,8 +120,10 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 | `source-driven-development` | Grounds decisions in primary sources and upstream documentation instead of model memory | Working with APIs, libraries, or behavior that may have changed |
 | `doubt-driven-development` | Fresh-context adversarial review of your own work; escalates to an independent model when the stakes call for it | A decision feels too easy, or the change is high-stakes |
 | `frontend-ui-engineering` | Production frontend work with design intelligence: styles, palettes, typography, UX rules and stack guidance from the vendored dataset; accessibility checks | Building or changing user-facing UI |
+| `animation-with-gsap` | GSAP web animation: tweens, timelines, ScrollTrigger, plugins, React cleanup, reduced-motion, transform-only performance | Animating elements with GSAP or fixing ScrollTrigger/tween issues |
 | `api-and-interface-design` | Designs stable APIs and interfaces: contracts, error semantics, compatibility, versioning | Designing or changing a public or module interface |
 | `dispatching-parallel-agents` | Splits independent workstreams across subagents with briefs, then merges the results | Several independent investigations or tasks can run at once |
+| `dependency-upgrades` | Upgrades third-party dependencies and reviews them: changelog and migration guide, lockfile diff, Dependabot/Renovate PR, CVE bump | Bumping a package (patch, minor, or major) or reviewing a dependency upgrade PR |
 
 ### Verify — prove it works (3)
 
@@ -129,7 +133,7 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 | `debugging-and-error-recovery` | Systematic debugging: reproduce, localize, fix the root cause, guard with a regression test; escalates when evidence points outside the code | A test, build, or behavior fails (`/s-debug`, `/s-debug --find`) |
 | `browser-testing-with-devtools` | Tests in real browsers through Chrome DevTools MCP, with a Playwright CLI fallback | Anything that runs in a browser needs inspection or verification |
 
-### Review — quality gates before merge (6)
+### Review — quality gates before merge (7)
 
 | Skill | What it does | Use when |
 |---|---|---|
@@ -138,9 +142,10 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 | `code-simplification` | Removes complexity and duplication without changing behavior | Code works but is harder to read or maintain than it should be (`/s-simplify`) |
 | `technical-debt-and-shortcuts` | Records deliberate shortcuts with a ceiling and upgrade trigger, audits debt, scans markers with `scripts/scan-debt.*` | Taking a shortcut on purpose, or auditing existing debt (`/s-debt`) |
 | `security-and-hardening` | Threat modeling and hardening: input validation, authn/authz, secrets, common vulnerability classes | Handling untrusted input, auth, or sensitive data |
+| `accessibility-engineering` | Audits interfaces for WCAG 2.2 AA conformance and remediates verified violations: keyboard, screen reader, ARIA, contrast, axe-core triage | A WCAG/a11y audit or accessibility sign-off is requested |
 | `performance-optimization` | Measure first, then optimize: web vitals, backend latency, database queries | Something is measurably slow (`/s-perf`) |
 
-### Ship — deploy with confidence (6)
+### Ship — deploy with confidence (7)
 
 | Skill | What it does | Use when |
 |---|---|---|
@@ -150,8 +155,9 @@ DEFINE ──▶ PLAN ──▶ BUILD ──▶ VERIFY ──▶ REVIEW ──�
 | `deprecation-and-migration` | Expand/contract migrations, sunsetting old APIs, schemas, or features | Removing or replacing something users depend on |
 | `documentation-and-adrs` | ADRs, READMEs, and keeping docs current as part of done | Recording a decision or shipping docs with a change |
 | `observability-and-instrumentation` | Logging, metrics, tracing, alerting | Adding instrumentation or diagnosing behavior in production |
+| `incident-response` | Live production incident response from first alert to blameless postmortem: severity, roles, mitigation, status updates, action items | Production is down or degraded, or you are writing an incident timeline or postmortem |
 
-## 5. The 12 Commands
+## 5. The 15 Commands
 
 Commands live in `commands/*.toml`; `.claude/commands/s-*.md` and `.gemini/commands/s-*.toml` are generated copies. In hosts without native command support, the installer writes `/s-*` alias skills instead.
 
@@ -169,10 +175,13 @@ Commands live in `commands/*.toml`; `.claude/commands/s-*.md` and `.gemini/comma
 | `/s-guard` | `constraint-driven-development` | Define and enforce the quality bar in `CONSTRAINTS.md`; `/s-guard ratchet` records today's measured values as a floor |
 | `/s-perf` | `performance-optimization` | Performance audit across web, backend, or database |
 | `/s-ship` | fan-out to `code-reviewer`, `security-auditor`, `test-engineer` | Parallel pre-launch review, then a go/no-go decision |
+| `/s-commit` | `git-workflow-and-versioning` | Shape clean commits: one intent per commit, verified before staging |
+| `/s-doc` | `documentation-and-adrs` | Write or update documentation and ADRs grounded in the repository |
+| `/s-security` | `security-and-hardening` | Harden or audit security across the named scope; reports findings with evidence |
 
 ## 6. Personas and Orchestration
 
-The four personas in `agents/` are `code-reviewer`, `security-auditor`, `test-engineer`, and `web-performance-auditor`. They are invoked directly or fanned out by `/s-ship`; personas do not invoke other personas. The composition rules and the full pattern catalog (including subagent-driven task execution and the verified-autonomy invariants) are in [agents.md](agents.md) and [orchestration-patterns.md](../references/orchestration-patterns.md).
+The five personas in `agents/` are `code-reviewer`, `security-auditor`, `test-engineer`, `web-performance-auditor`, and `accessibility-auditor`. They are invoked directly or fanned out by `/s-ship`; personas do not invoke other personas. The composition rules and the full pattern catalog (including subagent-driven task execution and the verified-autonomy invariants) are in [agents.md](agents.md) and [orchestration-patterns.md](../references/orchestration-patterns.md).
 
 ## 7. Common Scenarios
 
@@ -189,6 +198,18 @@ The four personas in `agents/` are `code-reviewer`, `security-auditor`, `test-en
 **Launch.** `/s-ship` fans out the review personas and synthesizes a go/no-go; `shipping-and-launch` supplies the rollout and rollback checklist.
 
 **First time in a repo.** `/s-guard` to record the quality bar, `/s-debt` to see existing shortcuts, then use the lifecycle as needed.
+
+**Unfamiliar codebase.** `codebase-onboarding` maps entry points, request and data flows, and the impact surface of the change; pair it with `/s-guard` and `/s-debt` before editing.
+
+**Dependency upgrade.** `dependency-upgrades` reads the changelog and migration guide for the exact version delta, then reviews the lockfile diff; `/s-commit` records the bump cleanly.
+
+**Animation work.** `animation-with-gsap` builds timelines and ScrollTrigger setups, with reduced-motion and cleanup handled; `frontend-ui-engineering` owns broader UI and motion tiers.
+
+**Accessibility audit.** `accessibility-engineering` audits against WCAG 2.2 AA and remediates verified violations; invoke the `accessibility-auditor` persona for an independent report, then `/s-security` for security hardening.
+
+**Production outage.** `incident-response` sets severity and roles, drives mitigation and status updates, then writes the blameless postmortem; `observability-and-instrumentation` covers alerting gaps afterward.
+
+**Docs and skill authoring.** `/s-doc` updates documentation ground in the repo; `skill-authoring` writes or hardens a skill, command, or rules file.
 
 ## 8. Working Principles
 
@@ -209,7 +230,7 @@ Run these from the repository root with Node.js installed.
 
 | Command | What it checks |
 |---|---|
-| `node scripts/validate-skills.js` | Required sections, frontmatter fields, description triggers, and cross-skill references for all 31 skills |
+| `node scripts/validate-skills.js` | Required sections, frontmatter fields, description triggers, and cross-skill references for all 37 skills |
 | `node scripts/validate-catalog.js` | Catalog count and README/catalog table agree with `skills/` |
 | `node scripts/validate-reference-links.js` | Links and anchors in skills' references resolve |
 | `node scripts/validate-commands.js` | Command definitions and generated copies stay in sync |

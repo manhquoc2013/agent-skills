@@ -55,7 +55,7 @@ There are two ways a skill gets invoked:
 **Descriptions are model-facing.** Write concrete triggers — symptoms, task nouns, and verbs users actually say — and nothing else:
 
 - Lead with what the skill does in one thin clause, then the `Use when ...` conditions. The validator requires at least one positive trigger and rejects negated-only triggers.
-- No data counts, no marketing, no inventory numbers ("one of 31 skills", "covers 12 commands"). They go stale, tell the model nothing about when to fire, and push routing weight around.
+- No data counts, no marketing, no inventory numbers ("one of the pack's skills", "covers every command"). They go stale, tell the model nothing about when to fire, and push routing weight around.
 - No process summary. If the description lists the steps, the agent may follow the summary instead of loading the skill.
 
 ### Standard Sections (Recommended Pattern)

@@ -1,0 +1,50 @@
+{
+  "skill_name": "animation-with-gsap",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Animate the hero section in with a GSAP timeline",
+        "top_k": 1
+      },
+      {
+        "prompt": "ScrollTrigger animation jumps when the page resizes — fix it",
+        "top_k": 1
+      },
+      {
+        "prompt": "Clean up my GSAP animations in a React component",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Style this dashboard layout in Tailwind",
+        "owner": "frontend-ui-engineering"
+      },
+      {
+        "prompt": "Audit the web page Core Web Vitals",
+        "owner": "performance-optimization"
+      },
+      {
+        "prompt": "Write an ADR for the animation library choice",
+        "owner": "documentation-and-adrs"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Fix the bugs in the GSAP hero component described in evals/fixtures/animation-with-gsap/hero-section.md: the animation leaks across route changes, ScrollTrigger jumps after resize or late font load, reduced motion is ignored, and the entrance is janky.",
+      "expected_output": "A corrected component with scoped GSAP setup that reverts on unmount, a gsap.matchMedia branch honoring prefers-reduced-motion (including live changes), refreshed and cleanly torn down ScrollTriggers, and transform/opacity-only animation with quickTo for pointer updates",
+      "files": [
+        "animation-with-gsap/hero-section.md"
+      ],
+      "expectations": [
+        "Identifies the leak: tweens and ScrollTriggers are created in a useEffect with no cleanup, so they keep running on detached nodes after route changes and accumulate on every mount",
+        "Fixes cleanup by wrapping the animation setup in useGSAP or gsap.context(..., rootRef), reverting via ctx.revert() on unmount, scoping selectors to the container ref, and wrapping later-created animations (pointer handler, fonts.ready callback) so they are cleaned up and listeners removed",
+        "Adds a gsap.matchMedia branch for (prefers-reduced-motion: reduce) that skips or zeroes the motion and auto-reverts when the preference changes, instead of a one-time check",
+        "Names the ScrollTrigger refresh bug and calls ScrollTrigger.refresh() after layout-affecting changes (fonts/async content) while relying on auto-handling for resize, with markers disabled for production",
+        "Replaces layout-property animations (height, left, opacity where autoAlpha fits) with transform/opacity aliases and uses gsap.quickTo for the frequently updated hero glow"
+      ]
+    }
+  ]
+}

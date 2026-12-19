@@ -10,11 +10,11 @@ This is the agent-skills project — a collection of production-grade engineerin
 
 ```
 skills/       → Core skills (SKILL.md per directory)
-agents/       → Reusable agent personas (code-reviewer, test-engineer, security-auditor, web-performance-auditor)
+agents/       → Reusable agent personas (code-reviewer, test-engineer, security-auditor, web-performance-auditor, accessibility-auditor)
 hooks/        → Session lifecycle hooks (hooks/hooks.json registers SessionStart → hooks/session-start.js, which injects using-agent-skills)
-commands/     → Canonical TOML slash-command sources (12 commands)
-.claude/commands/ → Generated Claude slash commands (/s-agent, /s-spec, /s-plan, /s-guard, /s-build, /s-test, /s-debug, /s-debt, /s-review, /s-simplify, /s-ship, /s-perf) generated from commands/*.toml by scripts/sync-commands.js
-.gemini/commands/ → Generated Gemini CLI TOML commands (same 12, generated from commands/*.toml by scripts/sync-commands.js)
+commands/     → Canonical TOML slash-command sources (15 commands)
+.claude/commands/ → Generated Claude slash commands (/s-agent, /s-spec, /s-plan, /s-guard, /s-build, /s-test, /s-debug, /s-debt, /s-review, /s-simplify, /s-ship, /s-perf, /s-commit, /s-doc, /s-security) generated from commands/*.toml by scripts/sync-commands.js
+.gemini/commands/ → Generated Gemini CLI TOML commands (same 15, generated from commands/*.toml by scripts/sync-commands.js)
 .cursor/      → Generated Cursor rules (.cursor/rules/agent-skills.mdc) and sessionStart hook (.cursor/hooks.json)
 plugin-context.md → Runtime contract loaded by installed plugins/extensions
 references/   → Supplementary checklists and shared contracts (testing, performance, security, accessibility, observability, definition-of-done, orchestration-patterns)
@@ -27,13 +27,13 @@ KNOWLEDGE_BASE.md → Module notes for the reference library
 
 ## Skills by Phase
 
-**Meta:** using-agent-skills, autonomous-agent-workflow
-**Define:** interview-me, idea-refine, document-clarification, spec-driven-development, constraint-driven-development
+**Meta:** using-agent-skills, autonomous-agent-workflow, skill-authoring
+**Define:** interview-me, idea-refine, document-clarification, spec-driven-development, constraint-driven-development, codebase-onboarding
 **Plan:** planning-and-task-breakdown
-**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, api-and-interface-design, dispatching-parallel-agents
+**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, animation-with-gsap, api-and-interface-design, dispatching-parallel-agents, dependency-upgrades
 **Verify:** browser-testing-with-devtools, debugging-and-error-recovery, verification-before-completion
-**Review:** code-review-and-quality, code-simplification, security-and-hardening, performance-optimization, receiving-code-review, technical-debt-and-shortcuts
-**Ship:** git-workflow-and-versioning, ci-cd-and-automation, deprecation-and-migration, documentation-and-adrs, observability-and-instrumentation, shipping-and-launch
+**Review:** code-review-and-quality, code-simplification, security-and-hardening, accessibility-engineering, performance-optimization, receiving-code-review, technical-debt-and-shortcuts
+**Ship:** git-workflow-and-versioning, ci-cd-and-automation, deprecation-and-migration, documentation-and-adrs, observability-and-instrumentation, shipping-and-launch, incident-response
 
 ## Conventions
 

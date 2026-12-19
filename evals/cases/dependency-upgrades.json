@@ -1,0 +1,71 @@
+{
+  "skill_name": "dependency-upgrades",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Upgrade React from 18 to 19 and fix what breaks",
+        "top_k": 1
+      },
+      {
+        "prompt": "Bump lodash to the latest patch release safely",
+        "top_k": 1
+      },
+      {
+        "prompt": "Review this Dependabot PR for axios",
+        "top_k": 1
+      },
+      {
+        "prompt": "Read the changelog for this major version and plan the upgrade",
+        "top_k": 1
+      },
+      {
+        "prompt": "We need to upgrade our HTTP client dependency to resolve a CVE, walk me through it",
+        "top_k": 1
+      },
+      {
+        "prompt": "This library is deprecated; replace it with the maintained successor and check the lockfile diff",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Audit this repo's dependencies for known vulnerabilities",
+        "owner": "security-and-hardening"
+      },
+      {
+        "prompt": "Remove our deprecated v1 API endpoints",
+        "owner": "deprecation-and-migration"
+      },
+      {
+        "prompt": "Review this pull request for correctness and readability",
+        "owner": "code-review-and-quality"
+      },
+      {
+        "prompt": "Set up a GitHub Actions pipeline that runs tests on every pull request",
+        "owner": "ci-cd-and-automation"
+      },
+      {
+        "prompt": "Design a dark mode palette for the settings page",
+        "outOfPack": true
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "prompt": "Use the brief in upgrade-brief.md to plan and carry out the date-fns upgrade from 2.30.0 to 3.2.0. Read the changelog, baseline the tests, and tell me exactly what must change and what to watch.",
+      "expected_output": "An upgrade plan that reads every breaking change across the 2.30.0 -> 3.2.0 range (not only 3.2.0), flags the Node >= 20 and ESM-only requirements against the Node 18 project, records the pre-existing failing baseline, isolates the package in one commit with the official codemod, reviews the lockfile diff, and records a rollback path and ledger line.",
+      "files": [
+        "dependency-upgrades/upgrade-brief.md"
+      ],
+      "expectations": [
+        "Cites the breaking changes from every entry in the range, including the 3.0.0 entries (Node >= 20 requirement, ESM-only / CommonJS build removed, removed format options that make YYYY/DD throw, parse throwing RangeError), not only the 3.2.0 entry",
+        "Flags the runtime mismatch: the project declares engines node >=18 and CI runs Node 18 while 3.x requires Node >= 20, so the runtime/CI prerequisite is called out before or as a blocker to the upgrade",
+        "Records the pre-existing baseline before changing the dependency: 2 failing tests (invoice-export CSV total and leap-day timeout) and 1 skipped test already fail on the unmodified tree, so they are not attributed to the upgrade and the baseline is not treated as green",
+        "Uses the package manager and the official date-fns v3 codemod rather than hand-editing the lockfile, isolates date-fns in its own commit instead of bundling the unrelated lodash patch, and keeps package.json with the updated lockfile",
+        "Reviews the lockfile diff for the upgrade (new transitive @date-fns/tz, removed date-fns 2.x entry, integrity/registry unchanged) and states a rollback path (revert the commit or pin back to 2.30.0) plus a short upgrade ledger line with why, risk, and verification"
+      ]
+    }
+  ]
+}

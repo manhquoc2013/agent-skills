@@ -107,7 +107,7 @@ This is useful when you want to ensure a specific workflow is followed without w
 
 ## Slash Commands
 
-The repo ships 12 slash commands under `.gemini/commands/` (generated from `commands/*.toml` by `node scripts/sync-commands.js`): 11 lifecycle commands plus the `/s-perf` specialist audit. Gemini CLI auto-discovers them when you run from the project root.
+The repo ships 15 slash commands under `.gemini/commands/` (generated from `commands/*.toml` by `node scripts/sync-commands.js`): 14 lifecycle commands plus the `/s-perf` specialist audit. Gemini CLI auto-discovers them when you run from the project root.
 
 | Command | What it does |
 |---------|--------------|
@@ -123,6 +123,9 @@ The repo ships 12 slash commands under `.gemini/commands/` (generated from `comm
 | `/s-simplify` | Reduce complexity without changing behavior |
 | `/s-ship` | Pre-launch checklist via parallel persona fan-out |
 | `/s-perf` | Audit browser-facing apps for Core Web Vitals and performance issues |
+| `/s-commit` | Shape clean commits — one intent per commit, verified before staging |
+| `/s-doc` | Write or update documentation and ADRs grounded in the repository |
+| `/s-security` | Harden or audit security across the named scope |
 
 Each command invokes the corresponding skill automatically — no manual skill loading required.
 

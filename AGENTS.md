@@ -33,13 +33,14 @@ OpenCode does not natively read `.claude/commands` or `commands/*.toml` as slash
 
 The seven-phase lifecycle the router implements:
 
-- DEFINE → `spec-driven-development` (`/s-spec`, `/s-guard`)
+- DEFINE → `spec-driven-development` (+ `codebase-onboarding` to understand existing code first) (`/s-spec`, `/s-guard`)
 - PLAN → `planning-and-task-breakdown` (`/s-plan`)
-- BUILD → `incremental-implementation` + `test-driven-development` (`/s-build`, `/s-test`)
+- BUILD → `incremental-implementation` + `test-driven-development` (+ `dependency-upgrades` for third-party bumps, `animation-with-gsap` for UI motion) (`/s-build`, `/s-test`)
 - VERIFY → `debugging-and-error-recovery` (`/s-debug`)
 - DEBT → `technical-debt-and-shortcuts` (`/s-debt`)
-- REVIEW → `code-review-and-quality` (`/s-review`, `/s-simplify`)
-- SHIP → `shipping-and-launch` (`/s-ship`, `/s-perf`)
+- REVIEW → `code-review-and-quality` (+ `accessibility-engineering` for WCAG/a11y audits) (`/s-review`, `/s-simplify`, `/s-security`)
+- SHIP → `shipping-and-launch` (+ `incident-response` for live outages and postmortems) (`/s-ship`, `/s-perf`, `/s-commit`, `/s-doc`)
+- META → `skill-authoring` when authoring or editing skills, commands, personas, or rules docs
 
 ### Execution Model
 

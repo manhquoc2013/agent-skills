@@ -25,6 +25,8 @@ When a task arrives, identify the development phase and apply the corresponding 
 Task arrives
     │
     ├── End-to-end autonomous feature? ────→ autonomous-agent-workflow
+    ├── Authoring/editing a skill, command, persona, or rules doc? → skill-authoring
+    ├── Need to explain or understand existing code? → codebase-onboarding
     ├── Don't know what you want yet? ──────→ interview-me
     ├── Have a rough concept, need variants? → idea-refine
     ├── New project/feature/change? ──→ spec-driven-development
@@ -38,16 +40,20 @@ Task arrives
     │   ├── Need better context? ─────→ context-engineering
     │   ├── Need doc-verified code? ───→ source-driven-development
     │   ├── Stakes high / unfamiliar code? ──→ doubt-driven-development
-    │   └── Independent sub-problems? ─→ dispatching-parallel-agents
+    │   ├── Independent sub-problems? ─→ dispatching-parallel-agents
+    │   ├── Upgrading a third-party dependency? → dependency-upgrades
+    │   └── GSAP web animation (timeline, ScrollTrigger)? → animation-with-gsap
     ├── Writing/running tests? ────────→ test-driven-development
     │   └── Browser-based? ───────────→ browser-testing-with-devtools
     ├── Something broke? ──────────────→ debugging-and-error-recovery
+    ├── Production outage / incident / postmortem? → incident-response
     ├── About to claim work complete? ─→ verification-before-completion
     ├── Reviewing code? ───────────────→ code-review-and-quality
     │   ├── Addressing review comments? ──→ receiving-code-review
     │   ├── Too complex? ─────────────→ code-simplification
     │   ├── Taking a deliberate shortcut? → technical-debt-and-shortcuts
     │   ├── Security concerns? ───────→ security-and-hardening
+    │   ├── Accessibility / WCAG / a11y audit? → accessibility-engineering
     │   └── Performance concerns? ────→ performance-optimization
     ├── Committing/branching? ─────────→ git-workflow-and-versioning
     ├── CI/CD pipeline work? ──────────→ ci-cd-and-automation
@@ -65,12 +71,13 @@ Match the ask against these trigger terms first, then pick within the cluster. W
 
 | Cluster | Trigger terms | Siblings — route here when… |
 |---|---|---|
-| Define | interview, brainstorm, rough idea, PRD, requirements, spec, ambiguous, unclear, open questions, quality bar, standards | `interview-me` (underspecified ask) ↔ `idea-refine` (need options) ↔ `spec-driven-development` (write the spec) ↔ `document-clarification` (open points in a document) ↔ `constraint-driven-development` (enforce the quality bar) |
+| Meta | which skill, where do I start, routing, write a skill, edit a skill, skill description, command file, rules doc, AGENTS.md, rationalization loophole | `using-agent-skills` (route the task) ↔ `skill-authoring` (author or harden a skill, command, persona, or rules doc) |
+| Define | interview, brainstorm, rough idea, PRD, requirements, spec, ambiguous, unclear, open questions, quality bar, standards, explain code, understand codebase, onboarding, how does this work, impact analysis, request flow | `interview-me` (underspecified ask) ↔ `idea-refine` (need options) ↔ `spec-driven-development` (write the spec) ↔ `document-clarification` (open points in a document) ↔ `constraint-driven-development` (enforce the quality bar) ↔ `codebase-onboarding` (explain existing code, impact analysis) |
 | Plan | break down, task list, too large to start, estimate, sequence, dependencies, acceptance criteria, parallel work | `planning-and-task-breakdown` ↔ `spec-driven-development` (no spec yet) |
-| Build | implement, scaffold, boilerplate, API contract, endpoint, interface, UI, component, design system, official docs, current pattern, missing context, unfamiliar, high stakes, independent tasks, autonomous, security, untrusted input, auth | `incremental-implementation` (slice by slice) ↔ `source-driven-development` (doc-verified) ↔ `api-and-interface-design` (interface/endpoint) ↔ `frontend-ui-engineering` (UI) ↔ `security-and-hardening` (untrusted input, auth, secrets, dependencies) ↔ `context-engineering` (context/quality degrading) ↔ `doubt-driven-development` (high stakes, unfamiliar) ↔ `dispatching-parallel-agents` (independent work) ↔ `autonomous-agent-workflow` (end to end) |
+| Build | implement, scaffold, boilerplate, API contract, endpoint, interface, UI, component, design system, official docs, current pattern, missing context, unfamiliar, high stakes, independent tasks, autonomous, security, untrusted input, auth, upgrade, bump, dependency, package version, changelog, lockfile, Dependabot, Renovate, GSAP, animation, timeline, ScrollTrigger, tween, motion | `incremental-implementation` (slice by slice) ↔ `source-driven-development` (doc-verified) ↔ `api-and-interface-design` (interface/endpoint) ↔ `frontend-ui-engineering` (UI) ↔ `animation-with-gsap` (GSAP tweens, timelines, ScrollTrigger) ↔ `dependency-upgrades` (third-party bump or upgrade PR review) ↔ `security-and-hardening` (untrusted input, auth, secrets, dependencies) ↔ `context-engineering` (context/quality degrading) ↔ `doubt-driven-development` (high stakes, unfamiliar) ↔ `dispatching-parallel-agents` (independent work) ↔ `autonomous-agent-workflow` (end to end) |
 | Verify | test, failing test, red-green-refactor, bug, reproduce, flaky, build broke, unexpected behavior, browser, DOM, console, network, evidence, claim done, prove it | `test-driven-development` (new behavior or bug) ↔ `debugging-and-error-recovery` (something broke) ↔ `browser-testing-with-devtools` (runtime in a browser) ↔ `verification-before-completion` (about to claim done) |
-| Review | review, pull request, PR, diff, feedback, refactor, too complex, simplify, shortcut, debt, security, OWASP, vulnerability, audit, supply chain, privacy, performance, slow, Core Web Vitals | `code-review-and-quality` ↔ `receiving-code-review` (addressing comments) ↔ `code-simplification` (complexity) ↔ `technical-debt-and-shortcuts` (deliberate shortcut) ↔ `security-and-hardening` (untrusted input, auth, dependencies) ↔ `performance-optimization` (slow, regression) |
-| Ship | commit, branch, conflict, release, version, changelog, CI, pipeline, deploy, launch, rollout, rollback, monitoring, logs, metrics, alerts, migrate, deprecate, ADR, docs | `git-workflow-and-versioning` ↔ `ci-cd-and-automation` ↔ `observability-and-instrumentation` (logs, metrics, alerts) ↔ `shipping-and-launch` (deploy, launch) ↔ `deprecation-and-migration` ↔ `documentation-and-adrs` (ADR, docs) |
+| Review | review, pull request, PR, diff, feedback, refactor, too complex, simplify, shortcut, debt, security, OWASP, vulnerability, audit, supply chain, privacy, accessibility, a11y, WCAG, screen reader, keyboard navigation, contrast, ARIA, axe-core, performance, slow, Core Web Vitals | `code-review-and-quality` ↔ `receiving-code-review` (addressing comments) ↔ `code-simplification` (complexity) ↔ `technical-debt-and-shortcuts` (deliberate shortcut) ↔ `security-and-hardening` (untrusted input, auth, dependencies) ↔ `accessibility-engineering` (WCAG/a11y audit, remediation) ↔ `performance-optimization` (slow, regression) |
+| Ship | commit, branch, conflict, release, version, changelog, CI, pipeline, deploy, launch, rollout, rollback, monitoring, logs, metrics, alerts, incident, outage, production down, postmortem, mitigation, status update, migrate, deprecate, ADR, docs | `git-workflow-and-versioning` ↔ `ci-cd-and-automation` ↔ `observability-and-instrumentation` (logs, metrics, alerts) ↔ `incident-response` (live outage, postmortem) ↔ `shipping-and-launch` (deploy, launch) ↔ `deprecation-and-migration` ↔ `documentation-and-adrs` (ADR, docs) |
 
 When trigger terms span clusters, route by the phase the work is actually in — a broken build is Verify, not Build — then take the narrower sibling.
 
@@ -208,19 +215,23 @@ Keep this table current — it is the index agents scan first.
 |-------|-------|-----------------|
 | Meta | using-agent-skills | Maps incoming work to the right skill workflow and defines shared operating rules |
 | Meta | autonomous-agent-workflow | End-to-end autonomous engineering from interview to verified completion |
+| Meta | skill-authoring | Author and harden skills, commands, personas, and rules docs against failing baselines |
 | Define | interview-me | Surface what the user actually wants before any plan, spec, or code exists |
 | Define | idea-refine | Refine ideas through structured divergent and convergent thinking |
 | Define | spec-driven-development | Requirements and acceptance criteria before code |
 | Define | document-clarification | Turn open points in a spec or PRD into answerable questions |
 | Define | constraint-driven-development | Turn the project's quality bar into enforced constraints |
+| Define | codebase-onboarding | Explain existing code and analyze impact before changing it |
 | Plan | planning-and-task-breakdown | Decompose into small, verifiable tasks |
 | Build | incremental-implementation | Thin vertical slices, test each before expanding |
 | Build | source-driven-development | Verify against official docs before implementing |
 | Build | doubt-driven-development | Adversarial fresh-context review of every non-trivial decision |
 | Build | context-engineering | Right context at the right time |
 | Build | frontend-ui-engineering | Production-quality UI with accessibility |
+| Build | animation-with-gsap | GSAP tweens, timelines, ScrollTrigger, and cleanup done right |
 | Build | api-and-interface-design | Stable interfaces with clear contracts |
 | Build | dispatching-parallel-agents | One agent per independent problem domain with coordinator merge |
+| Build | dependency-upgrades | Upgrade a third-party dependency safely and review the diff |
 | Verify | test-driven-development | Failing test first, then make it pass |
 | Verify | browser-testing-with-devtools | Chrome DevTools MCP for runtime verification |
 | Verify | debugging-and-error-recovery | Reproduce → localize → fix → guard |
@@ -230,6 +241,7 @@ Keep this table current — it is the index agents scan first.
 | Review | code-simplification | Preserve behavior while reducing unnecessary complexity |
 | Review | technical-debt-and-shortcuts | Mark, track, and audit deliberate shortcuts with ceilings and upgrade triggers |
 | Review | security-and-hardening | OWASP prevention, input validation, least privilege |
+| Review | accessibility-engineering | WCAG 2.2 AA audit and verified remediation |
 | Review | performance-optimization | Measure first, optimize only what matters |
 | Ship | git-workflow-and-versioning | Atomic commits, clean history |
 | Ship | ci-cd-and-automation | Automated quality gates on every change |
@@ -237,6 +249,7 @@ Keep this table current — it is the index agents scan first.
 | Ship | documentation-and-adrs | Document the why, not just the what |
 | Ship | observability-and-instrumentation | Structured logs, RED metrics, traces, symptom-based alerts |
 | Ship | shipping-and-launch | Pre-launch checklist, monitoring, rollback plan |
+| Ship | incident-response | Live outage mitigation and blameless postmortem |
 
 ## Common Rationalizations
 
@@ -270,8 +283,11 @@ If any checklist item cannot be evidenced: fix the gap and re-verify. If it stil
 ## See Also
 
 - `autonomous-agent-workflow` — end-to-end orchestration across the lifecycle
+- `skill-authoring` — writing or hardening skills, commands, and rules docs
+- `codebase-onboarding` — understanding existing code before changing it
 - `spec-driven-development` — turning an unclear ask into a spec
 - `verification-before-completion` — evidence before any completion claim
 - `code-review-and-quality` — the review gate before merge
+- `incident-response` — running a live outage and writing the postmortem
 - `git-workflow-and-versioning` — committing and versioning the result
 - `security-and-hardening` — untrusted input, auth, secrets, and dependencies

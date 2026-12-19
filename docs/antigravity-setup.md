@@ -79,6 +79,9 @@ Open a new session and type `/s-`. If a wrapper is missing, use the namespaced s
 | `/s-simplify` | `/agent-skills:code-simplification` | Simplifies without changing behavior |
 | `/s-ship` | `/agent-skills:shipping-and-launch` | The wrapper's automatic persona fan-out is unavailable; invoke specialist agents separately |
 | `/s-perf` | Select `web-performance-auditor` from `/agents` | This workflow is a persona, not a skill |
+| `/s-commit` | `/agent-skills:git-workflow-and-versioning` | Shapes clean commits — one intent per commit |
+| `/s-doc` | `/agent-skills:documentation-and-adrs` | Writes or updates docs and ADRs grounded in the repository |
+| `/s-security` | `/agent-skills:security-and-hardening` | Hardens or audits security across the named scope |
 
 Do not add YAML frontmatter to the TOML files as a workaround. Gemini CLI reads the parallel TOML command format with a strict parser, and `---` frontmatter makes those files invalid TOML without changing Antigravity's conversion behavior.
 
@@ -118,6 +121,8 @@ The plugin registers reusable subagent definitions from the `agents/` directory:
 - `code-reviewer.md`
 - `security-auditor.md`
 - `test-engineer.md`
+- `web-performance-auditor.md`
+- `accessibility-auditor.md`
 
 You can invoke these personas directly within your session or when delegating tasks using subagents.
 

@@ -26,6 +26,23 @@ If your idea is a refinement of an existing skill, prefer a focused edit to that
 3. Include YAML frontmatter with `name` and `description` fields, and no vendor or runtime keys at the top level (those go under `metadata` or in a per-agent adapter file; see [docs/advanced-per-agent-configuration.md](docs/advanced-per-agent-configuration.md))
 4. Ensure the `description` starts with what the skill does (third person), then includes one or more `Use when` trigger conditions
 
+### Skill-Authoring TDD
+
+A skill is a behavior change, so author it the way you would author a fix: prove the failure first, then make the smallest change that removes it (adapted from Superpowers' `writing-skills`).
+
+1. **Baseline fails without the skill.** Run a realistic request or scenario through an agent with no skill loaded and record the actual failure — the skipped step, the invented fact, the wrong trigger, the rationalization. If nothing fails, you do not yet have a skill.
+2. **Write the minimal skill.** Add only the instructions that fix that failure; keep the description concrete and narrow so it fires on the task and stays quiet elsewhere.
+3. **Match the form to the failure.** An observed excuse earns a `Common Rationalizations` row; an observed anti-pattern earns a `Red Flag`; a missing proof earns a `Verification` item. Do not add generic rules the baseline never broke.
+4. **Pressure-test.** For discipline skills, add pressure cases (time, authority, sunk cost) to the eval file. For wording changes to a skill, run a micro-test of at least 5 repetitions against a no-guidance control and keep only wording that changes behavior.
+5. **Close loopholes and delete no-ops.** Every new rationalization the pressure test surfaces gets closed; every line that does not change behavior is removed.
+6. **Run the gates.** `node scripts/validate-skills.js`, `node scripts/validate-reference-links.js`, `node scripts/validate-catalog.js`, and `node scripts/run-evals.js --min-rank1 95`. A description that displaces another skill's positive trigger or fails its own is fixed in the description, not by weakening the eval.
+
+### Routing surfaces
+
+`skills/using-agent-skills/SKILL.md` is the router. When you add, rename, or extend a skill, update its Quick Reference row, its branch in the decision tree, and the Trigger Terms cluster in the same change — `scripts/validate-catalog.js` requires every skill name to appear there and in `README.md` and `CLAUDE.md`. Run `node scripts/sync-commands.js` (or the build) when you add a command so `.claude/commands/` and `.gemini/commands/` stay generated from `commands/*.toml`.
+
+Every `## Verification` section ends with the closing stop condition: “If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.” `scripts/validate-skills.js` rejects a skill without it.
+
 ### Skill Quality Bar
 
 Skills should be:

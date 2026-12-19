@@ -231,6 +231,24 @@ COMPARE BEFORE AND AFTER:
 
 If the "simplified" version is harder to understand or review, revert. Not every simplification attempt succeeds.
 
+## Structural Refactor (Behavior-Preserving)
+
+Work larger than a local simplification still obeys the same law — behavior does not change — with a heavier safety net. It covers extracting a module or function, splitting an oversized file, renaming a symbol across the repository, and moving code behind a seam.
+
+**Precondition — a safety net exists.** Build one first when the code is untested (`test-driven-development`, Legacy / Untested Code section), and prove the final state with `verification-before-completion`. No net, no structural refactor.
+
+```
+1. Make one mechanical step per commit — one extract, one rename, one move — and keep any behavior change out of that commit
+2. Grep the whole repository for every caller of the moved or renamed symbol before the edit
+3. Run the exact-file test command for each affected test file after every step
+4. Stop when the diff stops being reviewable in chunks — ship the slice, then continue in the next commit or PR
+```
+
+Boundaries:
+- API-breaking changes or public contract redesign → `api-and-interface-design`
+- Removing deprecated APIs or migrating callers off them → `deprecation-and-migration`
+- Dead-code deletion is still this skill — confirm it is truly dead (Step 1), then remove it in its own commit
+
 ## Language-Specific Guidance
 
 ### TypeScript / JavaScript
@@ -353,6 +371,7 @@ function UserBadge({ user }: Props) {
 | "The original author must have had a reason" | Maybe. Check git blame — apply Chesterton's Fence. But accumulated complexity often has no reason; it's just the residue of iteration under pressure. |
 | "I'll refactor while adding this feature" | Separate refactoring from feature work. Mixed changes are harder to review, revert, and understand in history. |
 | "We'll clean up the shortcut when there's time" | Time won't tell you when. Write `shortcut: <limit>, <when to upgrade>` so the trigger for upgrading is explicit. |
+| "I'll rename and move it in one commit — it's all one refactor" | One mechanical step per commit keeps every diff reviewable and bisectable. A rename mixed with a move hides which step changed or broke behavior. |
 
 ## Red Flags
 
@@ -365,6 +384,7 @@ function UserBadge({ user }: Props) {
 - Refactoring code outside the scope of the current task without being asked
 - A simplification that changes behavior "because the behavior was wrong" — that's a bug fix, separate it
 - A shortcut with a known limit left unmarked, or a `shortcut:` comment whose limit the code already crosses
+- A structural refactor (extract, split, rename, move behind a seam) started before a test safety net exists
 
 ## Verification
 

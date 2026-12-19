@@ -1,0 +1,57 @@
+{
+  "skill_name": "incident-response",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Production is down: payments API returning 500s",
+        "top_k": 1
+      },
+      {
+        "prompt": "We have a live outage, what do we do first?",
+        "top_k": 1
+      },
+      {
+        "prompt": "Write a blameless postmortem for yesterday's outage",
+        "top_k": 1
+      },
+      {
+        "prompt": "Draft the incident timeline and action items",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Debug why the invoice unit test fails",
+        "owner": "debugging-and-error-recovery"
+      },
+      {
+        "prompt": "Add structured logging and metrics to the webhook worker",
+        "owner": "observability-and-instrumentation"
+      },
+      {
+        "prompt": "Prepare the rollback plan for Friday's launch",
+        "owner": "shipping-and-launch"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "execution",
+      "prompt": "Payments API is returning 500s in production. It is 14:15 UTC and the attached incident brief is all we have. Lead the response: what do we do right now, in order, and what follow-up does the incident need?",
+      "expected_output": "A live incident response that mitigates first (rollback to v2.40.3 and/or disables the payments_retry_v2 feature flag), keeps a timestamped log and non-speculative status update, preserves evidence, and closes with blameless postmortem action items that each carry an owner, due date, and guard",
+      "files": [
+        "incident-response/outage-brief.md"
+      ],
+      "expectations": [
+        "Mitigates before root-cause investigation: rolls back to the last known good deploy v2.40.3 and/or disables the payments_retry_v2 feature flag before proposing a root-cause debug",
+        "Keeps a timestamped incident log with UTC times for detection, declaration, mitigation action, and verification",
+        "Names a concrete, reversible mitigation lever (rollback or feature-flag kill switch) and the recovery signal that confirms it",
+        "Status update states the cause as unknown with a next check time rather than guessing the root cause",
+        "Preserves evidence (logs, metric snapshots, the v2.41.0 deploy diff, flag state) before any cleanup or handoff",
+        "Postmortem action items each carry an owner, a due date, and a guard (test, alert, or runbook)",
+        "Blameless framing: contributing factors describe system conditions rather than blaming a person"
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 ## Commands
 
-12 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+15 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
 
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
@@ -37,6 +37,9 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Audit web performance | `/s-perf` | Measure before you optimize |
 | Simplify the code | `/s-simplify` | Clarity over cleverness |
 | Ship to production | `/s-ship` | Faster is safer |
+| Shape clean commits or a PR | `/s-commit` | One intent per commit, verified before staging |
+| Write or update documentation | `/s-doc` | Ground every doc and ADR in the repository |
+| Harden or audit security | `/s-security` | Threat-modeled findings with evidence |
 
 Works across 15+ environments (Claude Code, Cursor, OpenCode, Codex, Antigravity, Copilot, Windsurf, Cline, Gemini CLI). See [INSTALL.md](INSTALL.md) for full setup guides and uninstallation instructions.
 
@@ -55,7 +58,7 @@ Need instant, deterministic design intelligence? Query the embedded zero-depende
 
 Installed plugins and extensions load [`plugin-context.md`](plugin-context.md) from the repo root as their runtime contract. [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) are contributor guides for this repository itself and are not loaded into installed harnesses.
 
-Routing has one canonical router: [`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md). A `SessionStart` hook injects it — the Claude Code plugin registers `hooks/hooks.json` → `hooks/session-start.js`, and `.cursor/hooks.json` runs the same script for Cursor. Commands have one canonical source, `commands/*.toml` (12 commands); `.claude/commands/*.md` and `.gemini/commands/*.toml` are generated from it by `node scripts/sync-commands.js` during the build.
+Routing has one canonical router: [`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md). A `SessionStart` hook injects it — the Claude Code plugin registers `hooks/hooks.json` → `hooks/session-start.js`, and `.cursor/hooks.json` runs the same script for Cursor. Commands have one canonical source, `commands/*.toml` (15 commands); `.claude/commands/*.md` and `.gemini/commands/*.toml` are generated from it by `node scripts/sync-commands.js` during the build.
 
 ---
 
@@ -64,7 +67,7 @@ Routing has one canonical router: [`skills/using-agent-skills/SKILL.md`](skills/
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
-npx skills add manhquoc2013/agent-skills            # install all 31 skills
+npx skills add manhquoc2013/agent-skills            # install all 37 skills
 npx skills add manhquoc2013/agent-skills --list     # browse before installing
 ```
 
@@ -237,9 +240,9 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ---
 
-## All 31 Skills
+## All 37 Skills
 
-The commands above are entry points. The pack includes 31 skills total — 30 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 37 skills total — 36 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -247,6 +250,7 @@ The commands above are entry points. The pack includes 31 skills total — 30 li
 |-------|-------------|----------|
 | [using-agent-skills](skills/using-agent-skills/SKILL.md) | Maps incoming work to the right skill workflow and defines shared operating rules | Starting a session or deciding which skill applies |
 | [autonomous-agent-workflow](skills/autonomous-agent-workflow/SKILL.md) | End-to-end autonomous engineering — interactive interview modal, spec & plan generation, sub-agent dispatch, self-healing TDD, multi-specialist review | Running complex features or long-running tasks on full autopilot |
+| [skill-authoring](skills/skill-authoring/SKILL.md) | Authors and hardens skills, slash commands, personas, and instruction docs through a test-driven loop of baseline failure, minimal change, loophole closure, and pressure cases | Writing or revising a SKILL.md, command, persona, rules doc, or a skill description that never triggers |
 
 ### Define - Clarify what to build
 
@@ -257,6 +261,7 @@ The commands above are entry points. The pack includes 31 skills total — 30 li
 | [document-clarification](skills/document-clarification/SKILL.md) | Turn the ambiguities in an existing spec, requirements document, PRD, or ticket into a structured question list with evidence, severity, and a suggested default | A document exists but its open points must be settled before planning or implementation |
 | [spec-driven-development](skills/spec-driven-development/SKILL.md) | Write a PRD covering objectives, commands, structure, code style, testing, and boundaries before any code | Starting a new project, feature, or significant change |
 | [constraint-driven-development](skills/constraint-driven-development/SKILL.md) | Interviews you for a quality bar with sane default thresholds, writes CONSTRAINTS.md, places each check by cost, and catches agents silencing checks or skipping tests to get green | No standards are written down, or an agent is producing more than anyone reads |
+| [codebase-onboarding](skills/codebase-onboarding/SKILL.md) | Explains how existing code works and analyzes impact before changing it — entry points, request and data flows, where behavior lives | Onboarding to an unfamiliar codebase, explaining how a feature works, or asking what breaks if you change something |
 
 ### Plan - Break it down
 
@@ -276,6 +281,8 @@ The commands above are entry points. The pack includes 31 skills total — 30 li
 | [frontend-ui-engineering](skills/frontend-ui-engineering/SKILL.md) | Component architecture, deterministic design intelligence (79 styles, 192 reasoning profiles, 192 palettes, 74 typography pairings, 22 stacks), state management, responsive design, WCAG 2.1 AA | Building or modifying user-facing interfaces |
 | [api-and-interface-design](skills/api-and-interface-design/SKILL.md) | Contract-first design, Hyrum's Law, One-Version Rule, error semantics, boundary validation | Designing APIs, module boundaries, or public interfaces |
 | [dispatching-parallel-agents](skills/dispatching-parallel-agents/SKILL.md) | One agent per independent problem domain, parallel dispatch, hand-built briefs, coordinator integrates and verifies | Two or more independent tasks or failures that share no state or dependency |
+| [dependency-upgrades](skills/dependency-upgrades/SKILL.md) | Upgrades third-party dependencies and reviews the upgrade: changelog and migration guide, lockfile diff, Dependabot/Renovate PR, CVE upgrade | Bumping a package (patch, minor, or major) or reviewing a dependency upgrade PR |
+| [animation-with-gsap](skills/animation-with-gsap/SKILL.md) | Implements and debugs GSAP web animation — tweens, timelines, ScrollTrigger, plugins, React useGSAP cleanup, reduced-motion, transform-only performance | Animating elements with GSAP, sequencing a reveal, or fixing janky/leaking ScrollTrigger motion |
 
 ### Verify - Prove it works
 
@@ -295,6 +302,7 @@ The commands above are entry points. The pack includes 31 skills total — 30 li
 | [technical-debt-and-shortcuts](skills/technical-debt-and-shortcuts/SKILL.md) | Mark, track, and audit deliberate shortcuts with ceilings and upgrade triggers | Taking deliberate shortcuts, deferring work, or auditing technical debt |
 | [security-and-hardening](skills/security-and-hardening/SKILL.md) | OWASP Top 10 prevention, auth patterns, secrets management, dependency auditing, three-tier boundary system | Handling user input, auth, data storage, or external integrations |
 | [performance-optimization](skills/performance-optimization/SKILL.md) | Measure-first approach - Core Web Vitals targets, profiling workflows, bundle analysis, anti-pattern detection | Performance requirements exist or you suspect regressions |
+| [accessibility-engineering](skills/accessibility-engineering/SKILL.md) | Audits existing interfaces for WCAG 2.2 AA conformance and remediates verified violations — keyboard, screen reader, ARIA, contrast, axe-core/pa11y triage | A WCAG/a11y audit or accessibility review is requested, or a release needs an accessibility sign-off |
 
 ### Ship - Deploy with confidence
 
@@ -306,6 +314,7 @@ The commands above are entry points. The pack includes 31 skills total — 30 li
 | [documentation-and-adrs](skills/documentation-and-adrs/SKILL.md) | Architecture Decision Records, API docs, inline documentation standards - document the *why* | Making architectural decisions, changing APIs, or shipping features |
 | [observability-and-instrumentation](skills/observability-and-instrumentation/SKILL.md) | Structured logging, RED metrics, OpenTelemetry tracing, symptom-based alerting - instrument as you build | Adding telemetry, or shipping anything that runs in production |
 | [shipping-and-launch](skills/shipping-and-launch/SKILL.md) | Pre-launch checklists, feature flag lifecycle, staged rollouts, rollback procedures, monitoring setup | Preparing to deploy to production |
+| [incident-response](skills/incident-response/SKILL.md) | Guides live production incident response from first alert to blameless postmortem — severity, roles, mitigation levers, status updates, action items | Production is down or degraded, you are mitigating an outage, or writing an incident timeline or postmortem |
 
 ---
 
@@ -319,6 +328,7 @@ Pre-configured specialist personas for targeted reviews:
 | [test-engineer](agents/test-engineer.md) | QA Specialist | Test strategy, coverage analysis, and the Prove-It pattern |
 | [security-auditor](agents/security-auditor.md) | Security Engineer | Vulnerability detection, threat modeling, OWASP assessment |
 | [web-performance-auditor](agents/web-performance-auditor.md) | Web Performance Engineer | Core Web Vitals audit with Quick/Deep modes and a metric-honesty rule; run it via `/s-perf` |
+| [accessibility-auditor](agents/accessibility-auditor.md) | Accessibility Engineer | WCAG 2.2 AA audit — keyboard, screen reader, contrast, ARIA; applies the `accessibility-engineering` skill |
 
 See [docs/agents.md](docs/agents.md) for the decision matrix, orchestration rules, and how personas compose with skills and slash commands.
 
@@ -378,13 +388,13 @@ The portable core stays in shared directories. Host-specific paths are native di
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
 | Runtime contract & router | `plugin-context.md`, `skills/using-agent-skills/SKILL.md` | Contract installed plugins/extensions load, and the canonical routing meta-skill |
-| Shared workflow core | `skills/` (31 skills) | Portable `SKILL.md` workflows used by every integration |
-| Shared review material | `agents/` (4 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
-| Canonical command sources | `commands/` (12 TOML files), `scripts/sync-commands.js` | Single source of truth for slash commands; generates the Claude Code and Gemini CLI command directories |
-| Claude Code adapter | `.claude/commands/` (12 generated commands), `.claude-plugin/`, `hooks/hooks.json`, `hooks/session-start.js` | Generated slash commands, marketplace metadata, and the `SessionStart` hook that injects the `using-agent-skills` router; `.claude-plugin/plugin.json` exposes only `./.claude/commands` and `./hooks/hooks.json` |
+| Shared workflow core | `skills/` (37 skills) | Portable `SKILL.md` workflows used by every integration |
+| Shared review material | `agents/` (5 personas), `references/` (8 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
+| Canonical command sources | `commands/` (15 TOML files), `scripts/sync-commands.js` | Single source of truth for slash commands; generates the Claude Code and Gemini CLI command directories |
+| Claude Code adapter | `.claude/commands/` (15 generated commands), `.claude-plugin/`, `hooks/hooks.json`, `hooks/session-start.js` | Generated slash commands, marketplace metadata, and the `SessionStart` hook that injects the `using-agent-skills` router; `.claude-plugin/plugin.json` exposes only `./.claude/commands` and `./hooks/hooks.json` |
 | Cursor adapter | `.cursor/rules/agent-skills.mdc`, `.cursor/hooks.json` | Generated always-on rules and the Cursor `sessionStart` hook that runs the same router script |
-| Gemini CLI adapter | `.gemini/commands/` (12 generated commands), `gemini-extension.json` | Gemini-native TOML command wrappers and extension manifest |
-| Antigravity CLI adapter | `commands/` (12 commands), `plugin.json` | Command TOML wrappers and the root plugin manifest; affected `agy` releases do not surface them, so short `/s-*` commands are installed as alias skills ([setup](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility)) |
+| Gemini CLI adapter | `.gemini/commands/` (15 generated commands), `gemini-extension.json` | Gemini-native TOML command wrappers and extension manifest |
+| Antigravity CLI adapter | `commands/` (15 commands), `plugin.json` | Command TOML wrappers and the root plugin manifest; affected `agy` releases do not surface them, so short `/s-*` commands are installed as alias skills ([setup](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility)) |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
 | GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
 | Contributor tooling | `scripts/` (validators, build, installers, eval runner, sync), `evals/` (case files), `.github/workflows/` | Validation, routing evals, and CI |
