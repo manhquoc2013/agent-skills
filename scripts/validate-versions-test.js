@@ -140,6 +140,49 @@ test("validateVersions scans non-JSON manifests too, including git@ references",
   }
 });
 
+test("validateVersions flags another fork of agent-skills across JSON/YAML/JS, with .git and query suffixes", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-url-otherfork-"));
+  try {
+    for (const rel of MANIFEST_PATHS) writeManifest(root, rel, "4.0.0");
+    fs.writeFileSync(
+      path.join(root, ".claude-plugin/plugin.json"),
+      `${JSON.stringify(
+        {
+          name: "agent-skills",
+          version: "4.0.0",
+          homepage: "https://github.com/other/agent-skills.git",
+          repository: "git@github.com:other/agent-skills.git",
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(root, "plugin.yaml"),
+      "name: agent-skills\nversion: 4.0.0\nrepository: git@github.com:team/agent-skills.git\n",
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(root, ".opencode/plugins/index.js"),
+      "module.exports = {\n  name: 'agent-skills',\n  version: '4.0.0',\n  // https://github.com/team/agent-skills.git?ref=main\n};\n",
+      "utf8",
+    );
+
+    const { expectedVersion, errors } = validateVersions(root);
+
+    assert.equal(expectedVersion, "4.0.0");
+    assert.deepEqual(errors, [
+      '.claude-plugin/plugin.json points at another repository (https://github.com/other/agent-skills); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+      '.claude-plugin/plugin.json points at another repository (git@github.com:other/agent-skills); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+      'plugin.yaml points at another repository (git@github.com:team/agent-skills); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+      '.opencode/plugins/index.js points at another repository (https://github.com/team/agent-skills); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+    ]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("validateVersions resolves manifests from its root argument, not cwd", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-root-"));
   try {

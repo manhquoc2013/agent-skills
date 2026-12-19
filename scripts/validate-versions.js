@@ -54,7 +54,7 @@ function manifestUrlErrors(manifestPath, rawText) {
   const seen = new Set();
   for (const match of rawText.matchAll(GITHUB_REF)) {
     const owner = match[1].toLowerCase();
-    const repo = (match[2] || "").toLowerCase();
+    const repo = (match[2] || "").toLowerCase().replace(/\.git$/, "");
     const pointsAtUpstream = owner === "addyosmani";
     const pointsAtOtherFork = repo === "agent-skills" && owner !== "manhquoc2013";
     if (!pointsAtUpstream && !pointsAtOtherFork) continue;
