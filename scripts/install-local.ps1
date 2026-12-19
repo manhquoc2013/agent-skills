@@ -386,10 +386,15 @@ function Install-CursorSlashCommands {
         }
         $folder = Join-Path $DestinationSkills $alias
         New-Item -ItemType Directory -Force -Path $folder | Out-Null
+        # YAML double-quoted scalar: a summary containing ": " (for example
+        # "End-to-end autopilot: ...") breaks an unquoted plain scalar and Cursor
+        # reports "Invalid format" for that skill.
+        $description = "$summary. Use when the user invokes /$alias."
+        $description = $description.Replace('\', '\\').Replace('"', '\"')
         $body = @"
 ---
 name: $alias
-description: $summary. Use when the user invokes /$alias.
+description: "$description"
 disable-model-invocation: true
 ---
 

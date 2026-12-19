@@ -238,10 +238,16 @@ install_cursor_slash_commands() {
     [[ -z "$alias" || "$alias" == "alias" || "$alias" == \#* ]] && continue
     folder="$dest/$alias"
     mkdir -p "$folder"
+    # YAML double-quoted scalar: a summary containing ": " (for example
+    # "End-to-end autopilot: ...") breaks an unquoted plain scalar and Cursor
+    # reports "Invalid format" for that skill.
+    local yaml_desc="$summary. Use when the user invokes /$alias."
+    yaml_desc="${yaml_desc//\\/\\\\}"
+    yaml_desc="${yaml_desc//\"/\\\"}"
     cat >"$folder/SKILL.md" <<EOF
 ---
 name: $alias
-description: $summary. Use when the user invokes /$alias.
+description: "$yaml_desc"
 disable-model-invocation: true
 ---
 
