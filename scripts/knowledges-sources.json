@@ -56,6 +56,11 @@
       "name": "gsap-skills",
       "path": "gsap-skills",
       "repo": "https://github.com/greensock/gsap-skills"
+    },
+    {
+      "name": "agent-skills",
+      "path": "agent-skills",
+      "repo": "https://github.com/addyosmani/agent-skills"
     }
   ]
 }

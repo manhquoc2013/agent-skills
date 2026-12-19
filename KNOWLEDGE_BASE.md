@@ -1,7 +1,7 @@
 # KNOWLEDGE_BASE — agent-skills
 
 > Bộ tài liệu đọc hiểu kho tham khảo, phân rã theo module để đọc/chunk.
-> Quy ước mã module: `KB-001` = dự án agent-skills; `KB-101..KB-111` = dự án tham khảo trong `knowledges/`.
+> Quy ước mã module: `KB-001` = dự án agent-skills; `KB-101..KB-112` = dự án tham khảo trong `knowledges/`.
 > Mọi module chỉ tổng hợp từ nguồn đã đọc; phần chưa rõ nằm ở Gaps (INDEX.md §4), không suy diễn bổ sung.
 > `knowledges/` không nằm trong git. Tải về: `powershell -File scripts/fetch-knowledges.ps1`.
 
@@ -20,7 +20,7 @@
 
 ---
 
-## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-111)
+## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-112)
 
 > Mỗi module = một dự án mã nguồn mở vendored. Nguồn đọc: README gốc + (`AGENTS.md` / `CLAUDE.md` khi có) + LICENSE.
 > Mục "Liên hệ với agent-skills" chỉ nêu mối liên hệ nhìn thấy được từ nguồn đã đọc.
@@ -139,9 +139,20 @@
   - *Outputs / Side-effects:* animation đúng API; cleanup khi unmount.
 - **Điểm lưu ý & Rủi ro:** MIT (GreenSock, 2026). Tham khảo khi UI cần motion; `frontend-ui-engineering` của pack vẫn là skill điều phối, không nhúng GSAP vào catalog trừ khi có yêu cầu.
 
+### [KB-112] Addy Osmani agent-skills — Snapshot upstream của pack
+- **Nguồn tham chiếu:** `knowledges/agent-skills/README.md`, `knowledges/agent-skills/AGENTS.md`, `knowledges/agent-skills/CLAUDE.md`, `knowledges/agent-skills/LICENSE`
+- **Tags:** `#addyosmani #agent-skills #upstream #lifecycle #a11y`
+- **Mục đích cốt lõi:** Pack gốc production-grade engineering skills cho AI coding agent. Working tree hiện tại là fork `manhquoc2013/agent-skills`; thư mục này chỉ để đối chiếu upstream, không phải catalog đang sửa.
+- **Luồng hoạt động:** `npx skills add addyosmani/agent-skills`. Claude Code: `/plugin marketplace add addyosmani/agent-skills`. Slash command upstream: `/spec`, `/plan`, `/build`, `/test`, `/constraints`, `/review`, `/webperf`, `/a11y`, `/code-simplify`, `/ship`.
+- **Thành phần kỹ thuật chính:**
+  - *Core Logic / Rules:* README: 26 skill (25 lifecycle + `using-agent-skills`). Có `constraint-driven-development` và `accessibility-engineering`. Persona: `code-reviewer`, `test-engineer`, `security-auditor`, `web-performance-auditor`, `accessibility-auditor`. Vòng đời DEFINE → PLAN → BUILD → VERIFY → REVIEW → SHIP; skill là workflow có bước, anti-rationalization, verification.
+  - *Outputs / Side-effects:* skill, persona, slash command, checklist `references/`, eval cases.
+- **Điểm lưu ý & Rủi ro:** MIT (Addy Osmani, 2025). Đường dẫn local là `knowledges/agent-skills/` — không nhầm với `skills/` của working tree. Snapshot clone `57d90c8`: upstream có `accessibility-engineering`; fork local có thêm `autonomous-agent-workflow`, `dispatching-parallel-agents`, `document-clarification`, `receiving-code-review`, `technical-debt-and-shortcuts`, `verification-before-completion`. Không copy skill từ snapshot vào `skills/` trừ khi có yêu cầu đồng bộ rõ ràng.
+
 ---
 
 ### Gaps tổng kết Phần B
 - Chưa đọc sâu toàn bộ mã của từng kho; chỉ mục dừng ở README + file hướng dẫn agent đã mở.
-- Bảy kho chuyển từ `docs/references/` vẫn là snapshot giải nén; bốn kho mới (`caveman`, `playwright-cli`, `taste-skill`, `gsap-skills`) đã là git clone. `fetch-knowledges.ps1` skip snapshot cũ trừ khi `-Force`.
+- Bảy kho chuyển từ `docs/references/` vẫn là snapshot giải nén; các kho thêm sau (`caveman`, `playwright-cli`, `taste-skill`, `gsap-skills`, `agent-skills`) đã là git clone. `fetch-knowledges.ps1` skip snapshot cũ trừ khi `-Force`.
 - LICENSE đã đọc: MIT hoặc Apache-2.0 tùy kho; vẫn phải đọc LICENSE từng kho trước khi tái sử dụng, không copy mã vào `skills/`.
+- `knowledges/agent-skills/` là upstream Addy Osmani; catalog đang bảo trì nằm ở `skills/` của fork.
