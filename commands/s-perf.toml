@@ -1,7 +1,7 @@
-description = "Run a web performance audit via the web-performance-auditor persona"
+description = "Run a performance audit (web, backend, or database) using the performance-optimization skill"
 
 prompt = """
-/s-perf targets web applications specifically. Do not use it for utility libraries, CLIs, or server-only code with no browser-facing output.
+/s-perf covers performance work across browser-facing pages (Core Web Vitals, loading/rendering/network) and backend code paths or database queries. Route browser-facing work through the `web-performance-auditor` persona below; for backend or query work, follow the `performance-optimization` skill directly (measure first, then optimize the hot path). Do not use it for utility libraries or CLIs with no measurable hot path.
 
 ## Determine the mode
 
@@ -17,7 +17,7 @@ Quick mode — default when none of the above are available. Scan source code fo
 
 ## Run the audit
 
-Spawn the `web-performance-auditor` subagent (the CLI exposes each custom subagent in `agents/` as a tool with the same name). Pass it explicitly:
+Spawn the `web-performance-auditor` subagent (`agents/web-performance-auditor.md`; dispatch it via your harness's subagent mechanism or a same-named persona tool). Pass it explicitly:
 
 - The files, components, or diff under review
 - Any artifact paths (Lighthouse JSON, PSI JSON, CrUX response, trace) or pasted JSON content

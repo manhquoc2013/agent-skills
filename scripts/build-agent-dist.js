@@ -31,6 +31,9 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const ROOT_PLUGIN = JSON.parse(fs.readFileSync(path.join(ROOT, 'plugin.json'), 'utf8'));
 const CURRENT_VERSION = ROOT_PLUGIN.version || '0.6.13';
+// Runtime contract loaded by installed plugins/extensions (not AGENTS.md,
+// which is the contributor guide for this repository itself).
+const CONTEXT_FILE = 'plugin-context.md';
 
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) {
@@ -123,7 +126,7 @@ ${AGENTS_RULESET}
         hooks: {
           sessionStart: [
             {
-              command: "node scripts/statusline.js --cursor"
+              command: "node hooks/session-start.js --host cursor"
             }
           ]
         }
@@ -137,25 +140,103 @@ ${AGENTS_RULESET}
     'scripts/cursor-hooks.js',
     `/**
  * cursor-hooks.js - Native hook installer for Cursor
+ *
+ * Usage:
+ *   node scripts/cursor-hooks.js install   [--project]
+ *   node scripts/cursor-hooks.js uninstall [--project]
+ *
+ * --project targets <cwd>/.cursor/hooks.json; otherwise ~/.cursor/hooks.json.
+ * install merges the agent-skills SessionStart entry; uninstall removes it.
  */
 'use strict';
+
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const target = process.argv.includes('--project')
-  ? path.join(process.cwd(), '.cursor', 'hooks.json')
-  : path.join(os.homedir(), '.cursor', 'hooks.json');
+const HOOK_SCRIPT = path.resolve(__dirname, '..', 'hooks', 'session-start.js');
+const HOOK_COMMAND = 'node "' + HOOK_SCRIPT + '" --host cursor';
 
-const action = process.argv[2];
-
-if (action === 'install') {
-  console.log('Cursor hooks installed for agent-skills at ' + target);
-} else if (action === 'uninstall') {
-  console.log('Cursor hooks removed from ' + target);
-} else {
-  console.log('Usage: node scripts/cursor-hooks.js [install|uninstall] [--project]');
+function isAgentSkillsHook(command) {
+  return typeof command === 'string'
+    && /session-start\\.js["']?\\s+--host\\s+cursor/.test(command);
 }
+
+function targetPath(project) {
+  return project
+    ? path.join(process.cwd(), '.cursor', 'hooks.json')
+    : path.join(os.homedir(), '.cursor', 'hooks.json');
+}
+
+function readConfig(file) {
+  if (!fs.existsSync(file)) return { version: 1, hooks: {} };
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('unexpected top-level value in ' + file);
+  }
+  return parsed;
+}
+
+function writeConfig(file, config) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\\n', 'utf8');
+}
+
+function sessionStartEntries(config) {
+  if (!config.hooks || typeof config.hooks !== 'object' || Array.isArray(config.hooks)) {
+    config.hooks = {};
+  }
+  if (!Array.isArray(config.hooks.sessionStart)) config.hooks.sessionStart = [];
+  return config.hooks.sessionStart;
+}
+
+function install(file) {
+  const config = readConfig(file);
+  if (config.version == null) config.version = 1;
+  const list = sessionStartEntries(config).filter((entry) => !entry || !isAgentSkillsHook(entry.command));
+  list.push({ command: HOOK_COMMAND });
+  config.hooks.sessionStart = list;
+  writeConfig(file, config);
+  console.log('Cursor hooks installed for agent-skills at ' + file);
+}
+
+function uninstall(file) {
+  if (!fs.existsSync(file)) {
+    console.log('No Cursor hooks file at ' + file + '; nothing to remove.');
+    return;
+  }
+  const config = readConfig(file);
+  const list = sessionStartEntries(config).filter((entry) => !entry || !isAgentSkillsHook(entry.command));
+  config.hooks.sessionStart = list;
+  writeConfig(file, config);
+  console.log('Cursor hooks removed from ' + file);
+}
+
+function main(argv) {
+  const action = argv[0];
+  const project = argv.includes('--project');
+  const file = targetPath(project);
+
+  if (action !== 'install' && action !== 'uninstall') {
+    console.log('Usage: node scripts/cursor-hooks.js [install|uninstall] [--project]');
+    return 0;
+  }
+
+  try {
+    if (action === 'install') install(file);
+    else uninstall(file);
+    return 0;
+  } catch (err) {
+    console.error('cursor-hooks: ' + err.message);
+    return 1;
+  }
+}
+
+if (require.main === module) {
+  process.exitCode = main(process.argv.slice(2));
+}
+
+module.exports = { HOOK_COMMAND, targetPath, install, uninstall, main };
 `
   );
 }
@@ -202,6 +283,7 @@ function generateOpenCode() {
         },
         files: [
           "AGENTS.md",
+          "plugin-context.md",
           "hooks/",
           "skills/",
           ".opencode/",
@@ -253,7 +335,7 @@ function generateCodex() {
         name: "agent-skills",
         version: CURRENT_VERSION,
         description: "Engineering skills and 6-rung ladder for OpenAI Codex CLI and Desktop",
-        contextFile: "AGENTS.md"
+        contextFile: CONTEXT_FILE
       },
       null,
       2
@@ -269,7 +351,7 @@ function generateGemini() {
         name: "agent-skills",
         version: CURRENT_VERSION,
         description: "Production-grade engineering skills for Gemini CLI",
-        contextFileName: "AGENTS.md"
+        contextFileName: CONTEXT_FILE
       },
       null,
       2
@@ -321,7 +403,7 @@ function generateDevin() {
         name: "agent-skills",
         version: CURRENT_VERSION,
         description: "Engineering skills for Devin",
-        contextFile: "AGENTS.md"
+        contextFile: CONTEXT_FILE
       },
       null,
       2
@@ -337,7 +419,7 @@ function generateGrok() {
         name: "agent-skills",
         version: CURRENT_VERSION,
         description: "Engineering skills for Grok Build",
-        contextFile: "AGENTS.md"
+        contextFile: CONTEXT_FILE
       },
       null,
       2
@@ -353,7 +435,7 @@ function generateKimi() {
         name: "agent-skills",
         version: CURRENT_VERSION,
         description: "Engineering skills for Kimi Code",
-        contextFile: "AGENTS.md"
+        contextFile: CONTEXT_FILE
       },
       null,
       2
@@ -411,7 +493,7 @@ function generateHermes() {
     `name: agent-skills
 version: ${CURRENT_VERSION}
 description: "Production-grade engineering skills for Hermes Agent"
-contextFile: AGENTS.md
+contextFile: ${CONTEXT_FILE}
 `
   );
 }
@@ -450,6 +532,9 @@ function main() {
   generateQoder();
   generateHermes();
   generatePi();
+  // Regenerate slash-command surfaces (.gemini/commands, .claude/commands)
+  // from the canonical commands/*.toml source.
+  require('./sync-commands').syncAll();
   console.log('\nAll 15+ multi-agent distributions successfully built and synced!');
 }
 

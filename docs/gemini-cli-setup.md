@@ -93,7 +93,7 @@ To enable these, ensure you have the relevant MCP extensions installed in your G
 
 Gemini CLI supports session lifecycle hooks. You can use these to automatically inject context or run validation scripts at the start of a session.
 
-To replicate the `agent-skills` experience from other tools, you can configure a `SessionStart` hook that reminds you of the available skills or loads a meta-skill. `hooks/session-start.sh` in this repo is a ready-made script for that: it prints the `using-agent-skills` meta-skill as a standard `SessionStart` JSON envelope on stdout.
+To replicate the `agent-skills` experience from other tools, you can configure a `SessionStart` hook that reminds you of the available skills or loads a meta-skill. This repo ships two ready-made scripts that print the `using-agent-skills` router as a standard `SessionStart` JSON envelope on stdout: `hooks/session-start.js` (Node — registered by the Claude Code plugin's `hooks/hooks.json` and by Cursor's `.cursor/hooks.json`) and `hooks/session-start.sh` (shell/`jq` variant for hosts without native routing). Point your Gemini `SessionStart` hook at whichever fits your environment.
 
 ### Explicit Context Loading
 
@@ -107,15 +107,18 @@ This is useful when you want to ensure a specific workflow is followed without w
 
 ## Slash Commands
 
-The repo ships 12 slash commands under `.gemini/commands/`: 11 lifecycle commands plus the `/s-perf` specialist audit. Gemini CLI auto-discovers them when you run from the project root.
+The repo ships 12 slash commands under `.gemini/commands/` (generated from `commands/*.toml` by `node scripts/sync-commands.js`): 11 lifecycle commands plus the `/s-perf` specialist audit. Gemini CLI auto-discovers them when you run from the project root.
 
 | Command | What it does |
 |---------|--------------|
+| `/s-agent` | Run the autonomous end-to-end workflow — clarify, spec, plan, TDD, verify |
 | `/s-spec` | Write a structured spec before writing code |
 | `/s-guard` | Define and enforce the project's quality bar |
 | `/s-plan` | Break work into small, verifiable tasks |
 | `/s-build` | Implement the next task incrementally |
 | `/s-test` | Run TDD workflow — red, green, refactor |
+| `/s-debug` | Investigate and fix bugs systematically (`--find` diagnoses without editing) |
+| `/s-debt` | Audit and track deliberate shortcuts and technical debt |
 | `/s-review` | Five-axis code review |
 | `/s-simplify` | Reduce complexity without changing behavior |
 | `/s-ship` | Pre-launch checklist via parallel persona fan-out |

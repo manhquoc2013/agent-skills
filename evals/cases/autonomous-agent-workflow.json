@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "Run full autonomous end-to-end autopilot to interview me, spec, plan, and build this feature",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Take this high-level idea, ask me questions until there are no gaps, then build it completely with sub-agents",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Execute autonomous engineering workflow from requirements interview to final verification",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

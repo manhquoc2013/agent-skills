@@ -5,8 +5,8 @@ description: Break work into small verifiable tasks with acceptance criteria and
 Invoke the agent-skills:planning-and-task-breakdown skill.
 
 Before planning, run pre-flight checks:
-- If no spec exists (`SPEC.md` or equivalent), stop and invoke agent-skills:spec-driven-development first (via interactive interview popup).
-- If existing spec and tasks are already 100% completed, archive them to `docs/specs/archive/YYYY-MM-DD-<initiative>/` and invoke `/s-spec` for the new feature.
+- If no spec exists (`SPEC.md` or equivalent), stop and invoke the spec-driven-development skill first.
+- If existing spec and tasks are already 100% completed, archive them to `docs/specs/archive/YYYY-MM-DD-<initiative>/` and invoke /s-spec for the new feature.
 - If existing plan is in-progress (`tasks/todo.md` has unchecked tasks), stop and confirm before overwriting.
 
 Read the spec and relevant codebase sections. Then:

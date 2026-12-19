@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "Set up a GitHub Actions pipeline that runs the tests on every pull request",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Add a deploy stage to the pipeline with a manual approval gate",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Automate the quality gates so nothing merges without passing checks",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

@@ -6,7 +6,7 @@ Invoke the agent-skills:debugging-and-error-recovery skill.
 
 ## Modes
 
-Parse `$ARGUMENTS` for execution mode:
+Parse arguments for execution mode:
 - **`--find`** (or `--diagnose`, `--investigate`, `--root-cause`): **Diagnose Only Mode**. Find the root cause, gather concrete evidence, and propose fix options. **DO NOT modify any code**.
 - **`--forensics`** (or `--churn`, `--thrash`): **Git Forensics & Churn Analysis Mode**. Inspect recent commit history (`git log --name-only -15`), detect repeated file edits (thrashing signals), and analyze diff variance to diagnose stuck or recurring failure loops.
 - **Default (no flag or `--fix`)**: **Full Debug & Fix Mode**. Find the root cause, fix it, guard against recurrence with tests, and verify end-to-end.
@@ -49,7 +49,7 @@ If `--find` was NOT specified:
    - Fix the underlying cause, not just the symptom (do not just add defensive null checks or deduplicate in UI if backend is flawed).
    - Apply the Three-Failure Stop Rule: if two attempted fixes fail, re-analyze; if three fail, stop and question the pattern with the user.
 2. **Guard Against Recurrence**:
-   - Write a regression test using the Prove-It pattern (invoke `agent-skills:test-driven-development`):
+   - Write a regression test using the Prove-It pattern (invoke `test-driven-development`):
      - The test MUST fail without the fix.
      - The test MUST pass with the fix.
 3. **Verify End-to-End**:

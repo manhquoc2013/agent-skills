@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "Use Chrome DevTools to figure out why the checkout button click does nothing",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Inspect the network requests the dashboard makes when it first loads",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Verify in a real browser that the form submits and the data persists in localStorage",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

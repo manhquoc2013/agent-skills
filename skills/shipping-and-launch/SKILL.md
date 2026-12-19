@@ -1,6 +1,6 @@
 ---
 name: shipping-and-launch
-description: Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be in place before shipping. Use when you need a pre-launch checklist, when setting up monitoring, when planning a staged rollout, or when you need a rollback strategy.
+description: Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be in place before shipping. Use when you need a pre-launch checklist, a launch-readiness monitoring and alerting gate, a staged rollout plan, or a rollback strategy.
 ---
 
 # Shipping and Launch
@@ -84,6 +84,8 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 
 Broken windows — stubs, skipped tests, suppressed errors, mock fallbacks, unrun verifies — accumulate across a release and silently degrade maintainability. Track them in a **persistent ledger** at `.planning/WINDOWS.md` (or the project's designated planning directory) rather than auditing them once at launch. The ledger is cumulative across phases and releases.
 
+**Boundary:** persistent `shortcut:` markers and the debt ledger belong to `technical-debt-and-shortcuts`; this `WINDOWS.md` ledger is distinct — it is the ship-gate ledger for unresolved broken windows in a release diff. A deliberate design shortcut with a ceiling and upgrade trigger is marked in code, not recorded as a WINDOWS.md row; a skipped test or suppressed error belongs here even if it also carries a marker.
+
 ### Recording Entries
 
 Scan the release diff (`git diff origin/main...HEAD`) for:
@@ -113,6 +115,8 @@ Append every hit as a row with an ID, location, what it is, status, milestone, a
 ## Feature Flag Strategy
 
 Ship behind feature flags to decouple deployment from release:
+
+**Boundary:** feature-flag mechanics — flag config, CI coverage of both states, typed flag-check helpers — live in `ci-cd-and-automation`, and the thin-slice habit of merging behind a flag lives in `incremental-implementation`. This skill keeps the launch gate and kill-switch: lifecycle, ownership, expiration, cleanup, and the decision to disable a flag during a rollout.
 
 ```typescript
 // Feature flag check
@@ -325,6 +329,10 @@ Every deployment needs a rollback plan before it happens:
 - For performance pre-launch checklist, see `../../references/performance-checklist.md`
 - For accessibility verification before launch, see `../../references/accessibility-checklist.md`
 - For the alerting rules and SLO-tied thresholds, see `observability-and-instrumentation`
+- For pipeline-side deploy, staged-rollout automation, and flag mechanics, see `ci-cd-and-automation`
+- For merging the change in thin slices behind a flag, see `incremental-implementation`
+- For persistent `shortcut:` markers and the debt ledger (distinct from WINDOWS.md), see `technical-debt-and-shortcuts`
+- For the evidence gate before declaring the launch safe, see `verification-before-completion`
 
 ## Common Rationalizations
 
@@ -376,3 +384,5 @@ After deploying:
 For every shipped service:
 
 - [ ] Error budget policy in place: know what action to take when budget drops below 20% and when it's exhausted
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.

@@ -14,7 +14,7 @@ When invoked, execute the complete 5-phase engineering lifecycle without stoppin
 
 2. Generate Spec & Decompose Tasks:
    - Synthesize SPEC.md covering Objective, Commands, Architecture, Code Style, Testing Strategy, and Boundaries.
-   - If user-facing screens or UI are required, run the repo-root design-intelligence search script (under scripts/) to persist .agents/design-system/<project>/MASTER.md; do not hard-code a cwd-relative invocation.
+   - If user-facing screens or UI are required, run the repo-root design-intelligence search script (`scripts/ui-search.sh` / `scripts/ui-search.ps1` or `python skills/frontend-ui-engineering/scripts/search.py`) to persist .agents/design-system/<project>/MASTER.md.
    - Produce vertical slices in tasks/plan.md and dependency-ordered tasks in tasks/todo.md.
    - Proceed directly into implementation without pausing for redundant confirmation. If any gap, unexpected ambiguity, or architectural decision emerges at any point in the workflow, use the interactive question channel to clarify with the user.
 
@@ -33,7 +33,7 @@ When invoked, execute the complete 5-phase engineering lifecycle without stoppin
 5. Independent Verification & Final Review:
    - Spawn a fresh-context verifier sub-agent that does not trust the implementer's claim: it re-runs tests and build itself, checks that only the expected scope changed, and returns exactly one of APPROVE | REJECT | ESCALATE (default stance: REJECT until evidence).
    - Fan-out evaluation across Code Reviewer, Security Auditor, and Test Engineer personas.
-   - Verify Pre-Delivery UI Polish checklist (4.5:1 contrast, 44px touch targets, prefers-reduced-motion) for frontend changes.
+   - For frontend changes, complete the Pre-Delivery UI Polish Checklist in the `frontend-ui-engineering` skill.
    - Extract institutional learnings into tasks/learnings.md to preserve architectural decisions across sessions.
    - Summarize completed tasks, tests added, and commits made.
 """

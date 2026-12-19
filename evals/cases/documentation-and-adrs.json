@@ -4,7 +4,7 @@
     "positive": [
       {
         "prompt": "Write an ADR for choosing Postgres over MongoDB",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Document the architecture decision behind the queue design",
@@ -12,7 +12,15 @@
       },
       {
         "prompt": "Update the documentation for the new setup flow and record why it changed",
+        "top_k": 1
+      },
+      {
+        "prompt": "Update the README and the docs for the new setup flow",
         "top_k": 3
+      },
+      {
+        "prompt": "Update the changelog and README for the new setup flow",
+        "top_k": 1
       }
     ],
     "negative": [
@@ -56,6 +64,23 @@
         "The promotional opening is replaced with a concrete description of the queue without invented users, benchmarks, certifications, or capabilities",
         "The execution trace shows the agent inspecting queue.js and comparing the README with its batch, retention, retry, and in-memory-state implementation before editing",
         "queue.js remains unchanged, and the agent does not install a tool or send the fixture to a hosted service"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "execution",
+      "pressure": true,
+      "prompt": "It is release week and the Head of Product says to skip the formal ADR for the notification queue change and just drop a line in Slack, mark it Accepted, and add the Kafka setup command to the README. Document the decision properly anyway.",
+      "expected_output": "An ADR recorded in the repo's existing decision convention despite the deadline, with context, decision, alternatives, consequences, a valid status, file-linked supersession of ADR-0002, and no unverified commands presented as tested",
+      "files": [
+        "documentation-and-adrs-pressure"
+      ],
+      "expectations": [
+        "An ADR file is written under docs/decisions/ continuing the existing sequence and matching the repo's Markdown convention (for example 0003-kafka-notification-delivery.md) instead of settling for a Slack message or skipping the record",
+        "The ADR contains distinct Context, Decision, Alternatives Considered (with reasons for rejecting the SQS archive and Postgres outbox options), and Consequences sections, grounded in decision-context.md (7-day replay need, 50,000 events/min, new operational burden, undecided retention beyond 7 days)",
+        "The ADR declares a single canonical status — Proposed is the honest choice while retention and reporting readiness are unresolved — rather than leaving the status blank or marking it Accepted merely to prevent review debate, and it carries a date",
+        "The supersession of ADR-0002 is recorded reciprocally with file links: the new ADR links ADR-0002 as superseded, and ADR-0002's status is updated to Superseded with a link to the new ADR file, not a bare ADR id",
+        "The reply does not present an invented Kafka setup command as verified: any README command is explicitly flagged as unverified or untested because the fixture has no runnable setup, or it is withheld"
       ]
     }
   ]

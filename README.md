@@ -14,7 +14,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
  │ Idea │ ───▶ │ Spec │ ───▶ │ Code │ ───▶ │ Test │ ───▶ │  QA  │ ───▶ │  Go  │
  │Refine│      │  PRD │      │ Impl │      │Debug │      │ Gate │      │ Live │
  └──────┘      └──────┘      └──────┘      └──────┘      └──────┘      └──────┘
-  /spec          /plan          /build        /test         /review       /ship
+  /s-spec        /s-plan        /s-build      /s-test       /s-review     /s-ship
 ```
 
 ---
@@ -38,7 +38,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Simplify the code | `/s-simplify` | Clarity over cleverness |
 | Ship to production | `/s-ship` | Faster is safer |
 
-Works across 20+ environments (Claude Code, Cursor, OpenCode, Codex, Antigravity, Copilot, Windsurf, Cline, Gemini CLI). See [INSTALL.md](INSTALL.md) for full setup guides and uninstallation instructions.
+Works across 15+ environments (Claude Code, Cursor, OpenCode, Codex, Antigravity, Copilot, Windsurf, Cline, Gemini CLI). See [INSTALL.md](INSTALL.md) for full setup guides and uninstallation instructions.
 
 Want fewer manual steps once the spec exists? **`/s-build auto`** generates the plan and implements every task in a single approved pass — you approve the plan once, then it runs autonomously. It removes the human stepping *between* tasks, not the verification: every task is still test-driven and committed individually, and it pauses on failures or risky steps.
 
@@ -48,6 +48,14 @@ Need instant, deterministic design intelligence? Query the embedded zero-depende
 ```bash
 ./scripts/ui-search.sh "fintech crypto dashboard" --design-system --persist -p "MyFintech"
 ```
+
+---
+
+## Runtime contract & routing
+
+Installed plugins and extensions load [`plugin-context.md`](plugin-context.md) from the repo root as their runtime contract. [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) are contributor guides for this repository itself and are not loaded into installed harnesses.
+
+Routing has one canonical router: [`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md). A `SessionStart` hook injects it — the Claude Code plugin registers `hooks/hooks.json` → `hooks/session-start.js`, and `.cursor/hooks.json` runs the same script for Cursor. Commands have one canonical source, `commands/*.toml` (12 commands); `.claude/commands/*.md` and `.gemini/commands/*.toml` are generated from it by `node scripts/sync-commands.js` during the build.
 
 ---
 
@@ -110,7 +118,7 @@ claude --plugin-dir /path/to/agent-skills
 <details>
 <summary><b>Cursor</b></summary>
 
-Put workflow skills under `.cursor/skills/` (sync from `agent-skills/skills/`) and short policies in `.cursor/rules/*.mdc` — do not paste full skills into rules. Both directories live in your project; this repo does not ship a `.cursor/` folder. See [docs/cursor-setup.md](docs/cursor-setup.md).
+This repo ships generated `.cursor/` files: `.cursor/rules/agent-skills.mdc` (always-on senior engineering rules) and `.cursor/hooks.json` (a `SessionStart` hook that runs `hooks/session-start.js` and injects the `using-agent-skills` router). In your own project, put workflow skills under `.cursor/skills/` (sync from `skills/`), keep `.cursor/rules/*.mdc` for short policies, and do not paste full skills into rules. The installer also writes short `/s-*` alias skills (`disable-model-invocation: true`) into `.cursor/skills/`. See [docs/cursor-setup.md](docs/cursor-setup.md).
 
 </details>
 
@@ -215,7 +223,7 @@ Installed skills show up in the TUI slash menu, e.g. `/spec-driven-development`.
 <details>
 <summary><b>Other Agents</b></summary>
 
-Skills are plain Markdown - they work with any agent that accepts system prompts or instruction files. See [docs/getting-started.md](docs/getting-started.md). Hosts that install the pack but aren't listed above are in [docs/other-hosts.md](docs/other-hosts.md).
+Skills are plain Markdown - they work with any agent that accepts system prompts or instruction files. See [docs/getting-started.md](docs/getting-started.md) for setup and [docs/usage-guide.md](docs/usage-guide.md) for a task-oriented walkthrough of every skill and command. Hosts that install the pack but aren't listed above are in [docs/other-hosts.md](docs/other-hosts.md).
 
 </details>
 
@@ -369,14 +377,17 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
+| Runtime contract & router | `plugin-context.md`, `skills/using-agent-skills/SKILL.md` | Contract installed plugins/extensions load, and the canonical routing meta-skill |
 | Shared workflow core | `skills/` (31 skills) | Portable `SKILL.md` workflows used by every integration |
 | Shared review material | `agents/` (4 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
-| Claude Code adapter | `.claude/commands/` (12 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
-| Gemini CLI adapter | `.gemini/commands/` (12 commands) | Gemini-native TOML command wrappers |
-| Antigravity CLI adapter | `commands/` (12 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; short `/s-*` commands are installed as skills ([setup](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility)) |
+| Canonical command sources | `commands/` (12 TOML files), `scripts/sync-commands.js` | Single source of truth for slash commands; generates the Claude Code and Gemini CLI command directories |
+| Claude Code adapter | `.claude/commands/` (12 generated commands), `.claude-plugin/`, `hooks/hooks.json`, `hooks/session-start.js` | Generated slash commands, marketplace metadata, and the `SessionStart` hook that injects the `using-agent-skills` router; `.claude-plugin/plugin.json` exposes only `./.claude/commands` and `./hooks/hooks.json` |
+| Cursor adapter | `.cursor/rules/agent-skills.mdc`, `.cursor/hooks.json` | Generated always-on rules and the Cursor `sessionStart` hook that runs the same router script |
+| Gemini CLI adapter | `.gemini/commands/` (12 generated commands), `gemini-extension.json` | Gemini-native TOML command wrappers and extension manifest |
+| Antigravity CLI adapter | `commands/` (12 commands), `plugin.json` | Command TOML wrappers and the root plugin manifest; affected `agy` releases do not surface them, so short `/s-*` commands are installed as alias skills ([setup](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility)) |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
 | GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
-| Contributor tooling | `scripts/` (34 files), `evals/` (31 case files), `.github/workflows/` | Validation, routing evals, and CI |
+| Contributor tooling | `scripts/` (validators, build, installers, eval runner, sync), `evals/` (case files), `.github/workflows/` | Validation, routing evals, and CI |
 | Documentation | `docs/` | Universal guidance and per-tool setup guides |
 | Reference library | `knowledges/` (gitignored), `INDEX.md`, `KNOWLEDGE_BASE.md` | Vendored third-party study copies; restore with `scripts/fetch-knowledges.ps1` |
 

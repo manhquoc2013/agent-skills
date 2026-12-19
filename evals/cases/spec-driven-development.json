@@ -4,23 +4,23 @@
     "positive": [
       {
         "prompt": "Write a spec for the new billing feature before we write any code",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Draft a PRD with objectives and boundaries for this project",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "We are starting a new service, define the requirements first",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "This one requirement covers identity, billing, notifications, and reporting — decompose it into independently specifiable modules first",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Before we spec this platform, map the capabilities and their dependency order",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

@@ -28,8 +28,8 @@ After install, invoke a skill in Codex chat with `@` (e.g. `@spec-driven-develop
 
 ## How it works
 
-- `.codex-plugin/plugin.json` — Codex plugin manifest at the repo root. Points `skills` at `./skills/` and provides the metadata required by Codex.
+- `.codex-plugin/plugin.json` — Codex plugin manifest at the repo root. Points `skills` at `./skills/`, sets `contextFile` to `plugin-context.md` (the runtime contract), and provides the metadata required by Codex.
 - `.agents/plugins/marketplace.json` — marketplace entry declaring the repo root (`./`) as the plugin source.
 - `skills/<name>/SKILL.md` — unchanged. Codex and Claude Code share the same `name` + `description` frontmatter format, so one file serves both platforms.
 
-Slash commands in `.claude/commands/` and personas in `agents/` stay Claude Code-specific. The `SessionStart` script under `hooks/` is a standalone helper for hosts without native skill routing and is not wired by either plugin. On Codex, invoke the underlying skill directly instead of the slash command (e.g. `@spec-driven-development` instead of `/s-spec`).
+Slash commands (`commands/*.toml` and the generated `.claude/commands/`) and personas in `agents/` stay Claude Code-specific. Codex relies on its native skill routing and does not register the `SessionStart` hook — the Claude Code plugin (`hooks/hooks.json`) and Cursor (`.cursor/hooks.json`) do. On Codex, invoke the underlying skill directly instead of the slash command (e.g. `@spec-driven-development` instead of `/s-spec`).

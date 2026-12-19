@@ -255,4 +255,12 @@ After instrumenting a feature, confirm:
 - [ ] No export claims "fully redacted"; it states which allowlisted fields and scrubs it applied
 - [ ] No phone-home, telemetry vendor, or automatic network egress exists
 
-For the at-a-glance version of this list, including the pre-launch instrumentation gate, see `../../references/observability-checklist.md`.
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `../../references/observability-checklist.md` — the at-a-glance version of this list, including the pre-launch instrumentation gate
+- `shipping-and-launch` — the launch-readiness monitoring and alerting gate that consumes these signals
+- `debugging-and-error-recovery` — turning logs, metrics, and traces into a root cause when production fails
+- `performance-optimization` — using latency histograms and RED metrics to prove a measured fix
+- `verification-before-completion` — the evidence gate before claiming a signal works

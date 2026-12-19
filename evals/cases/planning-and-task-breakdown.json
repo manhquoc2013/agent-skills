@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "Break this spec into small verifiable tasks with acceptance criteria",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Turn the PRD into an ordered task list we can execute",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Plan the work into implementable chunks before we start coding",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

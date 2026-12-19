@@ -4,23 +4,23 @@
     "positive": [
       {
         "prompt": "Write a failing test for this bug before fixing it",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Implement the streak calculator using red-green-refactor",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "What tests should cover this new parsing logic before I write it?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Add unit tests for this function. There are none yet.",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Fix this bug: splitCents(100, 3) returns [33, 33, 33] and a cent goes missing. Here is the function.",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

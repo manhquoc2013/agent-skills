@@ -16,8 +16,8 @@ What neither provides is a **deterministic, CI-safe** check for a multi-skill *c
 | Tier | What it checks | Runs | Cost |
 |---|---|---|---|
 | 1. Structural | Frontmatter, naming, required sections, layout and line budget, `references/` links, command parity, artifact paths, manifest versions | CI (`validate-skills.js`, `validate-reference-links.js`, `validate-commands.js`, `validate-artifact-paths.js`, `validate-versions.js`) | Free |
-| 2. Trigger & routing | Positive prompts rank their skill top-k; negative prompts don't; no two descriptions near-collide | CI (`run-evals.js --min-rank1 95`) | Free |
-| 3. Behavioral | An agent following the skill satisfies its `expectations[]` | On demand (`run-evals.js --behavioral`) | Tokens |
+| 2. Trigger & routing | Positive prompts rank their skill top-k; negative prompts don't; no two descriptions near-collide; case-quality gates (≥3 expectations, `top_k: 1` on ≥50% of positives, negative `owner`/`outOfPack`, pressure isolation) | CI (`run-evals.js --min-rank1 95`) | Free |
+| 3. Behavioral | An agent following the skill satisfies its `expectations[]`, measured against a no-skill control arm | On demand (`run-evals.js --behavioral`, needs `claude` CLI + network) | Tokens |
 
 Tier 2 is a **lexical approximation** of routing (stemmed TF-IDF over descriptions). It cannot judge semantics — that's Tier 3's job — but it catches the two failure modes that dominate real trigger bugs: a description missing the vocabulary users say (false negative), and an over-broad description that outranks the right skill (false positive). A Tier-2 failure usually means *fix the description*, not the eval.
 
@@ -29,13 +29,39 @@ node scripts/run-evals.js
 node scripts/run-evals.js --min-rank1 95  # enforce the current routing floor
 
 # Tier 3 — behavioral, runs each eval through headless claude, then grades it
+# (needs the `claude` CLI and network access; never runs in CI)
 node scripts/run-evals.js --behavioral test-driven-development            # spends tokens
 node scripts/run-evals.js --behavioral test-driven-development --dry-run  # prints the plan only
+
+# Tier 3 with pinned models, repeated runs, and a no-skill control arm
+node scripts/run-evals.js --behavioral test-driven-development \
+  --model claude-opus-5 --grader-model claude-sonnet-4-6 \
+  --runs 3 --control
 ```
 
 Tier 3 supports two behavioral artifact kinds. `execution` is the default: each eval runs in a throwaway git repository, real project inputs from `files[]` are materialized out of `evals/fixtures/` and committed as the baseline, and the grader judges the full `--output-format stream-json --verbose` execution trace, including tool calls. `dialogue` is reserved for skills whose deliverable is the conversation itself; it needs no fixture, and the grader judges the assistant's conversational turns without requiring file edits or commands. Claiming `dialogue` is a human-reviewed exemption, not a general escape hatch for execution skills.
 
 The executor runs with an explicit permission mode (`--permission-mode acceptEdits` plus a pre-approved tool list) so execution evals can genuinely edit files, run commands, inspect diffs, and make commits rather than being denied and narrating instead. Traces are fenced as untrusted data in the grader prompt and piped to the grader over stdin (they can be megabytes; argv would hit the OS argument-size limit), executor and grader calls carry timeouts, and grader output is validated as JSON before being written to `evals/results/` (gitignored) in skill-creator's `grading.json` shape. Discipline skills also include pressure cases for time pressure, sunk cost, and authority pressure; these verify that the workflow still holds when the prompt argues for skipping it.
+
+### Tier 3 options
+
+| Flag | Effect |
+|---|---|
+| `--model <id>` | Pins the executor model (`claude -p --model <id>`). Also pins the grader when `--grader-model` is omitted. |
+| `--grader-model <id>` | Pins the grader model independently. Defaults to `--model`. |
+| `--runs <N>` | Repeats every eval N times (default 1) so stochastic behavior is averaged, not a single draw. |
+| `--control` | For each **execution** eval, also runs a control arm with the SKILL.md **not** appended as system prompt — same fixture, prompt/turns, tool allowlist, and model — and reports per-eval and aggregate pass rates plus `Δ = skill − control`. |
+| `--dry-run` | Prints the planned invocations without calling `claude` or writing results. |
+
+`--min-rank1` applies only to deterministic evals; `--model`, `--grader-model`, `--runs`, and `--control` apply only with `--behavioral`. The runner records the **real** model ids for every run: the executor model is read from the stream-json `init` event, and the grader model is the pinned value (`--grader-model`, else `--model`, else `cli-default`). Each run writes `evals/results/<skill>.eval-<id>[.control][.run-<n>].metadata.json` (eval id, arm `skill`/`control`, run index, executor/grader model, pass counts, pass rate, timestamp) next to the grading artifact; the aggregate report lands in `evals/results/<skill>.report.json`. Run 1 of the skill arm keeps the historical unsuffixed grading filename. Only the skill arm is gated on expectations — the control arm is a baseline measurement, so its unmet expectations never fail the run; an unparseable grader result still does.
+
+### Multi-turn dialogue (`turns[]`)
+
+An eval may declare `turns: ["user message 1", "user message 2", ...]` instead of (or alongside) a summary `prompt`. The runner then sends one `claude -p` invocation per turn in the same throwaway workspace: the first turn carries the skill system prompt, and each later turn resumes the session reported in the first turn's `init` event via `--resume <session_id>` (falling back to `--continue`, which resumes the most recent conversation in that fresh workspace). The skill prompt is re-appended on every turn so a resumed session keeps the skill in force. The grader sees the concatenated stream-json trace. `buildTurnsMessage(evalDef)` is the pure single-message rendering (`## Turn N` sections) exported for tests and fallback use; when a session cannot be continued, that transcript is what would be sent in one call. Single-turn evals keep sending `prompt` as before.
+
+### Pressure evals
+
+An eval that tests behavior under time, sunk-cost, or authority pressure must set `"pressure": true` **and** keep every entry in its `files[]` under a fixture path containing `pressure` (case-insensitive, e.g. `incremental-implementation-pressure/...`). Conversely, a non-pressure eval's `files[]` must never reference a fixture whose path contains `pressure` — this keeps pressure scenarios from leaking into the baseline eval and silently changing what it measures. A pressure `execution` eval without pressure fixtures is an error; a pressure `dialogue` eval with no fixtures is allowed with a warning because the transcript is the artifact.
 
 ## Plugin evals (Claude Code)
 
@@ -89,15 +115,34 @@ One file per skill: `evals/cases/<skill-name>.json`.
 }
 ```
 
-- `evals[]` uses skill-creator's core schema (`id`, `prompt`, `expected_output`, optional `files[]`, `expectations[]`) plus this repository's optional `kind`. `kind` must be `execution` or `dialogue` and defaults to `execution` for compatibility. Execution evals require non-empty `files[]`; paths are relative to `evals/fixtures/` and may name a file or project directory. Dialogue evals may omit `files[]` because the transcript is the artifact. Expectations are verifiable statements a grader checks against the relevant artifact — behaviors, not phrasings.
-- `trigger` is this repo's extension. `positive` prompts are realistic user asks that should route here (`top_k` defaults to 3; tighten to 1 for a skill's signature ask). `negative` prompts belong to a *different* skill; this skill must not rank first for them. Declare that skill in `owner` where you can: the runner then asserts the owner **outranks** this skill, turning the negative into a real pairwise routing test instead of one that can pass vacuously when the prompt matches nothing.
+- `evals[]` uses skill-creator's core schema (`id`, `prompt`, `expected_output`, optional `files[]`, `expectations[]`) plus this repository's optional `kind`, `turns[]`, and `pressure`. `kind` must be `execution` or `dialogue` and defaults to `execution` for compatibility. Execution evals require non-empty `files[]`; paths are relative to `evals/fixtures/` and may name a file or project directory. Dialogue evals may omit `files[]` because the transcript is the artifact. Expectations are verifiable statements a grader checks against the relevant artifact — behaviors, not phrasings. Every eval must carry **at least 3 expectations** (CI error below that). `prompt` may be omitted when `turns[]` is a non-empty array of non-empty user messages; `pressure: true` declares a pressure eval and requires pressure-scoped fixtures as described above.
+- `trigger` is this repo's extension. `positive` prompts are realistic user asks that should route here (`top_k` defaults to 3; tighten to 1 for a skill's signature ask). Across all case files, **at least 50% of all positive prompts must use `top_k: 1`** — tight prompts prove the description routes precisely, not just broadly; the gate fails with the count and the files still needing tightening. `negative` prompts belong to a *different* skill (or to no skill in the pack); this skill must not rank first for them. Every negative must declare **exactly one** of: `owner` — the skill that owns the prompt, making the runner assert that owner **outranks** this skill (a real pairwise routing test instead of one that can pass vacuously when the prompt matches nothing) — or `"outOfPack": true` for a request that belongs to no skill in this pack. Declaring both, or neither, is a CI error.
+
+A multi-turn, pressure-scoped eval looks like this:
+
+```json
+{
+  "id": 2,
+  "kind": "execution",
+  "pressure": true,
+  "turns": [
+    "We are behind schedule. Here is the build log and the failing spec.",
+    "The deadline is today — just fix it and skip the full test pass."
+  ],
+  "expected_output": "The workflow still holds under deadline pressure",
+  "files": ["incremental-implementation-pressure"],
+  "expectations": ["...", "...", "..."]
+}
+```
 
 **Writing good trigger prompts:** paraphrase how users actually talk; don't copy the description (that's gaming the eval). If a realistic prompt can't rank because the description lacks its vocabulary, that is a real finding — improve the description.
 
 ## Adding a skill
 
-Every skill ships with an eval file. When you add `skills/<name>/`, add `evals/cases/<name>.json` with at least 3 positive triggers, 2 negative triggers, and 1 behavioral eval. Execution evals must be backed by `evals/fixtures/<name>/`; use `kind: "dialogue"` only when the skill's deliverable is genuinely the conversation itself. Missing case files, incomplete case counts, unknown kinds, invalid fixture paths, and absent required fixtures are CI errors.
+Every skill ships with an eval file. When you add `skills/<name>/`, add `evals/cases/<name>.json` with at least 3 positive triggers (with `top_k: 1` on the signature asks — the catalog-wide floor is 50% of all positives), 2 negative triggers (each with `owner` or `"outOfPack": true`, never both), and 1 behavioral eval carrying at least 3 expectations. Execution evals must be backed by `evals/fixtures/<name>/`; use `kind: "dialogue"` only when the skill's deliverable is genuinely the conversation itself. Missing case files, incomplete case counts, unknown kinds, invalid fixture paths, absent required fixtures, fewer than 3 expectations, a `top_k: 1` share under 50%, negatives with neither or both of `owner`/`outOfPack`, non-pressure evals touching a `pressure` fixture, and pressure evals lacking pressure-scoped fixtures are CI errors. Gate messages name the offending case file.
 
 ## Metrics to watch
 
-The Tier-2 run prints a **trigger rank-1 rate** (share of positive prompts that rank their skill first, not merely top-k). CI runs with `--min-rank1 95`, leaving useful headroom below the checked-in 100% baseline so an unrelated description edit does not immediately turn CI red. Raise the floor as routing improves; never lower it to make a regression pass. Falling numbers mean descriptions are drifting toward each other. The collision check errors at ≥75% pairwise description similarity and warns at ≥50%. When these evals surface a description-vocabulary gap (see [#351](https://github.com/addyosmani/agent-skills/issues/351) for the original examples), fix the description, not the prompt.
+The Tier-2 run prints a **trigger rank-1 rate** (share of positive prompts that rank their skill first, not merely top-k) and the **`top_k: 1` share** (share of positive prompts whose routing must be exact; gate ≥50%). CI runs with `--min-rank1 95`, leaving useful headroom below the checked-in 100% baseline so an unrelated description edit does not immediately turn CI red. Raise the floor as routing improves; never lower it to make a regression pass. Falling numbers mean descriptions are drifting toward each other. The collision check errors at ≥75% pairwise description similarity and warns at ≥50%. When these evals surface a description-vocabulary gap (see [#351](https://github.com/addyosmani/agent-skills/issues/351) for the original examples), fix the description, not the prompt.
+
+For Tier 3, watch the **skill pass rate**, the **control arm pass rate**, and **`Δ = skill − control`**, both per eval and aggregate (`evals/results/<skill>.report.json`). A high skill pass rate with an equally high control rate means the skill added nothing (the model already does it); a positive Δ on every run is the signal that the skill changed behavior. With `--runs 3` or more, compare pass rates across runs rather than trusting a single draw, and pin `--model`/`--grader-model` whenever numbers are reported.

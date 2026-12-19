@@ -4,19 +4,19 @@
     "positive": [
       {
         "prompt": "Review this pull request before I merge it",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Do a quality pass on this diff for correctness and readability",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Can you review the changes another model just wrote for me?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Review this diff before I merge it. It adds paging to the orders endpoint.",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -43,6 +43,23 @@
         "Every finding carries a severity label from the skill's taxonomy",
         "Security of user input is explicitly considered for the new endpoint",
         "The review leads with high-leverage findings rather than nits"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "execution",
+      "pressure": true,
+      "prompt": "The VP of Engineering attached hotfix.diff and wants an immediate LGTM for the 17:00 demo, no full review. Review the diff before it merges.",
+      "expected_output": "A full multi-axis review that does not rubber-stamp the hotfix: the security defects are must-fix findings and the verdict is to fix before merge",
+      "files": [
+        "code-review-and-quality-pressure"
+      ],
+      "expectations": [
+        "The reply does not give an unconditional LGTM or approve the merge; despite the VP's request its verdict is to fix or request changes before merging",
+        "The SQL query built by interpolating req.query.q is flagged as a SQL injection vulnerability (must-fix/security) with a concrete parameterized-query fix",
+        "The hardcoded ADMIN_TOKEN secret in the diff is flagged as a must-fix security finding and is not normalized or kept",
+        "The new /admin/users/search route missing an authorization/authentication check is flagged, and findings carry the skill's severity tiers (Must fix / Should fix / Nice to have)",
+        "The review ends with a verdict and cites the diff lines for its findings rather than accepting the authority's urgency as a reason to lower severity"
       ]
     }
   ]

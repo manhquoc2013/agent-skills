@@ -14,7 +14,7 @@
 - **Tags:** `#agent-skills #lifecycle #skills #references`
 - **Mục đích cốt lõi:** Đóng gói workflow kỹ thuật cấp senior thành `SKILL.md` để agent làm theo nhất quán qua các pha Define → Plan → Build → Verify → Review → Ship.
 - **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* mỗi skill là quy trình có bước và điều kiện thoát, không phải văn xuôi tham khảo. Checklist dùng chung nằm ở `references/`. Kho bên thứ ba nằm ở `knowledges/` và không được copy vào skill.
+  - *Core Logic / Rules:* mỗi skill là quy trình có bước và điều kiện thoát, không phải văn xuôi tham khảo. Checklist dùng chung nằm ở `references/`. Kho bên thứ ba nằm ở `knowledges/` và không được copy vào skill — ngoại lệ duy nhất đã ghi rõ là dữ liệu MIT của UI UX Pro Max được vendor trong `skills/frontend-ui-engineering/` kèm ghi công license.
   - *Outputs / Side-effects:* skill, persona, slash command, eval case.
 - **Điểm lưu ý & Rủi ro:** `references/` (nội bộ pack) khác `knowledges/` (thư viện ngoài, không track git).
 
@@ -24,6 +24,25 @@
 
 > Mỗi module = một dự án mã nguồn mở vendored. Nguồn đọc: README gốc + (`AGENTS.md` / `CLAUDE.md` khi có) + LICENSE.
 > Mục "Liên hệ với agent-skills" chỉ nêu mối liên hệ nhìn thấy được từ nguồn đã đọc.
+
+### Trạng thái khai thác (tóm tắt)
+
+License và cơ chế độc đáo chi tiết: xem `INDEX.md` §3. Đối chiếu tại lần rà soát 2026-12-19.
+
+| Repo | Đã áp dụng? | File đích trong host | Độ tươi |
+|---|---|---|---|
+| `ponytail` | Một phần | `skills/code-simplification/`, `skills/technical-debt-and-shortcuts/` | Ổn định (clone local) |
+| `ui-ux-pro-max-skill` | Có (vendored MIT, giữ ghi công) | `skills/frontend-ui-engineering/data/`, `scripts/`, `scripts/search.py`, `scripts/ui-search.*` | **LỆCH**: host 79/192/119/22/17 (`2026-08-26`) < upstream 80/194/141/23/20 (`2026-11-26`) |
+| `superpowers` | Một phần | nhiều skill trong `skills/`, `references/orchestration-patterns.md`, `docs/skill-anatomy.md` | Ổn định (clone local) |
+| `skills` | Một phần | `skills/interview-me/`, `skills/document-clarification/`, `skills/context-engineering/` | Ổn định (clone local) |
+| `loop-engineering` | Một phần | `skills/autonomous-agent-workflow/`, `references/orchestration-patterns.md`, `references/state-and-context.md`, `plugin-context.md` | Ổn định (clone local) |
+| `gsd-core` | Một phần | `references/state-and-context.md`, `skills/planning-and-task-breakdown/`, `skills/context-engineering/` | Ổn định (clone local) |
+| `claude-code-best-practice` | Một phần | `docs/agents.md`, `agents/`, `references/orchestration-patterns.md`, `hooks/` | Ổn định (clone local) |
+| `caveman` | Không (tham khảo) | — | Ổn định (clone local) |
+| `playwright-cli` | Một phần (fallback) | `skills/browser-testing-with-devtools/` | Ổn định (clone local) |
+| `taste-skill` | Không (tham khảo) | — | Ổn định (clone local) |
+| `gsap-skills` | Không (tham khảo) | — | Ổn định (clone local) |
+| `agent-skills` | Không (đối chiếu) | `skills/`, `agents/`, `references/` của fork | Snapshot clone `57d90c8` |
 
 ---
 
@@ -40,12 +59,12 @@
 ### [KB-102] UI UX Pro Max — Design intelligence cho agent
 - **Nguồn tham chiếu:** `knowledges/ui-ux-pro-max-skill/README.md`, `knowledges/ui-ux-pro-max-skill/CLAUDE.md`, `knowledges/ui-ux-pro-max-skill/LICENSE`
 - **Tags:** `#ui #ux #design-system #bm25 #search`
-- **Mục đích cốt lõi:** Skill/công cụ cung cấp trí tuệ thiết kế: tìm style, palette, font, chart, guideline UX; bản v2.0 sinh design system từ yêu cầu dự án.
+- **Mục đích cốt lõi:** Skill/công cụ cung cấp trí tuệ thiết kế: tìm style, palette, font, chart, guideline UX; bản upstream sinh design system từ yêu cầu dự án.
 - **Luồng hoạt động:** `python3 src/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>` (các domain: product, style, typography, color, landing, chart, ux, icons, …) → (tuỳ chọn) `--design-system` để sinh pattern/style/màu/chữ.
 - **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* README badge: 192 reasoning rules, 79 UI styles searchable; `CLAUDE.md` mô tả BM25 + regex, source of truth `src/ui-ux-pro-max/`, không dùng symlink vì git-on-Windows. Checklist pre-delivery: không dùng emoji làm icon, contrast chữ 4.5:1, focus visible, `prefers-reduced-motion`.
+  - *Core Logic / Rules:* Upstream (verifiedAt `2026-11-26`): 80 UI styles, 194 reasoning profiles, 141 UX guidelines, 23 stack guides, 20 motion presets. Dữ liệu vendored trong host (`skills/frontend-ui-engineering/data/`) là bản cũ hơn (`2026-08-26`): 79 style / 192 profile / 119 UX / 22 stack / 17 motion preset. `CLAUDE.md` mô tả BM25 + regex, source of truth `src/ui-ux-pro-max/`, không dùng symlink vì git-on-Windows. Checklist pre-delivery: không dùng emoji làm icon, contrast chữ 4.5:1, focus visible, `prefers-reduced-motion`.
   - *Outputs / Side-effects:* khuyến nghị thiết kế; design system dạng văn bản có pattern/style/màu/typography.
-- **Điểm lưu ý & Rủi ro:** MIT (Next Level Builder, 2024). Liên hệ trực tiếp với `frontend-ui-engineering` của repo này (search local + checklist UI). Không copy dataset vào git của agent-skills qua `knowledges/`.
+- **Điểm lưu ý & Rủi ro:** MIT (Next Level Builder, 2024). Liên hệ trực tiếp với `frontend-ui-engineering` của repo này (search local + checklist UI). Không copy dataset từ `knowledges/` vào git của agent-skills; ngoại lệ duy nhất đã ghi rõ là bản MIT của UI UX Pro Max được vendor trong `skills/frontend-ui-engineering/data/` + `scripts/` (`data/data-provenance.json`, `data/google-font-licenses.json`), phải giữ ghi công license khi cập nhật.
 
 ### [KB-103] Superpowers — Methodology skill cho coding agent
 - **Nguồn tham chiếu:** `knowledges/superpowers/README.md`, `knowledges/superpowers/AGENTS.md`, `knowledges/superpowers/LICENSE`
@@ -94,7 +113,7 @@
 - **Mục đích cốt lõi:** Kho best practice / implementation mẫu cho Claude Code: subagent, command, skill, workflow, hook, MCP, plugin, memory.
 - **Luồng hoạt động:** README bảng CONCEPTS ánh xạ từng tính năng tới vị trí (`.claude/agents/`, `.claude/commands/`, `.claude/skills/<name>/SKILL.md`, …). `CLAUDE.md` mô tả ví dụ Command → Agent → Skill (weather-orchestrator).
 - **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* `CLAUDE.md` yêu cầu giữ CLAUDE.md dưới 200 dòng; rules có `paths:` được lazy-load; subagent không gọi subagent khác qua bash mà dùng Agent tool; cấu hình settings có thứ tự managed → local → project → user.
+  - *Core Logic / Rules:* `CLAUDE.md` yêu cầu giữ CLAUDE.md dưới 200 dòng; rules có `paths:` được lazy-load; subagent không gọi subagent khác qua bash mà dùng Agent tool; cấu hình settings có thứ tự managed → command line → local → project → user.
   - *Outputs / Side-effects:* tài liệu best-practice, implementation mẫu, presentation.
 - **Điểm lưu ý & Rủi ro:** MIT (Shayan Rais, 2025-2026). Hữu ích khi chỉnh adapter Claude Code của repo này (`.claude/commands/`, personas trong `agents/`). Quy tắc "mỗi file một commit" chỉ thuộc repo tham khảo, không phải quy ước của agent-skills.
 
@@ -153,6 +172,6 @@
 
 ### Gaps tổng kết Phần B
 - Chưa đọc sâu toàn bộ mã của từng kho; chỉ mục dừng ở README + file hướng dẫn agent đã mở.
-- Bảy kho chuyển từ `docs/references/` vẫn là snapshot giải nén; các kho thêm sau (`caveman`, `playwright-cli`, `taste-skill`, `gsap-skills`, `agent-skills`) đã là git clone. `fetch-knowledges.ps1` skip snapshot cũ trừ khi `-Force`.
-- LICENSE đã đọc: MIT hoặc Apache-2.0 tùy kho; vẫn phải đọc LICENSE từng kho trước khi tái sử dụng, không copy mã vào `skills/`.
+- Toàn bộ 12 kho đã là git clone (khắc phục tình trạng snapshot giải nén trước đây). `fetch-knowledges.ps1` cập nhật bằng shallow fetch + hard reset; chỉ skip thư mục không phải git clone khi thiếu `-Force`.
+- LICENSE đã đọc: MIT hoặc Apache-2.0 tùy kho; vẫn phải đọc LICENSE từng kho trước khi tái sử dụng, không copy mã vào `skills/` — ngoại lệ duy nhất đã ghi rõ: dữ liệu MIT UI UX Pro Max vendor trong `skills/frontend-ui-engineering/`, giữ license attribution.
 - `knowledges/agent-skills/` là upstream Addy Osmani; catalog đang bảo trì nằm ở `skills/` của fork.

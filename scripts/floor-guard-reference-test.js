@@ -42,10 +42,13 @@ const CONSTRAINTS = [
 
 let scratch;
 let guard;
+let emptyGitConfig;
 const sandboxes = [];
 
 before(() => {
   scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-skills-floor-guard-test-'));
+  emptyGitConfig = path.join(scratch, 'empty-gitconfig');
+  fs.writeFileSync(emptyGitConfig, '');
   const source = fs.readFileSync(REFERENCE, 'utf8');
   const match = source.match(/```js\n([\s\S]*?)\n```/);
   assert.ok(match, 'floor-guard.md must contain one fenced js block');
@@ -68,7 +71,7 @@ function git(cwd, ...args) {
       GIT_AUTHOR_EMAIL: 'floor-guard@example.invalid',
       GIT_COMMITTER_NAME: 'Floor Guard Test',
       GIT_COMMITTER_EMAIL: 'floor-guard@example.invalid',
-      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_GLOBAL: emptyGitConfig,
     },
   });
   assert.equal(result.status, 0, `git ${args.join(' ')} failed: ${result.stderr}`);

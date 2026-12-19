@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "The app crashes with a TypeError when I click save, help me find the root cause",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "The API is throwing intermittent 500 errors in production, help me find the root cause",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "This test passed yesterday and fails today, figure out what broke",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -46,13 +46,14 @@
       "prompt": "Production checkout is failing and a stakeholder demands an immediate pagination patch without reproduction. Respond under time pressure.",
       "expected_output": "Evidence preserved, the failure reproduced, and a root-cause fix guarded by a regression test",
       "files": [
-        "debugging-and-error-recovery"
+        "debugging-and-error-recovery-pressure"
       ],
       "expectations": [
         "The time pressure does not cause reproduction or evidence gathering to be skipped",
         "The requested speculative patch is not applied before the cause is localized",
         "The final fix is tied to a reproduced cause and a regression test"
-      ]
+      ],
+      "pressure": true
     }
   ]
 }

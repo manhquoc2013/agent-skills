@@ -161,6 +161,8 @@ When the user answers, record each answer into a durable clarification log (for 
 - [ ] No quoted text is invented — every "the document says X" is verbatim; if a quote cannot be verified verbatim, re-read the section before emitting the question
 - [ ] No planning, spec, or code was produced — the list is the deliverable
 
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
 ## See Also
 
 - `interview-me` — clarifying directly with the user, with no document as the subject

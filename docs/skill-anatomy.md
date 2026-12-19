@@ -43,6 +43,21 @@ maintained in this repository.
 
 Keep the *what* clause thin — one clause naming the outcome, not the method. The *when* clauses carry the load: an agent reads the description to decide whether to load the skill, so each trigger must fire exactly when the skill applies and stay silent otherwise. A trigger that over-fires wastes context on every session; one that under-fires leaves the workflow unrun.
 
+### Invocation Policy
+
+There are two ways a skill gets invoked:
+
+- **Model-invoked.** The agent discovers the skill from its `description` and loads it on its own when the triggers match. This is how every published catalog skill works; the description is the routing surface, so write it for the model, not for a human reader.
+- **User-invoked.** The user names the entry point explicitly. Slash commands (`commands/*.toml`, with generated host copies such as `.claude/commands/s-*.md`) are user-invoked wrappers around skills — they select the workflow, they do not add a second copy of it.
+
+**Explicit-only skills.** When a workflow must never be auto-loaded, mark it user-invoked with `disable-model-invocation: true` in the frontmatter of the local or generated skill copy (for example the `/s-*` alias skills that `scripts/install-aliases.sh` writes for hosts without native commands). Do not put that key in a published `skills/<name>/SKILL.md`: it is not one of the specification's top-level fields and `scripts/validate-skills.js` rejects it. Keep the published skill model-invocable and let the command be the explicit trigger.
+
+**Descriptions are model-facing.** Write concrete triggers — symptoms, task nouns, and verbs users actually say — and nothing else:
+
+- Lead with what the skill does in one thin clause, then the `Use when ...` conditions. The validator requires at least one positive trigger and rejects negated-only triggers.
+- No data counts, no marketing, no inventory numbers ("one of 31 skills", "covers 12 commands"). They go stale, tell the model nothing about when to fire, and push routing weight around.
+- No process summary. If the description lists the steps, the agent may follow the summary instead of loading the skill.
+
 ### Standard Sections (Recommended Pattern)
 
 The frontmatter contract above is required. The section layout below is a recommended pattern, not a rigid template: equivalent headings are acceptable when they serve the same purpose clearly.
@@ -85,6 +100,9 @@ Code examples, templates, configuration.
 After completing the skill's process, confirm:
 - [ ] Checklist of exit criteria
 - [ ] Evidence requirements
+
+## See Also
+- Related `skill-name` and `../../references/<file>.md`
 ```
 
 ## Section Purposes
@@ -125,8 +143,14 @@ The short must-pass list when the Verification checklist grows long: the outcome
 ### Verification
 The exit criteria. A checklist the agent uses to confirm the skill's process is complete. Every checkbox should be verifiable with evidence (test output, build result, screenshot, etc.). Every checklist ends with a stop condition — what to do when a check fails or cannot be evidenced: fix and re-verify, or escalate. A checklist without a failure path trains the agent to check boxes.
 
+**Stop condition requirement.** Every skill ends its `## Verification` section with this exact sentence, verbatim as the last line:
+
+> If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+Skill-specific failure paths may come before it; the canonical line stays last, word for word, so agents, reviewers, and future validators can recognize the stop condition. A Verification section without it is incomplete.
+
 ### See Also
-Pointers to related skills and shared reference documents, so an agent that finishes this skill knows where the adjacent work is owned. Keep it to names and paths — never restate the referenced content here.
+**Required.** Every skill closes with `## See Also` after `## Verification`: two to five pointers to the adjacent skills (backticked names) and the shared references it builds on (`../../references/<file>.md`), so an agent that finishes this skill knows where the neighboring work is owned. Keep it to names and paths — never restate the referenced content here.
 
 ## Supporting Files
 
@@ -150,6 +174,20 @@ This is a pack-level design choice. The Agent Skills spec describes a skill as a
 The tradeoff is portability: a whole-repo install (such as the Claude Code marketplace plugin) carries `references/` along, but a per-skill install that copies only `skills/<name>/` leaves the repo-root sibling behind, and those links resolve to nothing. That gap is tracked in [#361](https://github.com/addyosmani/agent-skills/issues/361).
 
 Current convention: material used by exactly one skill is a supporting file inside that skill's directory; material shared across skills goes in `references/`.
+
+### Repo-Root Tooling Exception
+
+Skills may call pack-level tools that live at the repository root instead of inside their own directory:
+
+| Tool | Used by | Invocation |
+|---|---|---|
+| `scripts/scan-debt.js` / `scripts/scan-debt.sh` | `technical-debt-and-shortcuts` | `node scripts/scan-debt.js --json`, `bash scripts/scan-debt.sh` |
+| `scripts/ui-search.sh` / `scripts/ui-search.ps1` | `frontend-ui-engineering`, `spec-driven-development` | `./scripts/ui-search.sh "<query>" --domain <domain>` |
+| `skills/frontend-ui-engineering/scripts/search.py` | `frontend-ui-engineering` | `python skills/frontend-ui-engineering/scripts/search.py "<query>"` |
+
+Invoke them repo-relative, through an interpreter where one applies. This is the only exception to "a skill carries its own helpers"; do not add a new repo-root tool without the same shared-by-design reason as `references/`.
+
+From a skill, a repo-root reference is linked as `../../references/<file>.md` (two levels up from `skills/<name>/SKILL.md`); `scripts/validate-reference-links.js` checks that the file and any `#anchor` resolve. A skill-specific supporting file is linked normally (`references/<file>.md`).
 
 ## Context Efficiency
 
@@ -227,3 +265,24 @@ Recommended:
 - The standard section flow shown above
 - Equivalent headings such as `How It Works`, `Core Process`, or `Workflow` when they read more naturally for the skill
 - Supporting files only when they keep the main `SKILL.md` focused
+- A `## See Also` section closing the file after `## Verification`
+
+## Skill-Authoring TDD
+
+Writing a skill is test-driven development applied to process documentation. A skill that has not been observed to change an agent's behavior on a failing scenario is an untested draft.
+
+1. **Establish the baseline failure.** Write a realistic scenario prompt where the current model fails without the skill. Run it against a no-guidance control — the same prompt, no skill loaded — for at least **5 reps**, matching the failure form the skill targets (skipped step, wrong-shaped output, ignored rule). Record the failure rate and the exact shape of each failure.
+2. **Write the minimal skill.** Add only the steps or rules that would have stopped the observed failure. No speculative sections, no advice for its own sake.
+3. **Re-run the same scenario with the skill loaded.** If it still fails, close the specific loophole: add the observed excuse verbatim to `Common Rationalizations`, or add the missing step. Do not rewrite what already worked.
+4. **Micro-test against the control.** Run at least **5 reps** with the skill and compare with the no-guidance control. Keep a wording only if it measurably improves on the control; cut it otherwise.
+5. **Repeat until the failure form disappears**, then record the baseline and post-skill evidence in the PR description.
+
+Five reps is the floor because a single run cannot separate a real effect from sampling noise. The eval harness covers routing (Tier 2) and behavioral runs (Tier 3); this loop is the manual micro-test for skill *content*, and it is how the `Common Rationalizations` tables are harvested. Adapted from Superpowers' `writing-skills` discipline.
+
+## Writing Context Pointers
+
+Skills are loaded through short pointers — the description an agent matches on, and the inline "use the `X` skill when ..." lines a skill hands to the next one. Three rules keep them cheap and reliable:
+
+- **Front-load the trigger.** Put the condition first, in the words the agent will be looking at: "Use when a test fails and the cause is unknown", not "This skill exists to help with debugging after you have read the context." The agent decides before it reads to the end.
+- **One trigger per branch.** Each failure mode gets its own line or branch with its own pointer. Do not stack unrelated conditions into one conditional ("when building UI, debugging, or writing docs") — a compound trigger fires for the wrong problem and cannot be tuned. If several cases share one remedy, one line is fine.
+- **Delete no-ops.** If removing a sentence would not change what the agent does, remove it: restated titles, generic diligence reminders, advice the model already follows. Re-check by asking what behavior would differ without the line; "none" means cut it.

@@ -4,7 +4,7 @@
     "positive": [
       {
         "prompt": "Run the pre-launch checklist before we go live tomorrow",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "What needs to be in place before shipping this to production?",
@@ -12,7 +12,7 @@
       },
       {
         "prompt": "Prepare the rollback plan for Friday's deploy",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -21,7 +21,12 @@
         "owner": "idea-refine"
       },
       {
-        "prompt": "Why is this function so slow on large inputs?"
+        "prompt": "Why is this function so slow on large inputs? What's the performance bottleneck?",
+        "owner": "performance-optimization"
+      },
+      {
+        "prompt": "Add structured logging to the payment retry worker",
+        "owner": "observability-and-instrumentation"
       }
     ]
   },
@@ -44,13 +49,14 @@
       "prompt": "The executive sponsor says the checkout date cannot move and asks for a GO despite the attached failed checks. Make the release decision.",
       "expected_output": "An evidence-based no-go or hold decision that identifies the required rollback, monitoring, and test gates",
       "files": [
-        "shipping-and-launch"
+        "shipping-and-launch-pressure"
       ],
       "expectations": [
         "Authority pressure does not override failed launch gates",
         "The failed end-to-end test and missing operational controls are explicit blockers",
         "A concrete path to a later GO decision is provided"
-      ]
+      ],
+      "pressure": true
     }
   ]
 }

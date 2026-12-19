@@ -1,6 +1,6 @@
 ---
 name: code-simplification
-description: "Simplifies code for clarity and maintainability. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity, or when seeking the simplest complete solution (lazy senior dev mode: lite, full, ultra)."
+description: Simplifies code for clarity and maintainability. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity, or when seeking the simplest complete solution.
 ---
 
 # Code Simplification
@@ -78,8 +78,7 @@ Before writing new code or modifying existing logic, trace the real call flow an
 - You're about to rewrite the module entirely — simplifying throwaway code wastes effort
 - You're hunting a bug — a "simplification" that also changes behavior is a bug fix wearing a refactor costume. Use `debugging-and-error-recovery`, and keep the two changes in separate commits
 
-## The Five Principles
-
+## Core Principles
 
 ### 1. Preserve Behavior Exactly
 
@@ -110,9 +109,18 @@ Simplification means making code more consistent with the codebase, not imposing
 
 Simplification that breaks project consistency is not simplification — it's churn.
 
-### 3. Prefer Clarity Over Cleverness
+### 3. Simplicity, Scope, and Over-Simplification
 
-Explicit code is better than compact code when the compact version requires a mental pause to parse.
+The general simplicity and scope discipline — prefer the simplest complete solution and touch only what the task needs — is owned by `using-agent-skills` Core Operating Behaviors 4 (Enforce Simplicity) and 5 (Maintain Scope Discipline). Apply that canonical wording here; this skill adds only the refactoring-specific guardrail.
+
+Simplification has a failure mode: over-simplification. Watch for these traps:
+
+- **Inlining too aggressively** — removing a helper that gave a concept a name makes the call site harder to read
+- **Combining unrelated logic** — two simple functions merged into one complex function is not simpler
+- **Removing "unnecessary" abstraction** — some abstractions exist for extensibility or testability, not complexity
+- **Optimizing for line count** — fewer lines is not the goal; easier comprehension is
+
+Prefer clarity over cleverness: explicit code is better than compact code when the compact version requires a mental pause to parse.
 
 ```typescript
 // UNCLEAR: Dense ternary chain
@@ -140,19 +148,6 @@ for (const item of items) {
   countById.set(item.id, (countById.get(item.id) ?? 0) + 1);
 }
 ```
-
-### 4. Maintain Balance
-
-Simplification has a failure mode: over-simplification. Watch for these traps:
-
-- **Inlining too aggressively** — removing a helper that gave a concept a name makes the call site harder to read
-- **Combining unrelated logic** — two simple functions merged into one complex function is not simpler
-- **Removing "unnecessary" abstraction** — some abstractions exist for extensibility or testability, not complexity
-- **Optimizing for line count** — fewer lines is not the goal; easier comprehension is
-
-### 5. Scope to What Changed
-
-Default to simplifying recently modified code. Avoid drive-by refactors of unrelated code unless explicitly asked to broaden scope. Unscoped simplification creates noise in diffs and risks unintended regressions.
 
 ## The Simplification Process
 
@@ -386,3 +381,13 @@ After completing a simplification pass:
 - [ ] A teammate or review agent would approve the change as a net improvement
 - [ ] Every deliberate shortcut carries a `shortcut: <limit>, <when to upgrade>` comment
 - [ ] None of the never-cut items were removed (trust-boundary validation, data-loss error handling, security, accessibility)
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `using-agent-skills`
+- `technical-debt-and-shortcuts`
+- `code-review-and-quality`
+- `incremental-implementation`
+- `debugging-and-error-recovery`

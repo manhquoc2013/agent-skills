@@ -4,6 +4,8 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, A
 
 > **Scope:** This file configures agents working on the [`manhquoc2013/agent-skills`](https://github.com/manhquoc2013/agent-skills) repository itself. It is not meant to be copied into other projects or into a global agent configuration; the reusable assets are the skills in `skills/`, not this file.
 
+This is the contributor guide for the repository. Installed plugins and extensions load [`plugin-context.md`](plugin-context.md) as their runtime contract instead; routing starts at [`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md).
+
 ## Repository Overview
 
 A collection of skills for Claude.ai and Claude Code for senior software engineers. Skills are packaged instructions and scripts that extend Claude and your coding agents capabilities.
@@ -14,6 +16,8 @@ Third-party study material lives in `knowledges/` (not tracked by git). Restore 
 
 OpenCode uses a **skill-driven execution model** powered by the `skill` tool and this repository's `/skills` directory.
 
+OpenCode does not natively read `.claude/commands` or `commands/*.toml` as slash commands. The repo installer writes short `/s-*` alias skills for OpenCode (see [README.md](README.md)); in a skill-only install, OpenCode follows the same lifecycle through `skills/using-agent-skills/SKILL.md`.
+
 ### Core Rules
 
 - If a task matches a skill, you MUST invoke it
@@ -23,41 +27,25 @@ OpenCode uses a **skill-driven execution model** powered by the `skill` tool and
 
 ### Intent → Skill Mapping
 
-The agent should automatically map user intent to skills:
-
-- Autonomous / end-to-end autopilot → `autonomous-agent-workflow` (`/s-agent`)
-- Feature / new functionality → `spec-driven-development`, then `incremental-implementation`, `test-driven-development`
-- Planning / breakdown → `planning-and-task-breakdown`
-- Unclear/open points in a spec or PRD → `document-clarification`
-- Bug / failure / unexpected behavior → `debugging-and-error-recovery` (`/s-debug`)
-- Multiple independent workstreams → `dispatching-parallel-agents`
-- Code review → `code-review-and-quality`
-- Addressing review feedback → `receiving-code-review`
-- Refactoring / simplification → `code-simplification`
-- Technical debt / deliberate shortcuts / deferrals → `technical-debt-and-shortcuts` (`/s-debt`)
-- Pre-commit / evidence before done → `verification-before-completion`
-- API or interface design → `api-and-interface-design`
-- UI work → `frontend-ui-engineering`
+[`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md) is the mandatory router. Open it for every request and follow its intent → skill decision tree; do not rely on a partial list maintained here.
 
 ### Lifecycle Mapping (Implicit Commands)
 
-OpenCode does not support slash commands like `/s-spec` or `/s-plan`.
+The seven-phase lifecycle the router implements:
 
-Instead, the agent must internally follow this lifecycle:
-
-- DEFINE → `spec-driven-development`
-- PLAN → `planning-and-task-breakdown`
-- BUILD → `incremental-implementation` + `test-driven-development`
-- VERIFY → `debugging-and-error-recovery`
-- DEBT → `technical-debt-and-shortcuts`
-- REVIEW → `code-review-and-quality`
-- SHIP → `shipping-and-launch`
+- DEFINE → `spec-driven-development` (`/s-spec`, `/s-guard`)
+- PLAN → `planning-and-task-breakdown` (`/s-plan`)
+- BUILD → `incremental-implementation` + `test-driven-development` (`/s-build`, `/s-test`)
+- VERIFY → `debugging-and-error-recovery` (`/s-debug`)
+- DEBT → `technical-debt-and-shortcuts` (`/s-debt`)
+- REVIEW → `code-review-and-quality` (`/s-review`, `/s-simplify`)
+- SHIP → `shipping-and-launch` (`/s-ship`, `/s-perf`)
 
 ### Execution Model
 
 For every request:
 
-1. Determine if any skill applies (even 1% chance)
+1. Open `skills/using-agent-skills/SKILL.md` and determine which skill(s) apply (even 1% chance)
 2. Invoke the appropriate skill using the `skill` tool
 3. Follow the skill workflow strictly
 4. Only proceed to implementation after required steps (spec, plan, etc.) are complete
@@ -82,11 +70,11 @@ This repo has three composable layers. They have different jobs and should not b
 
 - **Skills** (`skills/<name>/SKILL.md`) — workflows with steps and exit criteria. The *how*. Mandatory hops when an intent matches.
 - **Personas** (`agents/<role>.md`) — roles with a perspective and an output format. The *who*.
-- **Slash commands** (`.claude/commands/*.md`) — user-facing entry points. The *when*. The orchestration layer.
+- **Slash commands** (`.claude/commands/*.md`, generated from the canonical `commands/*.toml`) — user-facing entry points. The *when*. The orchestration layer.
 
 Composition rule: **the user (or a slash command) is the orchestrator. Personas do not invoke other personas.** A persona may invoke skills.
 
-The only multi-persona orchestration pattern this repo endorses is **parallel fan-out with a merge step** — used by `/s-ship` to run `code-reviewer`, `security-auditor`, and `test-engineer` concurrently and synthesize their reports. Do not build a "router" persona that decides which other persona to call; that's the job of slash commands and intent mapping.
+The only multi-persona orchestration pattern this repo endorses is **parallel fan-out with a merge step** — used by `/s-ship` to run `code-reviewer`, `security-auditor`, and `test-engineer` concurrently and synthesize their reports. Do not build a "router" persona that decides which other persona to call; that's the job of slash commands and the `using-agent-skills` router.
 
 See [docs/agents.md](docs/agents.md) for the decision matrix and [references/orchestration-patterns.md](references/orchestration-patterns.md) for the full pattern catalog.
 

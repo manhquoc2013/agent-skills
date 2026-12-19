@@ -32,16 +32,22 @@ function writeFile(root, relativePath, content) {
   fs.writeFileSync(file, content);
 }
 
-function writeClaudeCommand(root, stem, descriptionLine) {
+const DEFAULT_BODY = '# Command';
+
+function writeClaudeCommand(root, stem, descriptionLine, body = DEFAULT_BODY) {
   writeFile(
     root,
     path.join('.claude', 'commands', `${stem}.md`),
-    `---\n${descriptionLine}\n---\n\n# Command\n`,
+    `---\n${descriptionLine}\n---\n\n${body}\n`,
   );
 }
 
-function writeTomlCommand(root, directory, stem, descriptionLine) {
-  writeFile(root, path.join(directory, `${stem}.toml`), `${descriptionLine}\nprompt = "Run command"\n`);
+function writeTomlCommand(root, directory, stem, descriptionLine, body = DEFAULT_BODY) {
+  writeFile(
+    root,
+    path.join(directory, `${stem}.toml`),
+    `${descriptionLine}\nprompt = """\n${body}\n"""\n`,
+  );
 }
 
 function writeMatchingCommands(root, stem, description) {
@@ -122,7 +128,7 @@ test('fails with an actionable error for a malformed description', () => {
   writeFile(
     root,
     path.join('.gemini', 'commands', 'review.toml'),
-    'prompt = "Missing description"\n',
+    'prompt = """\n# Command\n"""\n',
   );
 
   const result = run(root);
@@ -243,4 +249,66 @@ test('a nested description does not supply a missing command description', () =>
   const result = run(root);
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.match(result.stdout, /missing or malformed description/);
+});
+
+// ── Body parity ─────────────────────────────────────────────────────────────
+
+test('fails when the .gemini body drifts from the canonical TOML body', () => {
+  const root = makeSandbox();
+  writeClaudeCommand(root, 'build', 'description: Build the thing');
+  writeTomlCommand(root, path.join('.gemini', 'commands'), 'build', 'description = "Build the thing"', '# Drifted gemini body');
+  writeTomlCommand(root, 'commands', 'build', 'description = "Build the thing"', '# Canonical body');
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\.gemini\/commands\/build\.toml body differs from commands\/build\.toml/);
+});
+
+test('fails when the .claude body drifts after reversing the agent-skills: prefix', () => {
+  const root = makeSandbox();
+  writeClaudeCommand(root, 'review', 'description: Review a change', 'Invoke the agent-skills:code-review-and-quality skill.\nExtra step.');
+  writeTomlCommand(root, path.join('.gemini', 'commands'), 'review', 'description = "Review a change"', 'Invoke the code-review-and-quality skill.');
+  writeTomlCommand(root, 'commands', 'review', 'description = "Review a change"', 'Invoke the code-review-and-quality skill.');
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\.claude\/commands\/review\.md body differs from commands\/review\.toml/);
+});
+
+test('passes when the .claude body only differs by the agent-skills: prefix', () => {
+  const root = makeSandbox();
+  writeClaudeCommand(root, 'review', 'description: Review a change', 'Invoke the agent-skills:code-review-and-quality skill.\nThen stop.');
+  writeTomlCommand(root, path.join('.gemini', 'commands'), 'review', 'description = "Review a change"', 'Invoke the code-review-and-quality skill.\nThen stop.');
+  writeTomlCommand(root, 'commands', 'review', 'description = "Review a change"', 'Invoke the code-review-and-quality skill.\nThen stop.');
+
+  const result = run(root);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /1 commands checked — 0 error\(s\) — PASSED/);
+});
+
+test('body parity normalizes CRLF and trailing whitespace', () => {
+  const root = makeSandbox();
+  writeClaudeCommand(root, 'ship', 'description: Ship it', 'Line one   \r\nLine two\r\n');
+  writeTomlCommand(root, path.join('.gemini', 'commands'), 'ship', 'description = "Ship it"', 'Line one\nLine two   ');
+  writeTomlCommand(root, 'commands', 'ship', 'description = "Ship it"', 'Line one\nLine two');
+
+  const result = run(root);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('fails when a TOML command is missing its prompt = """ ... """ block', () => {
+  const root = makeSandbox();
+  writeClaudeCommand(root, 'test', 'description: Run tests');
+  writeTomlCommand(root, path.join('.gemini', 'commands'), 'test', 'description = "Run tests"');
+  writeTomlCommand(root, 'commands', 'test', 'description = "Run tests"');
+  writeFile(root, path.join('.gemini', 'commands', 'test.toml'), 'description = "Run tests"\nprompt = "single line is not a block"\n');
+
+  const result = run(root);
+
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /\.gemini\/commands\/test\.toml — missing prompt = """ \.\.\. """ block/);
 });

@@ -4,6 +4,8 @@ This guide is for people working **on** the agent-skills repository itself: cont
 
 It's a guided tour, not a rulebook. The rules live in [CONTRIBUTING.md](../CONTRIBUTING.md) (contribution workflow), [skill-anatomy.md](skill-anatomy.md) (skill format), and [evals/README.md](../evals/README.md) (eval framework); this document tells you when to read each one and how the pieces fit.
 
+For a task-oriented tour of all 31 skills and 12 commands — what to run when, how routing works, and which scripts verify the pack — see [usage-guide.md](usage-guide.md).
+
 ---
 
 ## 1. The mental model
@@ -23,9 +25,9 @@ Two structural rules worth internalizing early:
 - **The user (or a slash command) is the orchestrator.** Personas never invoke other personas; the only endorsed multi-persona pattern is parallel fan-out with a merge step (see [references/orchestration-patterns.md](../references/orchestration-patterns.md)).
 - **Don't duplicate, reference.** Skills link to other skills and to `references/` instead of restating content. The same rule applies to docs, including this one.
 
-One scope caveat that trips people up: `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on *this repo*. They are not reusable assets and setup guides must never tell users to copy them into their own projects; the reusable assets are the skills.
+One scope caveat that trips people up: `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on *this repo*. They are not reusable assets and setup guides must never tell users to copy them into their own projects; the reusable assets are the skills. Installed plugins/extensions load `plugin-context.md` as the runtime contract and route through `skills/using-agent-skills/SKILL.md`.
 
-Note that commands exist in three parallel directories (Claude Code, Gemini CLI, Antigravity). Touch one and CI checks parity across all of them, see §3.
+Commands have one canonical source: `commands/*.toml`. `.claude/commands/*.md` and `.gemini/commands/*.toml` are generated from it by `node scripts/sync-commands.js` (run by the build); don't hand-edit the generated copies. CI checks parity across all three surfaces, see §3.
 
 ## 2. Local setup
 
@@ -67,7 +69,7 @@ node scripts/validate-reference-links.js
 # Every plugin manifest carries the same version
 node scripts/validate-versions.js
 
-# Command parity and description sync across the three command directories
+# Command parity and description sync: commands/*.toml vs generated Claude Code and Gemini CLI copies (plus Antigravity)
 node scripts/validate-commands.js
 
 # Spec/plan/todo artifact paths agree across every command surface and the docs
@@ -89,7 +91,7 @@ node scripts/run-evals.js --min-rank1 95
 node scripts/run-evals.js --behavioral <skill-name> --dry-run
 
 # Hook regression tests, required if you touch anything under hooks/ or
-# skills/using-agent-skills/SKILL.md (the session-start script embeds that file).
+# skills/using-agent-skills/SKILL.md (hooks/session-start.js and hooks/session-start.sh embed that file).
 # Executes the session-start, sdd-cache and simplify-ignore suites; --require-bash
 # matches CI so a missing bash fails here rather than silently skipping.
 node scripts/run-hook-tests.js --require-bash

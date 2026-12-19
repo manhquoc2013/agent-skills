@@ -1,0 +1,9 @@
+{
+  "name": "checkout-tax",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Applies sales tax to checkout totals.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

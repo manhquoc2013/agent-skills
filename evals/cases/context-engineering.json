@@ -4,15 +4,19 @@
     "positive": [
       {
         "prompt": "What context should I load into the agent before starting this refactor?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "The model's output quality dropped mid-session, how do I fix its context?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Set up rules files and context packing for my repository",
-        "top_k": 3
+        "top_k": 1
+      },
+      {
+        "prompt": "Repair the project's rules files and context so the agent stops forgetting conventions",
+        "top_k": 1
       }
     ],
     "negative": [

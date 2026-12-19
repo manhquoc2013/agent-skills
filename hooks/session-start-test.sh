@@ -45,3 +45,30 @@ if (hasJq) {
 
 console.log('session-start JSON payload OK');
 NODE
+
+# Node SessionStart router (hooks/session-start.js): no jq dependency, same envelope.
+node hooks/session-start.js --host cursor > "$tmp_payload"
+
+PAYLOAD_PATH="$tmp_payload" node <<'NODE'
+const fs = require('fs');
+
+const payload = JSON.parse(fs.readFileSync(process.env.PAYLOAD_PATH, 'utf8'));
+const out = payload.hookSpecificOutput;
+if (!out || typeof out !== 'object') {
+  throw new Error('node router payload is missing hookSpecificOutput');
+}
+if (out.hookEventName !== 'SessionStart') {
+  throw new Error(`node router expected hookEventName SessionStart, got ${out.hookEventName}`);
+}
+const ctx = out.additionalContext;
+if (typeof ctx !== 'string' || !ctx.includes('agent-skills loaded.')) {
+  throw new Error('node router additionalContext is missing startup preface');
+}
+if (!ctx.includes('(host: cursor)')) {
+  throw new Error('node router --host flag was not honored');
+}
+if (!ctx.includes('# Using Agent Skills')) {
+  throw new Error('node router additionalContext is missing using-agent-skills content');
+}
+console.log('session-start node router OK');
+NODE

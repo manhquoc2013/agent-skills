@@ -350,6 +350,8 @@ After fixing a bug:
 - [ ] No fix was proposed before the root cause was named; any pre-investigation fix was deleted
 - [ ] For multi-component failures, boundary instrumentation located the failing component before the fix
 
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
 ## See Also
 
 - [Condition-based waiting](references/condition-based-waiting.md) — replace arbitrary sleeps with condition polling

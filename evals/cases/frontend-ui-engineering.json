@@ -8,7 +8,7 @@
       },
       {
         "prompt": "Build an accessible modal component with keyboard support",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Make the pricing page accessible and responsive on mobile",
@@ -16,11 +16,15 @@
       },
       {
         "prompt": "Refactor the dashboard into reusable components with sane state management",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Rework the profile page into reusable components with proper state management",
-        "top_k": 3
+        "top_k": 1
+      },
+      {
+        "prompt": "Style this settings panel to match the design system",
+        "top_k": 1
       }
     ],
     "negative": [
@@ -34,6 +38,10 @@
       },
       {
         "prompt": "Simplify this over-clever component",
+        "owner": "code-simplification"
+      },
+      {
+        "prompt": "Refactor this function for clarity without changing its behavior",
         "owner": "code-simplification"
       }
     ]

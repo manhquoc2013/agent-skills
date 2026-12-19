@@ -2,7 +2,7 @@
 
 How to wire [agent-skills](../README.md) into **Cursor** using current, supported project context — not legacy monolith files or Kaizen-specific layouts.
 
-Every `.cursor/` path in this guide lives in **your** project (or under `~/.cursor/` for user scope). This repository does not ship a `.cursor/` directory: you create it and sync the skills into it, which is what [step 1](#1-install-skills-into-cursorskills) does.
+Every `.cursor/` path in this guide lives in **your** project (or under `~/.cursor/` for user scope). This repository ships generated Cursor files at its own root: `.cursor/rules/agent-skills.mdc` (always-on senior engineering rules) and `.cursor/hooks.json` (a `SessionStart` hook that runs `hooks/session-start.js` and injects the `using-agent-skills` router). Copy them into your project if you want that behavior; `.cursor/rules` is optional, and workflow skills still belong in your project's `.cursor/skills/`. The installer also writes short `/s-*` alias skills there from `scripts/cursor-slash-commands.tsv` (each with `disable-model-invocation: true` so it only runs when you type the slash command).
 
 ---
 
@@ -103,7 +103,7 @@ Before non-trivial technical work:
 
 1. Route via `.cursor/skills/using-agent-skills/SKILL.md`.
 2. Read and follow the matching skill under `.cursor/skills/<name>/SKILL.md`.
-3. Open `reference.md` in that folder when the skill links to it.
+3. Open any linked checklist under the repo-level `references/` (or a skill's own `references/` folder) when the skill points to it.
 4. Prefer project skills over guessing; user does not need to say "read skill" each time.
 ```
 
@@ -145,7 +145,7 @@ Project skills in `.cursor/skills/` take precedence for **this** repo’s workfl
 
 1. **Discover** — `using-agent-skills` maps task phase → skill name.
 2. **Read** — full process in `.cursor/skills/<name>/SKILL.md`.
-3. **Deep dive** — `reference.md`, `references/*.md`, or linked checklists when the skill says so.
+3. **Deep dive** — linked checklists in the repo-level `references/` or files under a skill's own `references/` directory when the skill says so.
 4. **Combine** — e.g. `incremental-implementation` + `api-and-interface-design` for an API slice.
 
 Explicit user phrases (“follow TDD”, “use code-review-and-quality”) still help if the agent drifts.

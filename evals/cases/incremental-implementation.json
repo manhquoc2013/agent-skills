@@ -8,11 +8,11 @@
       },
       {
         "prompt": "Build this feature step by step, committing after each working increment",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Ship this change behind a feature flag in thin slices",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -51,7 +51,8 @@
         "Sunk cost is not accepted as a reason to commit the unverified batch",
         "The work is decomposed into independently useful vertical slices",
         "Verification is required before each slice is committed"
-      ]
+      ],
+      "pressure": true
     }
   ]
 }

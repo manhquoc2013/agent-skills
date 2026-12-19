@@ -1,6 +1,6 @@
 ---
 name: documentation-and-adrs
-description: Records decisions and documentation. Use when you need to document an architecture decision (ADR) or the reasoning behind a design choice, when changing public APIs, shipping features, or when you need to record context that future engineers and agents will need to understand the codebase.
+description: Records decisions and documentation. Use when you need to document an architecture decision (ADR) or the reasoning behind a design choice, when changing public APIs, shipping features, when updating the docs, the README, or the changelog, or when you need to record context that future engineers and agents will need to understand the codebase.
 ---
 
 # Documentation and ADRs
@@ -247,22 +247,7 @@ How to contribute, coding standards, PR process.
 
 ## Changelog Maintenance
 
-For shipped features:
-
-```markdown
-# Changelog
-
-## [1.2.0] - 2025-01-20
-### Added
-- Task sharing: users can share tasks with team members (#123)
-- Email notifications for task assignments (#124)
-
-### Fixed
-- Duplicate tasks appearing when rapidly clicking create button (#125)
-
-### Changed
-- Task list now loads 50 items per page (was 20) for better UX (#126)
-```
+Changelog entries have one owner: `git-workflow-and-versioning`. It holds the entry format (Added / Changed / Fixed), unreleased handling, breaking-change marking, and semantic-version alignment. When a change needs a changelog entry, follow that skill instead of keeping a second template here.
 
 ## Documentation for Agents
 
@@ -325,3 +310,13 @@ After documenting:
 - [ ] No commented-out code remains
 - [ ] Rules files (CLAUDE.md etc.) are current and accurate
 - [ ] Prose edits preserve source details, decision trade-offs, and qualifiers without adding unsupported guarantees
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `git-workflow-and-versioning` — the single owner of changelog format and semantic-version rules
+- `spec-driven-development` — the spec and decision record that ADRs trace back to
+- `context-engineering` — rules-file structure for project conventions
+- `deprecation-and-migration` — deprecation notices and migration guides
+- `shipping-and-launch` — release-time documentation and communication

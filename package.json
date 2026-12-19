@@ -24,6 +24,7 @@
   },
   "files": [
     "AGENTS.md",
+    "plugin-context.md",
     "hooks/",
     "skills/",
     ".opencode/",

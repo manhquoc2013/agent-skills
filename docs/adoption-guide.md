@@ -2,7 +2,7 @@
 
 How to roll out agent-skills depends heavily on where your codebase is in its life. A greenfield project can adopt the full lifecycle from commit one. A codebase with years of history needs an incremental path that respects what already exists, its conventions, its undocumented decisions, and its lack of test coverage in places you'd rather not touch blind.
 
-This guide covers both paths. For installation mechanics, see [getting-started.md](getting-started.md) and the per-tool setup guides. For what each skill does, see the [skill catalog in the README](../README.md#all-31-skills).
+This guide covers both paths. For installation mechanics, see [getting-started.md](getting-started.md) and the per-tool setup guides. For what each skill does and when to reach for it, see the [skill catalog in the README](../README.md#all-31-skills) and the [usage guide](usage-guide.md).
 
 ---
 
@@ -28,7 +28,7 @@ A new project is the best-case scenario: there's no legacy behavior to preserve,
 ### Day 0 | Install and wire up
 
 1. Install the pack (`npx skills add manhquoc2013/agent-skills`, or the native integration for your tool, see [getting-started.md](getting-started.md)).
-2. If the host has no native skill router, load `using-agent-skills` (the meta-skill) so the agent can route work to the right skill on its own. On hosts with native routing, install the individual skills and do not preload the meta-skill as always-on context.
+2. Routing comes from the runtime contract: installed plugins and extensions load `plugin-context.md`, and the canonical router is `skills/using-agent-skills/SKILL.md`. Hosts with a SessionStart hook (Claude Code plugin through `hooks/hooks.json` → `hooks/session-start.js`, Cursor through `.cursor/hooks.json`) inject the router automatically — do not also preload it as always-on context. On hosts with no hook or native routing, load `using-agent-skills` yourself (or point the agent at `plugin-context.md`) so it can route work to the right skill.
 3. Add a short project rules file (`CLAUDE.md`, `.cursorrules`, etc.) with your stack, commands, and boundaries, `context-engineering` describes what belongs there.
 
 ### Day 0 | Define before you build

@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "Interview me about what I actually want before you build anything",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Grill me on the requirements, the ask is fuzzy",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Ask me one question at a time until you understand the feature",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -23,6 +23,10 @@
       {
         "prompt": "Deploy the current build to staging",
         "owner": "shipping-and-launch"
+      },
+      {
+        "prompt": "Stress-test this migration plan for hidden failure modes",
+        "owner": "doubt-driven-development"
       }
     ]
   },

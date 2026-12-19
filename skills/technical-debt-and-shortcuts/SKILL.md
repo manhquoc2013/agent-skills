@@ -1,6 +1,6 @@
 ---
 name: technical-debt-and-shortcuts
-description: Tracks deliberate shortcuts and technical debt across the codebase. Use when marking intentional deferrals or temporary shortcuts, scanning for technical debt, auditing shortcut markers, ceilings, and upgrade triggers, compiling the debt ledger, auditing shortcut hygiene during code review, preventing forgotten shortcuts from rotting, or running /s-debt.
+description: Tracks deliberate shortcuts and technical debt across the codebase. Use when marking intentional deferrals, temporary shortcuts, a temporary workaround or hack, or a TODO(debt) marker; when scanning for tech debt or technical debt; when auditing shortcut markers, ceilings, and upgrade triggers; when compiling the debt ledger; auditing shortcut hygiene during code review; preventing forgotten shortcuts from rotting; or running /s-debt.
 ---
 
 # Technical Debt and Shortcuts
@@ -123,6 +123,7 @@ When resolving debt:
 - **Always**: Run the debt scan before major milestones or shipping releases.
 - **Never**: Commit shortcuts that bypass authentication, user input sanitization, or transaction rollbacks.
 - **Never**: Silently delete a shortcut comment without either implementing the full solution or formally transferring it to a tracked issue.
+- **Two ledgers, two jobs:** `WINDOWS.md` (owned by `shipping-and-launch`) is the ship-gate ledger for stubs, skipped tests, suppressed checks, mock fallbacks, and unrun verifies in a release. Persistent `shortcut:` markers and the debt ledger are owned here: a deliberate design shortcut with a ceiling and upgrade trigger is marked in code, not recorded as a WINDOWS.md row, and a skipped test or suppressed error belongs in WINDOWS.md even if it also carries a marker.
 
 ---
 
@@ -134,6 +135,7 @@ When resolving debt:
 | "A plain TODO is enough" | Plain TODOs have no ceiling or trigger, so they are routinely ignored for years. |
 | "Writing the trigger takes too much time" | It takes 10 seconds to write what scale will break your shortcut. |
 | "This is just an internal script, who cares?" | Internal scripts frequently get promoted to production pipelines without refactoring. |
+| "The deadline is tomorrow, I'll skip the comment" | The deadline is exactly when unrecorded shortcuts get frozen in. Record the `shortcut: <ceiling>, <upgrade trigger>` marker now — silent shortcuts are the debt multiplier. |
 
 ---
 
@@ -159,6 +161,8 @@ Before completing a task that introduces or audits shortcuts, verify:
 **Stop condition:** If the scan errors (e.g. git unavailable) or a ledger row cannot be tied to a line: mark the ledger incomplete and stop.
 
 ---
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 
 ## See Also
 

@@ -98,47 +98,17 @@ If Slice 1 fails, you discover it before investing in Slices 2 and 3.
 
 ## Implementation Rules
 
-### Rule 0: Simplicity First
+### Rule 0: Simplicity and Scope First
 
-Before writing any code, ask: "What is the simplest thing that could work?"
+The canonical simplicity and scope rules live in `using-agent-skills` Core Operating Behaviors 4 (Enforce Simplicity) and 5 (Maintain Scope Discipline). Apply them to every increment instead of restating their checklists here.
 
-After writing code, review it against these checks:
-- Can this be done in fewer lines?
-- Are these abstractions earning their complexity?
-- Would a staff engineer look at this and say "why didn't you just..."?
-- Am I building for hypothetical future requirements, or the current task?
-
-```
-SIMPLICITY CHECK:
-✗ Generic EventBus with middleware pipeline for one notification
-✓ Simple function call
-
-✗ Abstract factory pattern for two similar components
-✓ Two straightforward components with shared utilities
-
-✗ Config-driven form builder for three forms
-✓ Three form components
-```
-
-Three similar lines of code is better than a premature abstraction. Implement the naive, obviously-correct version first. Optimize only after correctness is proven with tests.
-
-### Rule 0.5: Scope Discipline
-
-Touch only what the task requires.
-
-Do NOT:
-- "Clean up" code adjacent to your change
-- Refactor imports in files you're not modifying
-- Remove comments you don't fully understand
-- Add features not in the spec because they "seem useful"
-- Modernize syntax in files you're only reading
-
-If you notice something worth improving outside your task scope, note it — don't fix it:
+Increment-specific guidance:
+- Three similar lines of code are better than a premature abstraction. Implement the naive, obviously-correct version first; optimize only after correctness is proven with tests.
+- If you notice something worth improving outside your task scope, note it — don't fix it:
 
 ```
 NOTICED BUT NOT TOUCHING:
 - src/utils/format.ts has an unused import (unrelated to this task)
-- The auth middleware could use better error messages (separate task)
 → Want me to create tasks for these?
 ```
 
@@ -156,7 +126,7 @@ After each increment, the project must build and existing tests must pass. Don't
 
 ### Rule 3: Feature Flags for Incomplete Features
 
-Merge small increments behind a flag instead of holding them back, so incomplete work never reaches users. Flag lifecycle and cleanup rules live in the `shipping-and-launch` skill.
+Merge small increments behind a flag instead of holding them back, so incomplete work never reaches users. The launch gate, flag lifecycle, and cleanup live in `shipping-and-launch`; pipeline-side flag mechanics live in `ci-cd-and-automation`.
 
 ### Rule 4: Safe Defaults
 
@@ -292,6 +262,8 @@ After completing all increments for a task:
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified
 - [ ] No uncommitted changes remain
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 
 ## See Also
 

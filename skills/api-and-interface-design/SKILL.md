@@ -392,3 +392,13 @@ After designing an API:
 - [ ] Key retention outlives the longest retry path, including dead-letter replay
 - [ ] A coverage matrix lists every endpoint or capability as `INTEGRATE` or `OPT-OUT` (or declares `No external API integration: <reason>`)
 - [ ] Every `OPT-OUT` carries a one-line reason; no capability is left undecided
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `spec-driven-development`
+- `deprecation-and-migration`
+- `security-and-hardening`
+- `code-simplification`
+- `documentation-and-adrs`

@@ -2,9 +2,10 @@
 /**
  * validate-catalog.js
  *
- * Validates that the README.md skill catalog table and every stated skill
- * count in the first-party docs agree with the skills/ directory, which is the
- * single source of truth.
+ * Validates that the README.md skill catalog table, every stated skill count
+ * in the first-party docs, and the skill-name mentions in the router meta-skill
+ * and CLAUDE.md agree with the skills/ directory, which is the single source
+ * of truth.
  *
  * Exit codes: 0 = agreement, 1 = one or more discrepancies (one line each).
  */
@@ -16,6 +17,8 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const SKILLS_DIR = path.join(ROOT, 'skills');
+const USAGE_SKILL_REL = 'skills/using-agent-skills/SKILL.md';
+const CLAUDE_REL = 'CLAUDE.md';
 
 // `[<name>](skills/<name>/SKILL.md)` — group 2 is the skill name.
 const README_LINK_RE = /\[([^\]]+)\]\(skills\/([^/)]+)\/SKILL\.md\)/g;
@@ -64,12 +67,15 @@ function collectCountDocs() {
 /**
  * Pure catalog check: returns an array of discrepancy strings (empty = agreement).
  *
- * @param {string[]} skillDirs directory names under skills/ that contain SKILL.md
- * @param {string} readmeText contents of README.md
- * @param {{[path: string]: string}} otherDocs additional docs scanned for counts
+ * @param {object} input
+ * @param {string[]} input.skillDirs directory names under skills/ that contain SKILL.md
+ * @param {string} input.readmeText contents of README.md
+ * @param {{[path: string]: string}} input.otherDocs additional docs scanned for counts
+ * @param {string} [input.usageSkillText] contents of skills/using-agent-skills/SKILL.md
+ * @param {string} [input.claudeText] contents of CLAUDE.md
  * @returns {string[]} discrepancy messages
  */
-function checkCatalog({ skillDirs, readmeText, otherDocs }) {
+function checkCatalog({ skillDirs, readmeText, otherDocs, usageSkillText, claudeText }) {
   const discrepancies = [];
   const dirSet = new Set(skillDirs);
 
@@ -87,6 +93,22 @@ function checkCatalog({ skillDirs, readmeText, otherDocs }) {
   for (const name of readmeSkills) {
     if (!dirSet.has(name)) {
       discrepancies.push(`README catalog row points at missing skill ${name}`);
+    }
+  }
+
+  // Every skill dir name must also appear by name in the router meta-skill and
+  // in CLAUDE.md. Substring match is intentional: both files list skills inline
+  // in prose, tables, and Quick Reference sections rather than in one table.
+  const mentionSources = [
+    [USAGE_SKILL_REL, usageSkillText],
+    [CLAUDE_REL, claudeText],
+  ];
+  for (const [docPath, text] of mentionSources) {
+    if (typeof text !== 'string') continue;
+    for (const dir of skillDirs) {
+      if (!text.includes(dir)) {
+        discrepancies.push(`skill ${dir} is missing from ${docPath}`);
+      }
     }
   }
 
@@ -116,6 +138,8 @@ function main() {
 
   const readmeText = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
   const installText = fs.readFileSync(path.join(ROOT, 'INSTALL.md'), 'utf8');
+  const usageSkillText = fs.readFileSync(path.join(ROOT, USAGE_SKILL_REL), 'utf8');
+  const claudeText = fs.readFileSync(path.join(ROOT, CLAUDE_REL), 'utf8');
 
   const discrepancies = checkCatalog({
     skillDirs,
@@ -123,6 +147,8 @@ function main() {
     // INSTALL.md is passed explicitly because it is a root-level install guide,
     // not part of the docs/ sweep below.
     otherDocs: Object.assign(collectCountDocs(), { 'INSTALL.md': installText }),
+    usageSkillText,
+    claudeText,
   });
 
   if (discrepancies.length > 0) {
@@ -133,7 +159,7 @@ function main() {
   }
 
   console.log(
-    `Catalog valid: ${skillDirs.length} skills agree with the README table and count claims.`,
+    `Catalog valid: ${skillDirs.length} skills agree with the README table, the router meta-skill, CLAUDE.md, and count claims.`,
   );
 }
 

@@ -4,7 +4,7 @@
     "positive": [
       {
         "prompt": "Split this messy working tree into clean atomic commits",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Resolve the merge conflict on this feature branch",
@@ -12,20 +12,25 @@
       },
       {
         "prompt": "How should we tag and version this release?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Commit this work and open a pull request",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
       {
-        "prompt": "Add a loading spinner to the submit button"
+        "prompt": "Build a loading spinner for the submit button",
+        "owner": "frontend-ui-engineering"
       },
       {
         "prompt": "Write integration tests for the payments API",
         "owner": "test-driven-development"
+      },
+      {
+        "prompt": "Review this pull request before I merge",
+        "owner": "code-review-and-quality"
       }
     ]
   },

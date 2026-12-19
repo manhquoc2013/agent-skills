@@ -8,11 +8,11 @@
       },
       {
         "prompt": "I have five independent bugs across the repo, dispatch agents for each",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Run these two investigations concurrently, they don't share files",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

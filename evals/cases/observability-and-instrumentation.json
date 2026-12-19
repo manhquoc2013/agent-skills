@@ -4,11 +4,11 @@
     "positive": [
       {
         "prompt": "Add structured logging and metrics to the checkout service",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Set up tracing so we can follow a request across services",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "What alerts should we page on for this new endpoint?",
@@ -21,7 +21,8 @@
         "owner": "code-simplification"
       },
       {
-        "prompt": "Draft the PRD for the referral program"
+        "prompt": "Draft the PRD for the referral program",
+        "owner": "spec-driven-development"
       }
     ]
   },

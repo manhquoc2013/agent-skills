@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "Design a REST endpoint for creating invoices, including error responses and versioning",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "What should the public interface of this payments module expose to other teams?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Help me define the contract between the frontend and the orders service",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

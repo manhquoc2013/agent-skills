@@ -1,6 +1,6 @@
 ---
 name: context-engineering
-description: Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when switching between tasks, or when you need to configure rules files and context for a project.
+description: Optimizes agent context setup. Use when setting up or repairing a project's rules or context files, when agent output quality degrades, when switching between tasks, or when you need to configure rules files and context packing for a project.
 ---
 
 # Context Engineering
@@ -138,6 +138,10 @@ In the fresh session, read the rules, spec, plan, task status, and actual `git s
 
 An external harness may automate exit and restart between these boundaries. That loop must treat the artifacts and repository state as the source of truth, preserve human approval gates, and distinguish a completed task from a crashed process. The skill defines the handoff contract; process supervision and model selection belong to the harness.
 
+### Durable Project Substrate (STATE.md and CONTEXT.md)
+
+Two files at the project root carry state that must outlive a session or a compaction. `STATE.md` records the current position, the decisions already made, and active blockers; `CONTEXT.md` records the decisions settled before planning starts. Every workflow reads both before acting and writes back when the position, a decision, or a blocker changes. Subagents trust what is on disk, not what the coordinator says in chat — a brief that contradicts these files is stale. The full contract and compact templates are in [`../../references/state-and-context.md`](../../references/state-and-context.md).
+
 ## Context Packing Strategies
 
 ### The Brain Dump
@@ -248,6 +252,10 @@ Put the most task-critical content **last** in context. Models recall content at
 ← session start                              generation point →
 [background: rules, specs, architecture]  [working: current file, error, task]
 ```
+
+### Output Contract
+
+Keep responses cheap to read and cheap to carry: **answer first** (lead with the result or decision, then supporting detail), **bound tool output** (ask for filtered excerpts or summaries, or save noisy output to a file and read the relevant slice), and **quote the payload verbatim** when the next step depends on exact bytes — code, commands, diffs, error messages, and file contents. Compress the surrounding prose, never the artifact. Brevity yields in three cases: safety warnings, confirmation of irreversible actions, and a confused user who needs the full context and options spelled out.
 
 ## MCP Integrations
 
@@ -378,3 +386,16 @@ After setting up context, confirm:
 - [ ] Task-critical content (current error, active constraint) is positioned last in context, not buried under background material
 - [ ] Unused MCP servers are disabled before long work (per-turn schema cost audited)
 - [ ] Context usage is tracked against the PEAK/GOOD/DEGRADING/POOR tiers, and a checkpoint is taken when degrading
+- [ ] `STATE.md` (current position, decisions, blockers) and `CONTEXT.md` (pre-planning decisions) are read at session start and written when either changes
+- [ ] Responses follow the output contract: answer first, bounded tool output, payload verbatim; safety warnings, irreversible actions, and confused users get full detail
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `spec-driven-development`
+- `planning-and-task-breakdown`
+- `dispatching-parallel-agents`
+- `autonomous-agent-workflow`
+- `documentation-and-adrs`
+- `verification-before-completion`

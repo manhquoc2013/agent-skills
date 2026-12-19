@@ -4,15 +4,23 @@
     "positive": [
       {
         "prompt": "Scan this codebase for deliberate shortcuts and technical debt that might rot",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Audit all the shortcut markers and show me the debt ledger",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "List all temporary shortcuts with their ceilings and upgrade triggers",
-        "top_k": 3
+        "top_k": 1
+      },
+      {
+        "prompt": "Mark this temporary workaround with a TODO(debt) marker and note its upgrade trigger",
+        "top_k": 1
+      },
+      {
+        "prompt": "Find all the tech debt and temporary workarounds in this module",
+        "top_k": 1
       }
     ],
     "negative": [

@@ -4,15 +4,15 @@
     "positive": [
       {
         "prompt": "I have a rough idea for a habit tracker, help me refine it",
-        "top_k": 3
+        "top_k": 1
       },
       {
-        "prompt": "Stress-test my plan for the new onboarding flow",
-        "top_k": 3
+        "prompt": "Help me brainstorm and refine my idea for the new onboarding flow before I commit to a plan",
+        "top_k": 1
       },
       {
         "prompt": "Ideate on ways to improve developer retention in the product",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -23,6 +23,10 @@
       {
         "prompt": "Audit the upload endpoint for vulnerabilities",
         "owner": "security-and-hardening"
+      },
+      {
+        "prompt": "Stress-test this migration plan for hidden failure modes",
+        "owner": "doubt-driven-development"
       }
     ]
   },

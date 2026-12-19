@@ -84,17 +84,24 @@ The README install section lists only hosts a maintainer has installed and run t
 
 `AGENTS.md` and `CLAUDE.md` at the repo root configure agents working on the [`manhquoc2013/agent-skills`](https://github.com/manhquoc2013/agent-skills) repository itself. When writing setup guides or docs, do not instruct users to copy these files into their own projects or into a global agent configuration; the reusable assets are the skills in `skills/`.
 
+Installed plugins and extensions load [`plugin-context.md`](plugin-context.md) from the repo root as their runtime contract and route through [`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md). `AGENTS.md` and `CLAUDE.md` are the contributor guides for this repository; `plugin-context.md` is the file to keep aligned with runtime-facing guidance.
+
 ## Translations
 
 We don't accept translations of the documentation (README, `docs/`) or of skills and their content. Translated copies drift out of sync as skills and docs evolve, and we have no way to maintain them long-term without leaning on agent translations plus community corrections, which adds maintenance cost for limited value. Keep all skills, docs, and contributions in English.
 
+Documented exception: `INDEX.md` and `KNOWLEDGE_BASE.md` are maintained in Vietnamese as knowledge-base index and module notes for the gitignored `knowledges/` study library. Every other doc, skill, and contribution stays in English.
+
 ## Testing Hooks
 
-The session-start script (`hooks/session-start.sh`) injects the `using-agent-skills` meta-skill when wired into a host's `SessionStart` hook. The Claude Code plugin does not register it — Claude Code routes skills natively, and always-on injection would create two routers for the same task (see [docs/getting-started.md](docs/getting-started.md)); the script remains for hosts without native skill routing. A regression test at `hooks/session-start-test.sh` validates the script's JSON payload — both when `jq` is available and when it isn't.
+The Claude Code plugin registers a `SessionStart` hook through `hooks/hooks.json` that runs `hooks/session-start.js` and injects the `using-agent-skills` router; Cursor's `.cursor/hooks.json` sessionStart hook runs the same Node script. `hooks/session-start.sh` is the shell/`jq` variant for hosts without native skill routing. A regression test at `hooks/session-start-test.sh` validates the shell script's JSON payload — both when `jq` is available and when it isn't.
 
 Run it before opening any PR that touches:
 
 - `hooks/session-start.sh`
+- `hooks/session-start.js`
+- `hooks/hooks.json`
+- `.cursor/hooks.json`
 - `skills/using-agent-skills/SKILL.md` (the meta-skill content embedded by the hook)
 
 ```bash

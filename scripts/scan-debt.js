@@ -60,7 +60,7 @@ function scanMarkers(customPattern) {
 
     // Skip comments that merely mention the word shortcut or ponytail without being a marker
     const normalized = file.replace(/\\/g, '/');
-    if (normalized.includes('skills/technical-debt-and-shortcuts') || normalized.includes('scan-debt') || normalized.startsWith('knowledges/') || normalized.startsWith('docs/references/')) {
+    if (normalized.includes('skills/technical-debt-and-shortcuts') || normalized.includes('scan-debt') || normalized.startsWith('knowledges/')) {
       // Exclude the scanner itself, skill documentation, and the vendored reference library
       continue;
     }

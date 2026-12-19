@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-engineering
-description: Builds production-quality, accessible, responsive user-facing UIs — reusable component libraries and design systems with deliberate state management — backed by deterministic design intelligence (79 styles, 192 product reasoning profiles, 192 color palettes, 74 typography pairings, 119 UX guidelines, and 22 technology stacks). Use when designing, building, refactoring, or modifying interfaces, pages, or a design system, when meeting WCAG requirements, or when eliminating generic AI aesthetics.
+description: Builds production-quality, accessible, responsive user-facing UIs — reusable component libraries and design systems with deliberate state management — backed by deterministic design intelligence. Use when designing, building, styling, or modifying interfaces, pages, or a design system, when meeting WCAG accessibility requirements, or when eliminating generic AI aesthetics.
 ---
 
 # Frontend UI Engineering
@@ -289,3 +289,13 @@ After building or modifying any UI:
 - [ ] Motion follows the Motion Performance rules: transform/opacity only, `will-change` only on animating elements, pointer updates reuse one interpolating tween, off-screen work paused, and timelines/scroll triggers/listeners cleaned up on unmount
 - [ ] Reduced-motion branch is applied and auto-reverts when the preference changes
 - [ ] Passes Pre-Delivery UI Polish Checklist with zero violations
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `browser-testing-with-devtools` — verifying the rendered UI, console, and network in a real browser
+- `test-driven-development` — behavior tests for the component contract
+- `performance-optimization` — measuring and fixing load, interaction, and rendering performance
+- `shipping-and-launch` — the pre-launch checklist this UI must clear
+- `verification-before-completion` — the evidence gate before declaring the UI done

@@ -283,6 +283,8 @@ Before proceeding to implementation, confirm:
 - [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
 - [ ] Every module spec traces to a module id in the approved map
 
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
 ## See Also
 
 - `document-clarification` — turning the open points of an existing spec, PRD, or ticket into questions

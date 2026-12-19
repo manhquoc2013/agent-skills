@@ -98,7 +98,12 @@ Before declaring the feedback handled:
 - [ ] Conflicts with an earlier user decision were surfaced to the user, not resolved silently
 - [ ] If any item cannot be evidenced: state it and stop — do not declare the review handled
 
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
 ## See Also
 
 - `code-review-and-quality` — the reviewer's side of the loop, including the re-review loop
 - `git-workflow-and-versioning` — keeping each fix its own commit
+- `verification-before-completion` — evidence before declaring feedback handled
+- `code-simplification` — simplifying fixes that add avoidable complexity
+- `security-and-hardening` — when review feedback touches security-sensitive code

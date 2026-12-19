@@ -1,5 +1,5 @@
 ---
-description: "Audit and track deliberate shortcuts and technical debt — scan ceilings, upgrade triggers, and rot risks"
+description: Audit and track deliberate shortcuts and technical debt — scan ceilings, upgrade triggers, and rot risks
 ---
 
 Invoke the agent-skills:technical-debt-and-shortcuts skill.

@@ -1,6 +1,6 @@
 ---
 name: idea-refine
-description: Refines raw ideas and vague concepts into sharp, actionable directions through structured divergent and convergent thinking. Use when you want to ideate, brainstorm, or improve an idea before committing to a plan, when you need to stress-test assumptions or a plan, or when you want to expand options before converging on one product direction.
+description: Refines raw ideas and vague concepts into sharp, actionable directions through structured divergent and convergent thinking. Use when you want to ideate, brainstorm, or improve an idea before committing to a plan, when you need to challenge assumptions behind an idea, or when you want to expand options before converging on one product direction.
 ---
 
 # Idea Refine
@@ -201,3 +201,13 @@ After completing an ideation session:
 - [ ] A "Not Doing" list makes trade-offs explicit
 - [ ] The output is a concrete artifact (markdown one-pager), not just conversation
 - [ ] The user confirmed the final direction before any implementation work
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `interview-me` — extracting the user's real intent before ideating
+- `spec-driven-development` — turning the chosen direction into a spec
+- `document-clarification` — resolving open points in a spec or PRD
+- `planning-and-task-breakdown` — breaking the chosen direction into tasks
+- `constraint-driven-development` — encoding the decided constraints as executable rules

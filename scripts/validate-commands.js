@@ -11,10 +11,12 @@
  *   - Every command present in one directory exists in all three
  *   - The 'description' field is identical across all three equivalents
  *   - Claude command frontmatter is valid YAML, not merely splittable
- *
- * What this does NOT check:
- *   Prompt body differences are intentional — each tool has its own
- *   syntax ($ARGUMENTS, agent-skills: prefixes, GEMINI.md vs CLAUDE.md).
+ *   - TOML command files are structurally sound: a `description = ...` line
+ *     and a `prompt = """ ... """` block
+ *   - Body parity: the `.gemini` prompt body equals the canonical
+ *     `commands/` body, and the `.claude` body reversed through the
+ *     `agent-skills:` namespace prefix equals the canonical body
+ *     (CRLF and trailing whitespace normalized)
  *
  * Exit codes: 0 = all clear, 1 = one or more errors
  */
@@ -27,8 +29,7 @@ const path = require('path');
 // The same frontmatter-validity rules validate-skills applies to SKILL.md.
 // Description extraction shares the top-level frontmatter reader with skills.
 // YAML validity is checked separately because Claude Code parses frontmatter
-// when the command is loaded. The #494 thread verified all 25 SKILL.md files
-// and the command files by hand; this makes the second half a check too.
+// when the command is loaded.
 const { frontmatterYamlErrors, parseFrontmatter } = require(path.join(__dirname, 'lib', 'skill-lint.js'));
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -48,19 +49,70 @@ const NAME_MAP_REVERSE = Object.fromEntries(
   Object.entries(NAME_MAP).map(([k, v]) => [v, k])
 );
 
+const TOML_PROMPT_RE = /^prompt\s*=\s*"""\n?([\s\S]*?)\n?"""[ \t]*$/m;
+
 // ─── Parsers ──────────────────────────────────────────────────────────────────
 
+function unescapeTomlBasic(value) {
+  return value.replace(/\\(["\\])/g, '$1');
+}
+
+function parseTomlEntry(content) {
+  const normalized = String(content).replace(/\r\n?/g, '\n');
+
+  const doubleMatch = normalized.match(/^description\s*=\s*"((?:[^"\\]|\\.)*)"/m);
+  const singleMatch = doubleMatch ? null : normalized.match(/^description\s*=\s*'([^']*)'/m);
+  const description = doubleMatch
+    ? unescapeTomlBasic(doubleMatch[1])
+    : singleMatch
+      ? singleMatch[1]
+      : null;
+
+  const promptMatch = normalized.match(TOML_PROMPT_RE);
+  const body = promptMatch ? promptMatch[1] : null;
+
+  const structuralErrors = [];
+  if (!promptMatch) {
+    structuralErrors.push('missing prompt = """ ... """ block');
+  }
+
+  return { description, body, structuralErrors };
+}
+
+function bodyFromMd(content) {
+  const normalized = String(content).replace(/\r\n?/g, '\n');
+  const match = normalized.match(/^---\n[\s\S]*?\n---\n?([\s\S]*)$/);
+  return match ? match[1] : null;
+}
+
+function parseMdEntry(content) {
+  const rawDescription = parseFrontmatter(content)?.description ?? null;
+  const description = rawDescription == null ? null : rawDescription.replace(/\\(["\\])/g, '$1');
+  return { description, body: bodyFromMd(content), structuralErrors: [] };
+}
+
 function descriptionFromMd(filePath) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  return parseFrontmatter(content)?.description ?? null;
+  return parseMdEntry(fs.readFileSync(filePath, 'utf8')).description;
 }
 
 function descriptionFromToml(filePath) {
-  const content     = fs.readFileSync(filePath, 'utf8');
-  const doubleMatch = content.match(/^description\s*=\s*"((?:[^"\\]|\\.)*)"/m);
-  if (doubleMatch) return doubleMatch[1].replace(/\\"/g, '"');
-  const singleMatch = content.match(/^description\s*=\s*'([^']*)'/m);
-  return singleMatch ? singleMatch[1] : null;
+  return parseTomlEntry(fs.readFileSync(filePath, 'utf8')).description;
+}
+
+function normalizeBody(text) {
+  return String(text)
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/, ''))
+    .join('\n')
+    .trim();
+}
+
+function unprefixClaudeBody(body) {
+  return String(body).replace(
+    /\bInvoke the agent-skills:([a-z][a-z0-9-]+) skill\b/g,
+    'Invoke the $1 skill',
+  );
 }
 
 // ─── Loader ───────────────────────────────────────────────────────────────────
@@ -74,11 +126,11 @@ function loadCommands({ dir, ext }) {
         const stem = path.basename(f, ext);
         const full = path.join(dir, f);
         try {
-          const desc = ext === '.md' ? descriptionFromMd(full) : descriptionFromToml(full);
-          return [stem, desc];
+          const content = fs.readFileSync(full, 'utf8');
+          return [stem, ext === '.md' ? parseMdEntry(content) : parseTomlEntry(content)];
         } catch (e) {
           console.log(`  ✗  ${stem} — cannot read file: ${e.message}`);
-          return [stem, null];
+          return [stem, { description: null, body: null, structuralErrors: [] }];
         }
       })
   );
@@ -134,8 +186,6 @@ function main() {
   }
 
   // ── Claude frontmatter validity ─────────────────────────────────────────────
-  // Only the .md directory: the TOML dirs are parsed by a real TOML parser
-  // already, so a malformed one surfaces as a missing description above.
   console.log('\nChecking Claude command frontmatter...');
 
   for (const stem of claudeStems) {
@@ -164,15 +214,15 @@ function main() {
 
   for (const claudeStem of claudeStems) {
     const tomlStem   = NAME_MAP[claudeStem] ?? claudeStem;
-    const descClaude = byTool.claude[claudeStem];
-    const descGemini = byTool.gemini[tomlStem];
-    const descAgy    = byTool.antigravity[tomlStem];
+    const descClaude = byTool.claude[claudeStem].description;
+    const descGemini = (byTool.gemini[tomlStem] ?? {}).description ?? null;
+    const descAgy    = (byTool.antigravity[tomlStem] ?? {}).description ?? null;
 
     const malformed = [
       ['.claude/commands', byTool.claude, claudeStem],
       ['.gemini/commands', byTool.gemini, tomlStem],
       ['commands/', byTool.antigravity, tomlStem],
-    ].filter(([, commands, stem]) => Object.prototype.hasOwnProperty.call(commands, stem) && commands[stem] == null);
+    ].filter(([, commands, stem]) => Object.prototype.hasOwnProperty.call(commands, stem) && commands[stem].description == null);
 
     if (malformed.length) {
       console.log(`  ✗  ${claudeStem}`);
@@ -201,10 +251,70 @@ function main() {
     }
   }
 
+  // ── TOML structure + body sync check ────────────────────────────────────────
+  console.log('\nChecking command body sync...');
+
+  for (const claudeStem of claudeStems) {
+    const tomlStem = NAME_MAP[claudeStem] ?? claudeStem;
+    const claude = byTool.claude[claudeStem];
+    const gemini = byTool.gemini[tomlStem];
+    const agy    = byTool.antigravity[tomlStem];
+
+    if (!claude || !gemini || !agy) {
+      // Missing file already flagged by parity check
+      continue;
+    }
+
+    let entryErrors = 0;
+    const report = (message) => {
+      console.log(`       ${message}`);
+      entryErrors++;
+    };
+
+    for (const [toolDir, entry] of [['.gemini/commands', gemini], ['commands', agy]]) {
+      for (const message of entry.structuralErrors) {
+        report(`${toolDir}/${tomlStem}.toml — ${message}`);
+      }
+    }
+
+    if (agy.body != null && gemini.body != null) {
+      if (normalizeBody(gemini.body) !== normalizeBody(agy.body)) {
+        report(`.gemini/commands/${tomlStem}.toml body differs from commands/${tomlStem}.toml`);
+      }
+    }
+
+    if (agy.body != null) {
+      if (claude.body == null) {
+        report(`.claude/commands/${claudeStem}.md — missing body after frontmatter`);
+      } else if (normalizeBody(unprefixClaudeBody(claude.body)) !== normalizeBody(agy.body)) {
+        report(`.claude/commands/${claudeStem}.md body differs from commands/${tomlStem}.toml after reversing agent-skills: prefix`);
+      }
+    }
+
+    if (entryErrors === 0) {
+      console.log(`  ✓  ${claudeStem}`);
+    } else {
+      console.log(`  ✗  ${claudeStem}`);
+      errors += entryErrors;
+    }
+  }
+
   const status = errors > 0 ? 'FAILED' : 'PASSED';
   console.log(`\n${allCanonicalStems.size} commands checked — ${errors} error(s) — ${status}`);
 
   if (errors > 0) process.exit(1);
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  parseTomlEntry,
+  parseMdEntry,
+  bodyFromMd,
+  normalizeBody,
+  unprefixClaudeBody,
+  descriptionFromMd,
+  descriptionFromToml,
+};

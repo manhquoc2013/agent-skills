@@ -51,8 +51,8 @@ This is the only orchestration pattern this repo endorses. See [references/orche
 Is the work a single perspective on a single artifact?
 ├── Yes → Direct persona invocation
 └── No  → Are the sub-tasks independent (no shared mutable state, no ordering)?
-         ├── Yes → Slash command with parallel fan-out (e.g. /ship)
-         └── No  → Sequential slash commands run by the user (/spec → /plan → /build → /test → /review)
+         ├── Yes → Slash command with parallel fan-out (e.g. /s-ship)
+         └── No  → Sequential slash commands run by the user (/s-spec → /s-plan → /s-build → /s-test → /s-review)
 ```
 
 ## Worked example: valid orchestration
@@ -60,7 +60,7 @@ Is the work a single perspective on a single artifact?
 `/s-ship` is the canonical fan-out orchestrator in this repo:
 
 ```
-/ship
+/s-ship
   ├── (parallel) code-reviewer    → review report
   ├── (parallel) security-auditor → audit report
   └── (parallel) test-engineer    → coverage report
@@ -94,7 +94,7 @@ Why this fails:
 - Pure routing layer with no domain value
 - Adds two paraphrasing hops → information loss + 2× token cost
 - The user already knows they want a review; let them call `/s-review` directly
-- Replicates work that slash commands and `AGENTS.md` intent-mapping already do
+- Replicates work that slash commands and the `using-agent-skills` router already do
 
 ## Rules for personas
 

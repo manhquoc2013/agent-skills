@@ -42,9 +42,7 @@ Copy the relevant `SKILL.md` content into your agent's system prompt, rules file
 
 ### 4. Use the meta-skill for discovery when needed
 
-If your agent does not route skills natively, start with the `using-agent-skills` skill loaded. It contains a flowchart that maps task types to the appropriate skill.
-
-If your host already discovers and activates skills from their descriptions, do not also paste `using-agent-skills` into an always-on system prompt or rules file. That creates two routers for the same task. Install the individual skills and let the host activate them on demand instead.
+Installed plugins and extensions load `plugin-context.md` from the repo root as their runtime contract; it points at `skills/using-agent-skills/SKILL.md`, the canonical router. On Claude Code the plugin registers a `SessionStart` hook (`hooks/hooks.json` -> `hooks/session-start.js`) that injects the `using-agent-skills` router at session start, and Cursor's `.cursor/hooks.json` sessionStart hook runs the same script. If your host has neither the plugin nor that hook and does not route skills natively, load or paste `using-agent-skills` yourself. If your host discovers and activates skills from their descriptions and has no hook, install the individual skills and let the host activate them on demand instead — don't paste `using-agent-skills` into an always-on rules file as well, or both routers fire for the same task.
 
 ### Existing projects need no migration
 
@@ -54,7 +52,7 @@ tasks; they do not require a new repository layout or a one-time conversion of
 existing code.
 
 Do not copy this repository's root `AGENTS.md` or `CLAUDE.md` into the project.
-Those files configure contributors to agent-skills itself. Add only the skills
+Those files configure contributors to agent-skills itself; installed harnesses load `plugin-context.md` as their runtime contract instead. Add only the skills
 and any project-specific instructions your agent normally reads. For a gradual
 rollout in an established codebase, follow the [Adoption Guide](adoption-guide.md).
 
@@ -127,12 +125,15 @@ The `.claude/commands/` directory contains slash commands for Claude Code:
 
 | Command | Skill Invoked |
 |---------|---------------|
+| `/s-agent` | autonomous-agent-workflow |
 | `/s-spec` | spec-driven-development |
 | `/s-guard` | constraint-driven-development |
 | `/s-plan` | planning-and-task-breakdown |
 | `/s-build` | incremental-implementation + test-driven-development |
 | `/s-build auto` | planning-and-task-breakdown → incremental-implementation + test-driven-development (whole plan, one approval) |
 | `/s-test` | test-driven-development |
+| `/s-debug` | debugging-and-error-recovery |
+| `/s-debt` | technical-debt-and-shortcuts |
 | `/s-review` | code-review-and-quality |
 | `/s-simplify` | code-simplification |
 | `/s-ship` | shipping-and-launch |

@@ -4,15 +4,19 @@
     "positive": [
       {
         "prompt": "Verify against the official Next.js docs before implementing this",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "I want source-cited code for the new Stripe integration",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Ground every framework decision in the official documentation",
-        "top_k": 3
+        "top_k": 1
+      },
+      {
+        "prompt": "We are doing a version upgrade and need the current official docs verified before implementing",
+        "top_k": 1
       }
     ],
     "negative": [

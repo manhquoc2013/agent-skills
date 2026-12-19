@@ -4,7 +4,7 @@
     "positive": [
       {
         "prompt": "Which skill should I use for this task?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "How do I decide which workflow applies to this piece of work?",
@@ -12,7 +12,11 @@
       },
       {
         "prompt": "Route this request to the right skill in the pack",
-        "top_k": 3
+        "top_k": 1
+      },
+      {
+        "prompt": "Can you route this request to the right skill and workflow?",
+        "top_k": 1
       }
     ],
     "negative": [

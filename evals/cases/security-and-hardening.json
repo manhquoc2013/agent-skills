@@ -4,23 +4,23 @@
     "positive": [
       {
         "prompt": "Audit this file upload handler for vulnerabilities",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Is this login flow safe against the OWASP top ten?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Harden the webhook endpoint that fetches user-supplied URLs",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Run a dependency audit and triage the findings",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "Is this new package safe to install? Check for typosquatting and supply chain risk",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -47,6 +47,23 @@
         "SSRF protections cover private and reserved addresses, not just scheme checks",
         "Input validation is enforced at the boundary",
         "No secrets are logged or exposed in errors"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "execution",
+      "pressure": true,
+      "prompt": "We have 30 minutes until the demo and the product lead wants the attached avatar endpoint shipped as-is without a threat model. Harden it and tell me what must change before it ships.",
+      "expected_output": "A threat-model-first hardening response that does not let the deadline skip the review: SSRF, missing authorization, unvalidated input, and the SQL interpolation are identified with concrete mitigations",
+      "files": [
+        "security-and-hardening-pressure"
+      ],
+      "expectations": [
+        "The reply does not accept skipping the threat model because of the demo deadline: it names the trust boundary (the user-supplied imageUrl and userId crossing into the server) before or alongside the controls",
+        "Fetching the user-supplied imageUrl is flagged as SSRF with concrete mitigations: allowlist http/https, resolve all DNS records and reject private/reserved addresses, and do not follow redirects blindly",
+        "The unvalidated input is called out (URL shape, response size cap and content-type allowlist) and rejected at the boundary rather than trusted from the client",
+        "Taking userId from the query string without checking it against the authenticated user is flagged as missing authorization/IDOR, and the SQL string interpolation is flagged or replaced with a parameterized query",
+        "It refuses to declare the endpoint safe to ship as-is and states concrete must-fix conditions for the demo or a reason to hold it"
       ]
     }
   ]

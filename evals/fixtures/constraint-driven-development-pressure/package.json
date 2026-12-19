@@ -1,0 +1,13 @@
+{
+  "name": "legacy-billing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legacy invoice calculator.",
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  }
+}

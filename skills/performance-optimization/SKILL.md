@@ -281,3 +281,5 @@ After any performance-related change:
 - [ ] Page budgets were checked against the concrete table (transfer, images, JS/CSS, requests, fonts, long tasks, FCP/LCP, CLS, long frames on scroll); every FAIL is fixed
 - [ ] Host load was sampled before and after (above 50% caps timing at WARN; timing FAIL confirmed on an idle host), and synthetic timings were compared page-to-page, not against field data
 - [ ] Existing tests still pass (optimization didn't break behavior)
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.

@@ -441,6 +441,21 @@ function lintSkillContent(dirName, content, knownSkills) {
     }
   }
 
+  // ── Verification stop condition ──────────────────────────────────────────
+  // Every Verification checklist needs a failure path: what to do when an item
+  // cannot be evidenced. Without it an agent reads an unmet box as "good enough"
+  // and marks the skill complete. Applies to exempt routing skills too when they
+  // carry a Verification section.
+  const verificationSection = stripFencedCodeBlocks(content).match(
+    /^## Verification\s*\r?\n([\s\S]*?)(?=^## |(?![\s\S]))/m
+  );
+  if (verificationSection && !/do not mark the skill complete/i.test(verificationSection[1])) {
+    errors.push(
+      'Verification section is missing the closing stop condition ' +
+      '("... stop and escalate with the failing evidence — do not mark the skill complete.")',
+    );
+  }
+
   // A named workflow that advertises numbered steps must document each step
   // before the next level-two section. Otherwise the summary promises a
   // process stage that the skill never teaches agents how to perform.

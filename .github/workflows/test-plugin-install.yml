@@ -55,6 +55,21 @@ jobs:
       - name: Test floor-guard reference
         run: node --test scripts/floor-guard-reference-test.js
 
+      - name: Validate hook manifests
+        run: node scripts/validate-hooks.js
+
+      - name: Test hook validator
+        run: node --test scripts/validate-hooks-test.js
+
+      - name: Validate documentation links
+        run: node scripts/validate-doc-links.js
+
+      - name: Test doc-link validator
+        run: node --test scripts/validate-doc-links-test.js
+
+      - name: Test command sync generator
+        run: node --test scripts/sync-commands-test.js
+
       # build-agent-dist.js regenerates 20 generated descriptors from source. Without
       # this step a skill edit ships in skills/ while .cursor/, .codex-plugin/ and the
       # rest keep the old text, and CI stays green. Regenerate, then fail on a tracked
@@ -82,6 +97,9 @@ jobs:
 
       - name: Test command validator
         run: node --test scripts/validate-commands-test.js
+
+      - name: Test uninstall scripts
+        run: node scripts/uninstall-test.js
 
       - name: Validate spec/plan/todo artifact paths
         run: node scripts/validate-artifact-paths.js
@@ -115,9 +133,12 @@ jobs:
           scripts/run-evals-test.js
           scripts/validate-reference-links-test.js
           scripts/validate-commands-test.js
+          scripts/sync-commands-test.js
+          scripts/validate-hooks-test.js
           scripts/validate-artifact-paths-test.js
           scripts/floor-guard-reference-test.js
           scripts/validate-catalog-test.js
+          scripts/validate-doc-links-test.js
 
       - name: Validate all skills
         run: node scripts/validate-skills.js
@@ -133,6 +154,12 @@ jobs:
 
       - name: Validate commands across all tool directories
         run: node scripts/validate-commands.js
+
+      - name: Validate hook manifests
+        run: node scripts/validate-hooks.js
+
+      - name: Validate documentation links
+        run: node scripts/validate-doc-links.js
 
       - name: Validate spec/plan/todo artifact paths
         run: node scripts/validate-artifact-paths.js
@@ -153,7 +180,7 @@ jobs:
 
   validate:
     name: Validate plugin structure
-    needs: [validate-skills, validate-commands, validate-platforms]
+    needs: [validate-skills, validate-commands, validate-platforms, test-hooks]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

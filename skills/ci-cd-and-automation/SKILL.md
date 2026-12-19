@@ -228,15 +228,29 @@ deploy-preview:
 
 ### Feature Flags
 
-Feature flags decouple deployment from release: code merges early and is enabled later, and disabling the flag rolls the feature back without a redeploy. Flag lifecycle, ownership, and cleanup rules live in the `shipping-and-launch` skill.
+Feature flags decouple deployment from release: code merges early and is enabled later, and disabling the flag rolls the feature back without a redeploy. Pipeline-side flag configuration:
+
+- **Default OFF in config, explicit per environment.** The pipeline deploys the artifact; environment config decides whether the flag is on, so enabling never requires a redeploy.
+- **Test both states in CI.** Exercise the flag-off and flag-on paths so neither branch rots before rollout.
+- **One flag-check helper per surface**, typed with a safe default; keep flag checks out of core business logic.
+- **Never nest flags.** Nested flags multiply the state matrix the pipeline must test.
+
+Flag lifecycle (ownership, expiration, cleanup) and rollout/rollback policy live in `shipping-and-launch`.
 
 ### Staged Rollouts
 
-Deploy to staging, verify manually, then release to production in stages with a monitoring window before each advance. The full rollout sequence and the advance/hold/roll-back thresholds live in the `shipping-and-launch` skill.
+Promote one built artifact through environments — staging first, then production — with the same artifact at each stage and an automated gate between stages:
+
+- **Staging gate:** full test suite and a smoke check of critical flows pass before any production deploy.
+- **Production stages:** deploy with the flag off, verify the health gate, then widen exposure in stages, re-verifying the gate before each advance.
+- **Automated advance/hold decision:** the pipeline reads the gate (health check, error rate, latency) at each stage and stops advancing when it fails.
+- **Keep the previous deployable artifact or commit identified** so rollback is a single pipeline action.
+
+The launch rollout sequence, advance/hold/roll-back thresholds, and the rollback plan are owned by `shipping-and-launch`.
 
 ### Rollback Plan
 
-Every deployment must be reversible — agree the trigger conditions and the exact command that undoes the release before deploying it. The rollback plan template and time-to-rollback expectations live in the `shipping-and-launch` skill.
+`shipping-and-launch` owns the launch and rollback plan — trigger conditions, rollback steps, database considerations, and time-to-rollback expectations. CI/CD's part is mechanical: make disabling the feature flag and redeploying the previous artifact runnable pipeline actions, and confirm that path works before the first production stage.
 
 ## Environment Management
 
@@ -364,3 +378,13 @@ After setting up or modifying CI:
 - [ ] Automated fix attempts are capped per failure and exhausted attempts escalate to a human with context
 - [ ] Flaky tests are quarantined with a ticket rather than re-run repeatedly or disabled
 - [ ] Human-handoff triggers are documented (infrastructure, >5 files or architecture, security-sensitive, attempt cap, missing signals)
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `shipping-and-launch`
+- `debugging-and-error-recovery`
+- `test-driven-development`
+- `security-and-hardening`
+- `code-review-and-quality`

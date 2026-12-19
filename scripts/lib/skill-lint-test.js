@@ -42,7 +42,7 @@ function withAllSections(frontmatter) {
     '## Red Flags',
     'x',
     '## Verification',
-    'x',
+    'If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task\'s scope, stop and escalate with the failing evidence — do not mark the skill complete.',
     '',
   ].join('\n');
 }
@@ -110,6 +110,19 @@ test('a skill claiming its own exemption without being allowlisted fails loud', 
 test('a fully valid skill produces no errors', () => {
   const { errors } = lintSkillContent('alpha', withAllSections(VALID_FRONTMATTER), KNOWN);
   assert.deepEqual(errors, []);
+});
+
+test('reports a Verification section without the closing stop condition', () => {
+  const content = withAllSections(VALID_FRONTMATTER).replace(
+    /## Verification\n[\s\S]*$/,
+    '## Verification\n- [ ] tests pass\n'
+  );
+  const { errors } = lintSkillContent('alpha', content, KNOWN);
+  assert.equal(
+    errors.some(e => e.includes('closing stop condition')),
+    true,
+    `expected a stop-condition error, got: ${JSON.stringify(errors)}`
+  );
 });
 
 test('reports a description with no trigger clause', () => {
@@ -201,7 +214,7 @@ function skillWithOverview(overviewBlock) {
     '## Red Flags',
     'x',
     '## Verification',
-    'x',
+    'If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task\'s scope, stop and escalate with the failing evidence — do not mark the skill complete.',
     '',
   ].join('\n');
 }

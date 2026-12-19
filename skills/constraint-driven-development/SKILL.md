@@ -137,7 +137,7 @@ number and no command in this column is an aspiration, not a constraint.
 | W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @addy | 2026-11-01 |
 ```
 
-Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
+Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.` For how to structure those rules files, follow `context-engineering` — this skill owns only the constraint line.
 
 ### Step 4: Install what each dimension needs
 
@@ -339,6 +339,8 @@ The skill was applied correctly when:
 - [ ] A trial run on the current branch produces no failures the user disagrees with
 - [ ] The gate file encodes the path denylist, `maxFiles`, and auto-merge allowlist, and a checker enforces it mechanically
 - [ ] A drift check compares `CONSTRAINTS.md` with the gate file and reports divergence without rewriting either
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 
 ## See Also
 

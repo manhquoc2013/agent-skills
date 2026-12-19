@@ -8,11 +8,11 @@
       },
       {
         "prompt": "Turn this PRD's gaps into questions",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "What questions does this requirements doc still leave open",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

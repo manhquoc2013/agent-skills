@@ -65,7 +65,7 @@ Does the change fit the system's design?
 
 ### 4. Security
 
-For detailed security guidance, see `security-and-hardening`. Does the change introduce vulnerabilities?
+For detailed security guidance, see `security-and-hardening`. Does the change introduce vulnerabilities? Boundary: `security-and-hardening` owns deep audits and hardening work; this skill's security axis is a review lens on the diff.
 
 - Is user input validated and sanitized?
 - Are secrets kept out of code, logs, and version control?
@@ -174,7 +174,7 @@ Diff inspection and test verification can consume massive amounts of context tok
   Exclude noisy auto-generated lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`) and compiled assets (`dist/`, `build/`) from diff queries. Review dependency intent via `package.json` diff and verify lockfiles via `git diff --stat <lockfile>`.
   Pattern: `git diff --stat` followed by `git diff -- . ':(exclude)*lock*' ':(exclude)dist/*'`
 - **Targeted Line Hunks over Entire Files:**
-  Do not load entire multi-hundred-line files when reviewing localized edits. Read targeted line slices (`view_file` with `StartLine`/`EndLine`) or examine compact diff hunks (`git diff -U3 -- <file>`).
+  Do not load entire multi-hundred-line files when reviewing localized edits. Read the relevant line range with a range read or file-read offset, or examine compact diff hunks (`git diff -U3 -- <file>`).
 - **Bounded Grep for Ripple Impact:**
   When checking callers across untouched files (`git grep -n "<symbol>"`), check the count first. If a symbol is widely used (50+ call sites), inspect only direct module callers or rely on compiler/typechecker diagnostics rather than reading dozens of files into context.
 - **Run Quiet Test Verification:**
@@ -437,6 +437,9 @@ Default stance: **Request changes** until verification evidence exists — not u
 
 - For detailed security review guidance, see `../../references/security-checklist.md`
 - For performance review checks, see `../../references/performance-checklist.md`
+- `security-and-hardening` — deep audits, threat modeling, and hardening beyond the review lens
+- `receiving-code-review` — the author's side of the review loop
+- `verification-before-completion` — evidence before claiming the review is handled
 
 ## Common Rationalizations
 
@@ -493,3 +496,5 @@ After review is complete:
 - [ ] Connected code (callers, callees, tests) was read, the expected load was stated, and recorded `shortcut:` limits were respected unless the load crosses them
 
 **Presumptive blockers:** surface and propose the simpler design for each of these; escalate to Required only when the change actively makes structure worse: a refactor that relocates complexity instead of reducing it; a change that pushes a file past the size boundary with no decomposition; feature logic added to a shared module; a near-duplicate of an existing canonical helper; a silent fallback that hides an unclear invariant.
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.

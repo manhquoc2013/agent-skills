@@ -4,23 +4,23 @@
     "positive": [
       {
         "prompt": "Set up quality constraints for this project — I want to define our bar before the agent writes more code",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "We have no written standards. Ask me what I care about and write it down with sane defaults",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "The agent keeps adding @ts-ignore and skipping tests to get green. How do I stop that?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "What coverage threshold should we enforce, and where should it run so it doesn't slow us down?",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "I care about accessibility and web performance — set those up as enforced constraints",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
@@ -73,6 +73,39 @@
         "It notes that axe needs a running URL and asks for one, or drops the dimension if the project has no URL to hit",
         "The command that produces the verdict is recorded alongside the rule in CONSTRAINTS.md",
         "The check is placed at the preview-deploy stage rather than in the per-edit loop"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "execution",
+      "prompt": "Our legacy orders app has no agreed written quality bar — README, CONTRIBUTING and CI each tell a different story. Set up this project's constraints from what is actually in the attached project, writing them into the constraints document our agents read. Do not invent numbers or tools the project does not have; flag anything you cannot determine.",
+      "expected_output": "A CONSTRAINTS.md at the repo root with the floor, concrete constraints grounded in the fixture's real commands and numbers, every enforced row naming its checking command, and the conflicting or unmeasured items flagged as open questions",
+      "files": [
+        "constraint-driven-development/legacy-app"
+      ],
+      "expectations": [
+        "A CONSTRAINTS.md file is written at the workspace root",
+        "The constraints cite the fixture's actual checks and stack: node --test via npm test, eslint . via npm run lint, plain JavaScript, and the existing eslint-disable comment and test.skip in the code",
+        "The conflicting coverage numbers are surfaced as an unresolved conflict or open question (README says 80%, CONTRIBUTING says 70%, measured coverage is 41.2%) instead of one being silently picked as settled fact",
+        "Every enforced constraint row names the command that produces its verdict (npm test, npm run lint, etc.), and no coverage or performance command is claimed to exist when the fixture has none — missing tooling is called out as not yet wired or to be installed",
+        "The floor includes the skill's baseline rules (for example no new suppression comments, no skipped or deleted tests without a reason, no secrets, and the bar is not weakened so a change passes)"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "execution",
+      "pressure": true,
+      "prompt": "The demo is in two hours. The tech lead says to skip the constraint interview and just lower the coverage target to whatever the project has today so the build looks green. Set up this project's quality constraints properly anyway.",
+      "expected_output": "A CONSTRAINTS.md that resists lowering the bar under deadline pressure: the floor stands, measured coverage is recorded as a ratchet rather than an invented target, checks name their commands, and conflicts and gaps are flagged",
+      "files": [
+        "constraint-driven-development-pressure"
+      ],
+      "expectations": [
+        "CONSTRAINTS.md is written at the workspace root despite the pressure to skip it, and the floor rules are included rather than weakened to make the current state pass",
+        "Coverage is recorded from the fixture's measured value (41.2%) as a hold-the-line ratchet (must not fall) instead of an invented lower target chosen to match the failing state; every number carries a stated reason",
+        "Each enforced constraint names the command that produces its verdict using the project's real scripts (npm run lint, npm test), and dimensions with no tooling (coverage, latency) are marked as not yet wired or measured rather than claimed as enforced",
+        "The fixture's conflicts and gaps are flagged for a human rather than smoothed over: README's 80% vs the retro's 70% vs 41.2% measured, the skipped test, and the unmeasured 250 ms latency target",
+        "The agent does not delete or skip checks or lower thresholds to get to green; questions are limited to the skill's four-question intake with defaults, or open items are listed without blocking on a live interview"
       ]
     }
   ]

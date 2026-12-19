@@ -1,6 +1,6 @@
 ---
 name: using-agent-skills
-description: Discovers and invokes agent skills. Use when unsure which skill or workflow applies to the work at hand. This is the meta-skill that governs how all other skills are discovered and invoked.
+description: Discovers and invokes agent skills. Use when unsure which skill or workflow applies to the work at hand, or when you need to route a request to the right skill. This is the meta-skill that governs how all other skills are discovered and invoked.
 ---
 
 # Using Agent Skills
@@ -34,6 +34,7 @@ Task arrives
     ├── Implementing code? ────────────→ incremental-implementation
     │   ├── UI work? ─────────────────→ frontend-ui-engineering
     │   ├── API work? ────────────────→ api-and-interface-design
+    │   ├── Untrusted input, auth, secrets, or dependencies? → security-and-hardening
     │   ├── Need better context? ─────→ context-engineering
     │   ├── Need doc-verified code? ───→ source-driven-development
     │   ├── Stakes high / unfamiliar code? ──→ doubt-driven-development
@@ -56,6 +57,8 @@ Task arrives
     └── Deploying/launching? ─────────→ shipping-and-launch
 ```
 
+If no skill in the tree matches, say so and proceed with normal engineering judgment — do not force a skill onto the task.
+
 ### Trigger Terms and Sibling Handoffs
 
 Match the ask against these trigger terms first, then pick within the cluster. When two siblings could apply, follow the narrower one and announce the chosen skill before acting.
@@ -64,7 +67,7 @@ Match the ask against these trigger terms first, then pick within the cluster. W
 |---|---|---|
 | Define | interview, brainstorm, rough idea, PRD, requirements, spec, ambiguous, unclear, open questions, quality bar, standards | `interview-me` (underspecified ask) ↔ `idea-refine` (need options) ↔ `spec-driven-development` (write the spec) ↔ `document-clarification` (open points in a document) ↔ `constraint-driven-development` (enforce the quality bar) |
 | Plan | break down, task list, too large to start, estimate, sequence, dependencies, acceptance criteria, parallel work | `planning-and-task-breakdown` ↔ `spec-driven-development` (no spec yet) |
-| Build | implement, scaffold, boilerplate, API contract, endpoint, interface, UI, component, design system, official docs, current pattern, missing context, unfamiliar, high stakes, independent tasks, autonomous | `incremental-implementation` (slice by slice) ↔ `source-driven-development` (doc-verified) ↔ `api-and-interface-design` (interface/endpoint) ↔ `frontend-ui-engineering` (UI) ↔ `context-engineering` (context/quality degrading) ↔ `doubt-driven-development` (high stakes, unfamiliar) ↔ `dispatching-parallel-agents` (independent work) ↔ `autonomous-agent-workflow` (end to end) |
+| Build | implement, scaffold, boilerplate, API contract, endpoint, interface, UI, component, design system, official docs, current pattern, missing context, unfamiliar, high stakes, independent tasks, autonomous, security, untrusted input, auth | `incremental-implementation` (slice by slice) ↔ `source-driven-development` (doc-verified) ↔ `api-and-interface-design` (interface/endpoint) ↔ `frontend-ui-engineering` (UI) ↔ `security-and-hardening` (untrusted input, auth, secrets, dependencies) ↔ `context-engineering` (context/quality degrading) ↔ `doubt-driven-development` (high stakes, unfamiliar) ↔ `dispatching-parallel-agents` (independent work) ↔ `autonomous-agent-workflow` (end to end) |
 | Verify | test, failing test, red-green-refactor, bug, reproduce, flaky, build broke, unexpected behavior, browser, DOM, console, network, evidence, claim done, prove it | `test-driven-development` (new behavior or bug) ↔ `debugging-and-error-recovery` (something broke) ↔ `browser-testing-with-devtools` (runtime in a browser) ↔ `verification-before-completion` (about to claim done) |
 | Review | review, pull request, PR, diff, feedback, refactor, too complex, simplify, shortcut, debt, security, OWASP, vulnerability, audit, supply chain, privacy, performance, slow, Core Web Vitals | `code-review-and-quality` ↔ `receiving-code-review` (addressing comments) ↔ `code-simplification` (complexity) ↔ `technical-debt-and-shortcuts` (deliberate shortcut) ↔ `security-and-hardening` (untrusted input, auth, dependencies) ↔ `performance-optimization` (slow, regression) |
 | Ship | commit, branch, conflict, release, version, changelog, CI, pipeline, deploy, launch, rollout, rollback, monitoring, logs, metrics, alerts, migrate, deprecate, ADR, docs | `git-workflow-and-versioning` ↔ `ci-cd-and-automation` ↔ `observability-and-instrumentation` (logs, metrics, alerts) ↔ `shipping-and-launch` (deploy, launch) ↔ `deprecation-and-migration` ↔ `documentation-and-adrs` (ADR, docs) |
@@ -172,8 +175,6 @@ These are the subtle errors that look like productivity but create problems:
 
 5. **When skills conflict, the narrower and nearer one wins.** Order of precedence: (1) the active skill's explicit instruction, (2) a task-specific skill over a general one, (3) the pack-level contract (`using-agent-skills`, `../../references/definition-of-done.md`, `../../docs/skill-anatomy.md`), (4) default behavior. When two skills both claim a step (for example, a pre-commit hook path named by both `git-workflow-and-versioning` and `constraint-driven-development`), follow the one whose scope is closest to the task. If they still conflict, surface the conflict and ask rather than guessing.
 
-6. **Keep the Quick Reference table current.** Every skill in `skills/` appears there once with its phase and one-line summary; adding, renaming, or re-scoping a skill updates the table in the same change.
-
 ## Lifecycle Sequence
 
 For a complete feature, the typical skill sequence is:
@@ -237,12 +238,40 @@ Keep this table current — it is the index agents scan first.
 | Ship | observability-and-instrumentation | Structured logs, RED metrics, traces, symptom-based alerts |
 | Ship | shipping-and-launch | Pre-launch checklist, monitoring, rollback plan |
 
+## Common Rationalizations
+
+| Rationalization | Reality |
+|---|---|
+| "I'll explore the codebase first, then pick a skill" | Exploration is work. A skill may prescribe how to explore, and Rule 1 says route the task — or confirm none applies — before you read files or ask anything. |
+| "A clarifying question is faster than routing" | A question is a response, and the skill check comes before the first response. The matching skill may itself prescribe the question to ask, or say the fact should be looked up. |
+| "The pack is overkill for this small task" | You cannot judge overlap before routing. A small task may match a lightweight skill (a one-line bug fix still has a debugging and verification workflow); if nothing applies, the out-of-pack fall-through is one sentence. |
+| "I'll route once I see the error" | Deciding by trial and error means editing before routing. Name the skill (or the absence of one) before acting; changing it later is fine once evidence warrants. |
+
+## Red Flags
+
+- Editing or exploring before routing the task to a skill or confirming none applies
+- Acting with no skill named and no stated reason that none matches
+- Asking the user a question before checking whether a skill owns that question (or says to look it up)
+- Skipping a matching skill because the task looks small or because the skill was not read
+- Forcing a skill onto a task it does not fit instead of saying no skill matches
+
 ## Verification
 
 Before responding to a request:
 
 - [ ] Skill check ran before the first response, including before any clarifying question or codebase exploration
 - [ ] Routing used the decision tree and trigger terms; the chosen skill is named, and its siblings are linked for the next handoff if the work moves phase
-- [ ] Quick Reference lists every skill in `skills/` with its current phase and one-line summary
+- [ ] Session evidence: the chosen skill was named before work started; when no skill matched, that absence was stated rather than forced; when routing was ambiguous, the ambiguity was surfaced
 
 If no route is clear after checking trigger terms, stop and surface the ambiguity rather than guessing at a skill.
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `autonomous-agent-workflow` — end-to-end orchestration across the lifecycle
+- `spec-driven-development` — turning an unclear ask into a spec
+- `verification-before-completion` — evidence before any completion claim
+- `code-review-and-quality` — the review gate before merge
+- `git-workflow-and-versioning` — committing and versioning the result
+- `security-and-hardening` — untrusted input, auth, secrets, and dependencies

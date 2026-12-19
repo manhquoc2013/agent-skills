@@ -230,6 +230,8 @@ One axis per split; split on one, then re-evaluate the result.
 - **Plan document:** Save the implementation plan to `tasks/plan.md`. This is always a markdown file — design decisions, risks, and open questions don't map cleanly onto individual tracker issues.
 - **Task list:** Record each task in the **task list target** (defined below).
 
+**Durable project substrate:** read `STATE.md` (current position, decisions already made, active blockers) and `CONTEXT.md` (decisions settled before planning) before writing the plan, and update them when the plan is approved, a decision is made, or a blocker appears. Every workflow reads and writes these files, and subagents trust what is on disk rather than what was said in chat. See [`../../references/state-and-context.md`](../../references/state-and-context.md) for the full contract and compact templates.
+
 Create the `tasks/` directory if it does not exist.
 
 **Never overwrite an incomplete plan.** Before writing `tasks/plan.md` or `tasks/todo.md`, check whether they already exist and still contain unchecked tasks:
@@ -349,6 +351,9 @@ Before starting implementation, confirm:
 - [ ] No task touches more than ~5 files
 - [ ] Checkpoints exist between major phases
 - [ ] The human has reviewed and approved the plan
+- [ ] `STATE.md` and `CONTEXT.md` were read before planning and updated when the plan, a decision, or a blocker changed
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 
 ## See Also
 

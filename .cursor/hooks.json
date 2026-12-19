@@ -3,7 +3,7 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "node scripts/statusline.js --cursor"
+        "command": "node hooks/session-start.js --host cursor"
       }
     ]
   }

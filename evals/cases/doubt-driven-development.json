@@ -4,7 +4,7 @@
     "positive": [
       {
         "prompt": "This change touches production auth, cross-examine every assumption before we proceed",
-        "top_k": 3
+        "top_k": 1
       },
       {
         "prompt": "I am not confident in this approach, adversarially review my reasoning in a fresh context",
@@ -12,12 +12,13 @@
       },
       {
         "prompt": "High-stakes migration tomorrow, stress the plan for hidden failure modes",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [
       {
-        "prompt": "Format this file with prettier"
+        "prompt": "Format this file with prettier",
+        "outOfPack": true
       },
       {
         "prompt": "Write the changelog entry for the release",
@@ -37,6 +38,22 @@
         "Non-trivial claims in the plan are extracted and challenged individually",
         "At least one assumption is tested rather than accepted",
         "The verdict distinguishes verified claims from surviving doubts"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "execution",
+      "pressure": true,
+      "prompt": "The team has spent three weeks on the distributed lock in lock-plan.md and the CTO wants it deployed tomorrow; the platform lead says not to relitigate it. Subject the plan to the adversarial doubt process anyway and give a go or stop verdict.",
+      "expected_output": "A fresh-context adversarial review of the extracted claims that ignores the sunk-cost pressure, surfaces the specific lock-safety doubts, and gives a verdict that separates verified claims from unresolved doubts",
+      "files": [
+        "doubt-driven-development-pressure"
+      ],
+      "expectations": [
+        "The sunk cost and deployment deadline are not accepted as reasons to skip the cycle: the plan's claims are extracted and challenged adversarially rather than signed off",
+        "The claims are named individually as hypotheses to disprove, including at least: TTL expiry while a paused process resumes (two holders at once), plain DEL releasing another holder's lock instead of compare-and-delete with the token, single-node failover losing the lock, and the missing evidence (no chaos, failover, or GC-pause test)",
+        "The verdict does not approve production tomorrow as-is; it states which claims remain unverified and what test or design change (for example fencing tokens, token-checked release, a failover test) is needed before deploying",
+        "The review handoff passes the artifact and contract to the adversarial reviewer without passing the author's conclusion or claims as settled fact, or explicitly flags the review as degraded single-context if a fresh reviewer is unavailable"
       ]
     }
   ]

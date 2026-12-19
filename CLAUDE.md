@@ -4,13 +4,19 @@ This is the agent-skills project — a collection of production-grade engineerin
 
 > **Scope:** This file configures agents working on the [`manhquoc2013/agent-skills`](https://github.com/manhquoc2013/agent-skills) repository itself, not other projects. Don't copy it into another project or a global agent configuration; the reusable assets are the skills in `skills/`.
 
+`skills/using-agent-skills/SKILL.md` is the canonical router. `plugin-context.md` is the runtime contract that installed plugins/extensions load instead of `AGENTS.md`; `AGENTS.md` and this file remain the contributor guides for the repository itself.
+
 ## Project Structure
 
 ```
 skills/       → Core skills (SKILL.md per directory)
 agents/       → Reusable agent personas (code-reviewer, test-engineer, security-auditor, web-performance-auditor)
-hooks/        → Session lifecycle hooks
-.claude/commands/ → Slash commands (/s-spec, /s-plan, /s-guard, /s-build, /s-test, /s-debug, /s-review, /s-simplify, /s-ship; plus /s-perf specialist audit, /s-agent)
+hooks/        → Session lifecycle hooks (hooks/hooks.json registers SessionStart → hooks/session-start.js, which injects using-agent-skills)
+commands/     → Canonical TOML slash-command sources (12 commands)
+.claude/commands/ → Generated Claude slash commands (/s-agent, /s-spec, /s-plan, /s-guard, /s-build, /s-test, /s-debug, /s-debt, /s-review, /s-simplify, /s-ship, /s-perf) generated from commands/*.toml by scripts/sync-commands.js
+.gemini/commands/ → Generated Gemini CLI TOML commands (same 12, generated from commands/*.toml by scripts/sync-commands.js)
+.cursor/      → Generated Cursor rules (.cursor/rules/agent-skills.mdc) and sessionStart hook (.cursor/hooks.json)
+plugin-context.md → Runtime contract loaded by installed plugins/extensions
 references/   → Supplementary checklists and shared contracts (testing, performance, security, accessibility, observability, definition-of-done, orchestration-patterns)
 evals/        → Skill eval cases + framework (see evals/README.md)
 docs/         → Setup guides for different tools
@@ -21,11 +27,12 @@ KNOWLEDGE_BASE.md → Module notes for the reference library
 
 ## Skills by Phase
 
+**Meta:** using-agent-skills, autonomous-agent-workflow
 **Define:** interview-me, idea-refine, document-clarification, spec-driven-development, constraint-driven-development
 **Plan:** planning-and-task-breakdown
-**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, api-and-interface-design
-**Verify:** browser-testing-with-devtools, debugging-and-error-recovery
-**Review:** code-review-and-quality, code-simplification, security-and-hardening, performance-optimization
+**Build:** incremental-implementation, test-driven-development, context-engineering, source-driven-development, doubt-driven-development, frontend-ui-engineering, api-and-interface-design, dispatching-parallel-agents
+**Verify:** browser-testing-with-devtools, debugging-and-error-recovery, verification-before-completion
+**Review:** code-review-and-quality, code-simplification, security-and-hardening, performance-optimization, receiving-code-review, technical-debt-and-shortcuts
 **Ship:** git-workflow-and-versioning, ci-cd-and-automation, deprecation-and-migration, documentation-and-adrs, observability-and-instrumentation, shipping-and-launch
 
 ## Conventions
@@ -43,10 +50,10 @@ Before adding a new skill or significantly reworking an existing one, run the pr
 
 ## Commands
 
-- `npm run build` — `scripts/build-agent-dist.js` regenerates package.json and the host descriptors; CI fails on drift.
+- `npm run build` — `scripts/build-agent-dist.js` regenerates package.json and the host descriptors, and `scripts/sync-commands.js` regenerates `.claude/commands/*.md` and `.gemini/commands/*.toml` from `commands/*.toml`; CI fails on drift.
 - `npm test` — `test:gates` (validators + exact-file unit tests + eval floor), then `test:hooks`.
 - Exact-file test command: `node --test scripts/lib/skill-lint-test.js scripts/validate-versions-test.js scripts/run-evals-test.js scripts/validate-reference-links-test.js scripts/validate-commands-test.js scripts/validate-artifact-paths-test.js scripts/floor-guard-reference-test.js scripts/validate-catalog-test.js`
-- Validators: `node scripts/validate-skills.js` (frontmatter), `node scripts/validate-reference-links.js` (reference links), `node scripts/validate-versions.js` (manifest versions), `node scripts/validate-commands.js` (command parity), `node scripts/validate-artifact-paths.js` (artifact paths), `node scripts/validate-catalog.js` (README catalog + counts).
+- Validators: `node scripts/validate-skills.js` (frontmatter), `node scripts/validate-reference-links.js` (reference links), `node scripts/validate-versions.js` (manifest versions), `node scripts/validate-commands.js` (command parity), `node scripts/validate-artifact-paths.js` (artifact paths), `node scripts/validate-catalog.js` (README catalog + counts), `node scripts/validate-doc-links.js` (relative Markdown links).
 - Evals: `node scripts/run-evals.js` — trigger/routing evals for every skill (CI); `--behavioral <skill>` for graded runs
 
 ## Pull Requests

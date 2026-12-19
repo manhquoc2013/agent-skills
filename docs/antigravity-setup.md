@@ -1,6 +1,6 @@
 # Using agent-skills with Antigravity CLI (agy)
 
-The `agent-skills` package can be installed as a native plugin in the Antigravity CLI (`agy`), giving the agent access to structured workflows and personas.
+The `agent-skills` package can be installed as a native plugin in the Antigravity CLI (`agy`), giving the agent access to structured workflows and personas. Installed plugins load the repo-root `plugin-context.md` as their runtime contract and route through the `using-agent-skills` skill.
 
 ## Setup
 
@@ -67,11 +67,14 @@ Open a new session and type `/s-`. If a wrapper is missing, use the namespaced s
 
 | Intended wrapper | Direct Antigravity invocation | Notes |
 |------------------|-------------------------------|-------|
+| `/s-agent` | `/agent-skills:autonomous-agent-workflow` | End-to-end autonomous run: clarify, spec, plan, TDD, verify |
 | `/s-spec` | `/agent-skills:spec-driven-development` | Writes a structured spec before code |
 | `/s-guard` | `/agent-skills:constraint-driven-development` | Defines and enforces the project's quality bar |
 | `/s-plan` | `/agent-skills:planning-and-task-breakdown` | Breaks a spec into small verifiable tasks |
 | `/s-build` | `/agent-skills:incremental-implementation` | Also invoke `/agent-skills:test-driven-development`; wrapper-only `/s-build auto` orchestration is unavailable |
 | `/s-test` | `/agent-skills:test-driven-development` | Runs the red-green-refactor workflow |
+| `/s-debug` | `/agent-skills:debugging-and-error-recovery` | Investigates and fixes bugs systematically |
+| `/s-debt` | `/agent-skills:technical-debt-and-shortcuts` | Audits and tracks deliberate shortcuts and technical debt |
 | `/s-review` | `/agent-skills:code-review-and-quality` | Runs the five-axis review workflow |
 | `/s-simplify` | `/agent-skills:code-simplification` | Simplifies without changing behavior |
 | `/s-ship` | `/agent-skills:shipping-and-launch` | The wrapper's automatic persona fan-out is unavailable; invoke specialist agents separately |
@@ -123,7 +126,7 @@ You can invoke these personas directly within your session or when delegating ta
 ## Configuration & Customization
 
 ### Project-Specific Enforcements (`AGENTS.md`)
-To enforce strict skill compliance (e.g. requiring a spec or plan before writing code), copy or link `AGENTS.md` into the root of your workspace. Antigravity CLI reads this file to align the agent's behavior and planning phase with your team's conventions.
+To enforce strict skill compliance (e.g. requiring a spec or plan before writing code), add **your own project's** `AGENTS.md` at the root of your workspace. Antigravity CLI reads that file to align the agent's behavior and planning phase with your team's conventions. Do not copy this repository's `AGENTS.md` — it is the contributor guide for agent-skills itself, and installed plugins load `plugin-context.md` as their runtime contract instead.
 
 ### Sandbox Mode
 If you want to run skills or scripts with limited terminal permissions (for safety when running third-party validation tests), launch the CLI with:

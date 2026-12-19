@@ -1,31 +1,31 @@
 ---
-description: Run a web performance audit via the web-performance-auditor persona
+description: Run a performance audit (web, backend, or database) using the performance-optimization skill
 ---
 
-`/s-perf` targets web applications specifically. Do not use it for utility libraries, CLIs, or server-only code with no browser-facing output.
+/s-perf covers performance work across browser-facing pages (Core Web Vitals, loading/rendering/network) and backend code paths or database queries. Route browser-facing work through the `web-performance-auditor` persona below; for backend or query work, follow the `performance-optimization` skill directly (measure first, then optimize the hot path). Do not use it for utility libraries or CLIs with no measurable hot path.
 
 ## Determine the mode
 
-**Deep mode** — activate when any of these is available:
+Deep mode — activate when any of these is available:
 - A Lighthouse JSON report file (e.g. `npx lighthouse <url> --output json --output-path ./report.json`, or `npx -p chrome-devtools-mcp chrome-devtools lighthouse_audit --output-format=json` from the Chrome DevTools MCP CLI)
 - A PageSpeed Insights JSON response (includes Lighthouse + CrUX)
-- A CrUX API response (requires `CRUX_API_KEY` or `GOOGLE_API_KEY`)
+- A CrUX API response (requires $CRUX_API_KEY or $GOOGLE_API_KEY environment variables — never hard-code these values in config files)
 - A DevTools performance trace
-- A live URL plus the `chrome-devtools` MCP server configured in the harness (the agent can capture metrics directly via `lighthouse_audit` and `performance_*` tools)
-- The Chrome DevTools MCP CLI invoked locally (via `npx -p chrome-devtools-mcp chrome-devtools <tool>` or after `npm i -g chrome-devtools-mcp`) — the user runs commands like `chrome-devtools lighthouse_audit --output-format=json` and passes the JSON output to the agent
+- A live URL plus the chrome-devtools MCP server configured in the harness (capture metrics directly via lighthouse_audit and performance_* tools)
+- The Chrome DevTools MCP CLI invoked locally (via `npx -p chrome-devtools-mcp chrome-devtools <tool>`), passing the JSON output to the agent
 
-**Quick mode** — default when none of the above are available. The agent scans source code for structural anti-patterns and labels every finding as `potential impact`.
+Quick mode — default when none of the above are available. Scan source code for structural anti-patterns and label every finding as `potential impact`.
 
 ## Run the audit
 
-Spawn the `web-performance-auditor` subagent. Pass it explicitly:
+Spawn the `web-performance-auditor` subagent (`agents/web-performance-auditor.md`; dispatch it via your harness's subagent mechanism or a same-named persona tool). Pass it explicitly:
 
 - The files, components, or diff under review
 - Any artifact paths (Lighthouse JSON, PSI JSON, CrUX response, trace) or pasted JSON content
 - The target URL or page name when known
 - A note on which mode you expect (Quick or Deep), so the agent surfaces missing inputs if Deep was intended
 
-The subagent returns a scorecard (only populated with sourced values), a ranked list of findings, positive observations, and proactive recommendations.
+The subagent returns a scorecard (only populated with sourced values — mark unmeasured fields `not measured`, never fabricate metrics), a ranked list of findings, positive observations, and proactive recommendations.
 
 ## Output
 

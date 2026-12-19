@@ -1,8 +1,8 @@
 # Multi-Agent Installation Guide
 
-**agent-skills** delivers production-grade engineering workflows and anti-bloat disciplines across 20+ AI coding harnesses.
+**agent-skills** delivers production-grade engineering workflows and anti-bloat disciplines across 15+ AI coding harnesses.
 
-Pick your environment below, or use [`AGENTS.md`](AGENTS.md) as the universal ruleset for any compatible agent.
+Pick your environment below. Installed plugins and extensions load the repo-root [`plugin-context.md`](plugin-context.md) as their runtime contract and route through [`skills/using-agent-skills/SKILL.md`](skills/using-agent-skills/SKILL.md). [`AGENTS.md`](AGENTS.md) is the contributor guide for this repository itself — don't copy it into your own projects.
 
 ---
 
@@ -12,24 +12,28 @@ Install via the Claude Code plugin marketplace:
 
 ```text
 /plugin marketplace add manhquoc2013/agent-skills
-/plugin install agent-skills@agent-skills
+/plugin install agent-skills@addy-agent-skills
 ```
 
-Once installed, all slash commands (`/s-spec`, `/s-plan`, `/s-build`, `/s-debt`, `/s-review`, `/s-simplify`, `/s-ship`) and skills are loaded automatically.
+Once installed, all 12 slash commands (`/s-agent`, `/s-spec`, `/s-plan`, `/s-build`, `/s-test`, `/s-debug`, `/s-guard`, `/s-debt`, `/s-review`, `/s-perf`, `/s-simplify`, `/s-ship`), the skills, and the `SessionStart` hook that injects the `using-agent-skills` router are loaded automatically. `.claude-plugin/plugin.json` exposes only `./.claude/commands` (generated from `commands/*.toml`) and `./hooks/hooks.json`.
 
 ---
 
 ## 2. Cursor
 
-### Option A: Native Workspace Rule (Zero Setup)
-Clone or add `.cursor/rules/agent-skills.mdc` to your project root. Cursor will automatically apply the senior engineering rules and 6-rung ladder on every prompt.
+This repo ships generated `.cursor/` files: `.cursor/rules/agent-skills.mdc` (always-on senior engineering rules and the 6-rung ladder) and `.cursor/hooks.json` (a `SessionStart` hook that runs `hooks/session-start.js` and injects the `using-agent-skills` router). Workflow skills still live in your project's `.cursor/skills/`.
 
-### Option B: Lifecycle Hooks
+### Option A: Project rules + hook (generated, optional)
+Copy `.cursor/rules/agent-skills.mdc` and `.cursor/hooks.json` into your project and keep `hooks/session-start.js` reachable from the repo checkout so Cursor applies the senior engineering rules on every prompt and injects the router at session start.
+
+### Option B: Installer
+The installer copies the skills into `.cursor/skills/` and writes short `/s-*` alias skills from `scripts/cursor-slash-commands.tsv`:
+
 ```bash
-node scripts/cursor-hooks.js install
-# For project-level:
-node scripts/cursor-hooks.js install --project
+./scripts/install-local.sh --only cursor --scope project
 ```
+
+`node scripts/cursor-hooks.js install` only prints the target path and writes no files; copy the shipped `.cursor/hooks.json` instead. See [docs/cursor-setup.md](docs/cursor-setup.md).
 
 ---
 
@@ -49,7 +53,7 @@ Or add to your project's `opencode.json`:
 }
 ```
 
-OpenCode automatically maps intent to skills and enforces the DEFINE → PLAN → BUILD → DEBT → REVIEW → SHIP lifecycle.
+OpenCode discovers the skills and routes intent through `skills/using-agent-skills/SKILL.md`. The repo installer also writes short `/s-*` alias skills for OpenCode (see [docs/opencode-setup.md](docs/opencode-setup.md)). Lifecycle: DEFINE → PLAN → BUILD → VERIFY → DEBT → REVIEW → SHIP.
 
 ---
 
@@ -62,19 +66,19 @@ codex plugin marketplace add manhquoc2013/agent-skills
 codex plugin add agent-skills@agent-skills
 ```
 
-Codex automatically reads `.codex-plugin/plugin.json` and loads `AGENTS.md` into the context thread.
+Codex automatically reads `.codex-plugin/plugin.json`, consumes `skills/` directly, and loads `plugin-context.md` as its runtime contract (the repo's `AGENTS.md` is the contributor guide and is not loaded).
 
 ---
 
 ## 5. Gemini CLI
 
-Install the extension directly:
+Install as native skills (recommended), so Gemini CLI auto-discovers them on demand:
 
 ```bash
-gemini extensions install https://github.com/manhquoc2013/agent-skills
+gemini skills install https://github.com/manhquoc2013/agent-skills.git --path skills
 ```
 
-Registers all 12 commands and loads `AGENTS.md` as continuous context.
+From a local clone: `gemini skills install /path/to/agent-skills/skills/`. Add skills to your project's `GEMINI.md` only for always-on context. The 12 `.gemini/commands/*.toml` slash commands (generated from `commands/*.toml`) are auto-discovered when you run Gemini CLI from the repo root; the extension manifest (`gemini-extension.json`) points its context file at `plugin-context.md`. See [docs/gemini-cli-setup.md](docs/gemini-cli-setup.md).
 
 ---
 
@@ -82,16 +86,17 @@ Registers all 12 commands and loads `AGENTS.md` as continuous context.
 
 - **Copilot CLI**: Copy `.github/copilot-instructions.md` to `~/.copilot/copilot-instructions.md` (global) or keep it in your repository root.
 - **VS Code / JetBrains Copilot Chat**: Reads `.github/copilot-instructions.md` automatically.
+- **Standalone `copilot` CLI plugin**: `copilot plugin marketplace add manhquoc2013/agent-skills`, then `copilot plugin install agent-skills@addy-agent-skills` — see [docs/copilot-cli-setup.md](docs/copilot-cli-setup.md).
 
 ---
 
 ## 7. Antigravity CLI
 
 ```bash
-agy plugin install https://github.com/manhquoc2013/agent-skills
+agy plugin install https://github.com/manhquoc2013/agent-skills.git
 ```
 
-Antigravity auto-converts all commands (`commands/*.toml`) into slash commands and loads workspace guidance from `AGENTS.md`.
+Antigravity installs the repo as a native plugin: it discovers the skills under `skills/` and subagents under `agents/`, and installs the runtime contract from `plugin-context.md`. Affected `agy` 1.1.x releases do not surface the converted `commands/*.toml` wrappers as slash commands. Short `/s-*` commands are therefore installed as alias skills under `~/.gemini/config/skills/s-*/` (IDE) and `~/.gemini/antigravity-cli/skills/s-*/` (CLI); refresh them with `./scripts/install-aliases.sh --only antigravity`. The namespaced `/agent-skills:<skill-name>` invocation is always the fallback. See [docs/antigravity-setup.md](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility).
 
 ---
 

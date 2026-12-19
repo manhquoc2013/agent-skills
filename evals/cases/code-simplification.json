@@ -12,7 +12,7 @@
       },
       {
         "prompt": "Clean up this working code, it has grown hard to follow",
-        "top_k": 3
+        "top_k": 1
       }
     ],
     "negative": [

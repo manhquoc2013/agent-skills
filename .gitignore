@@ -13,4 +13,3 @@ __pycache__/
 # Reference library — vendored, read-only, never committed.
 # Restore/update from upstream: scripts/fetch-knowledges.ps1 (sources in scripts/knowledges-sources.json)
 /knowledges/
-/docs/references/

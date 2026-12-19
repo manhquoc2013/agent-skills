@@ -1,6 +1,6 @@
 ---
 name: git-workflow-and-versioning
-description: Structures git workflow practices. Use when committing, branching, resolving conflicts, opening or reviewing a pull request (PR), or cutting a release. Use when splitting uncommitted work in a messy working tree into clean atomic commits, pushing to a remote, or organizing work across multiple parallel streams. Use when choosing a semantic version bump, tagging, or writing a changelog.
+description: Structures git workflow practices. Use when committing, branching, resolving conflicts, opening a pull request (PR), or cutting a release. Use when splitting uncommitted work in a messy working tree into clean atomic commits, pushing to a remote, or organizing work across multiple parallel streams. Use when choosing a semantic version bump, tagging, or writing a changelog.
 ---
 
 # Git Workflow and Versioning
@@ -319,7 +319,7 @@ Derive the version from the tag rather than hand-editing it in scattered files, 
 
 ### Keep a changelog written for humans
 
-A changelog is not `git log`. It's the curated, consumer-facing answer to "what changed and do I care?" — grouped by `Added / Changed / Fixed / Deprecated / Removed / Security`, newest on top, every entry phrased around user impact, not internal mechanics.
+A changelog is not `git log`. It's the curated, consumer-facing answer to "what changed and do I care?" — grouped by `Added / Changed / Fixed / Deprecated / Removed / Security`, newest on top, every entry phrased around user impact, not internal mechanics. This skill is the single owner of the changelog format and version-bump rules; other skills point here rather than restating a template.
 
 ```markdown
 ## [1.4.0] - 2025-06-12
@@ -386,3 +386,13 @@ Before creating a worktree:
 - [ ] Native worktree tooling was preferred over manual `git worktree add`
 - [ ] Consent was obtained (or a declared preference followed) and the target directory named before creation
 - [ ] The target directory is confirmed git-ignored (`git check-ignore`) or added to `.gitignore` first
+
+If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- `documentation-and-adrs` — README, ADRs, and documentation that changelogs complement
+- `code-review-and-quality` — reviewing each commit before it lands
+- `shipping-and-launch` — releasing the tagged, versioned change
+- `deprecation-and-migration` — migration notes and deprecation windows
+- `ci-cd-and-automation` — running the pre-commit checks in a pipeline
