@@ -41,40 +41,29 @@ function readManifestVersion(manifestPath) {
 }
 
 // Host manifests must point at this fork. Upstream credit (Addy Osmani) belongs
-// in README/docs/KNOWLEDGE_BASE, never in a published manifest URL.
+// in README/docs/KNOWLEDGE_BASE, never in a published manifest. The scan reads
+// raw manifest text so it covers JSON, YAML and JS manifests alike, and also
+// catches git@ / ssh forms that a JSON string walk would miss.
 const CANONICAL_REPO = "https://github.com/manhquoc2013/agent-skills";
-const UPSTREAM_REPO = /github\.com\/addyosmani(?:\b|\/)/i;
-const FORK_REPO = /github\.com\/([A-Za-z0-9_.-]+)\/agent-skills\b/i;
+const GITHUB_REF = /(?:https?:\/\/|git@|ssh:\/\/git@)?(?:www\.)?github\.com[:\/]([A-Za-z0-9_.-]+)(?:\/([A-Za-z0-9_.-]+))?/gi;
 
-function collectManifestUrls(value, found = [], seen = new Set()) {
-  if (typeof value === "string") {
-    for (const match of value.match(/https?:\/\/[^\s"'`)>\]]+/g) ?? []) {
-      const url = match.replace(/[.,;:]+$/, "");
-      if (/github\.com\//i.test(url) && !seen.has(url)) {
-        seen.add(url);
-        found.push(url);
-      }
-    }
-  } else if (Array.isArray(value)) {
-    for (const item of value) collectManifestUrls(item, found, seen);
-  } else if (value && typeof value === "object") {
-    for (const item of Object.values(value)) collectManifestUrls(item, found, seen);
-  }
-  return found;
-}
-
-// Returns one error per manifest URL that points at a repository other than this fork.
-function manifestUrlErrors(manifestPath, manifest) {
+// Returns one error per GitHub reference in the manifest that points at another
+// repository (upstream addyosmani, or any other fork of agent-skills).
+function manifestUrlErrors(manifestPath, rawText) {
   const errors = [];
-  for (const url of collectManifestUrls(manifest)) {
-    const forkMatch = FORK_REPO.exec(url);
-    const pointsAtUpstream = UPSTREAM_REPO.test(url);
-    const pointsAtOtherFork = forkMatch && forkMatch[1].toLowerCase() !== "manhquoc2013";
-    if (pointsAtUpstream || pointsAtOtherFork) {
-      errors.push(
-        `${manifestPath} points at another repository (${url}); use ${CANONICAL_REPO} — credit upstream in README/docs only`,
-      );
-    }
+  const seen = new Set();
+  for (const match of rawText.matchAll(GITHUB_REF)) {
+    const owner = match[1].toLowerCase();
+    const repo = (match[2] || "").toLowerCase();
+    const pointsAtUpstream = owner === "addyosmani";
+    const pointsAtOtherFork = repo === "agent-skills" && owner !== "manhquoc2013";
+    if (!pointsAtUpstream && !pointsAtOtherFork) continue;
+    const ref = match[0].replace(/\.git$/, "");
+    if (seen.has(ref)) continue;
+    seen.add(ref);
+    errors.push(
+      `${manifestPath} points at another repository (${ref}); use ${CANONICAL_REPO} — credit upstream in README/docs only`,
+    );
   }
   return errors;
 }
@@ -101,13 +90,10 @@ function validateVersions(root = ROOT) {
         `${manifestPath} has version ${version ?? "<missing>"}; expected ${expectedVersion}`,
       );
     }
-    if (/\.json$/i.test(manifestPath)) {
-      try {
-        const manifest = JSON.parse(readFileSync(path.join(root, manifestPath), "utf8"));
-        errors.push(...manifestUrlErrors(manifestPath, manifest));
-      } catch (err) {
-        // Unparseable manifests are already reported above as a version mismatch.
-      }
+    try {
+      errors.push(...manifestUrlErrors(manifestPath, readFileSync(path.join(root, manifestPath), "utf8")));
+    } catch (err) {
+      // A missing manifest is already reported above as a version mismatch.
     }
   }
   return { expectedVersion, errors };
@@ -127,7 +113,6 @@ module.exports = {
   MANIFEST_PATHS,
   CANONICAL_REPO,
   readManifestVersion,
-  collectManifestUrls,
   manifestUrlErrors,
   validateVersions,
 };

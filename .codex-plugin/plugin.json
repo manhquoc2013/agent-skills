@@ -1,6 +1,6 @@
 {
   "name": "agent-skills",
   "version": "0.6.13",
-  "description": "Engineering skills and 6-rung ladder for OpenAI Codex CLI and Desktop",
+  "description": "Engineering skills, the 6-rung simplification ladder, and lifecycle workflows for OpenAI Codex CLI and Desktop",
   "contextFile": "plugin-context.md"
 }

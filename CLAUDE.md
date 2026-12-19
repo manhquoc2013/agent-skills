@@ -58,15 +58,15 @@ Before adding a new skill or significantly reworking an existing one, run the pr
 
 ## Pull Requests
 
-PRs target the upstream repository's default branch. In a typical fork setup the upstream remote is `upstream` and your fork is `origin`, but the exact remote names are not what matters here.
+PRs target this repository's default branch (`manhquoc2013/agent-skills`). The upstream project (`addyosmani/agent-skills`) is kept for history and upstream issue references only; do not open PRs there unless you intend to contribute upstream.
 
-- Before opening a PR, search the upstream repository's open PRs and issues for work that touches the same files or rules. If any overlaps, coordinate (build on it, align your rules with it, or rebase after it merges) instead of opening a conflicting PR.
+- Before opening a PR, search this repository's open PRs and issues for work that touches the same files or rules (and check the upstream project when the change mirrors an upstream skill). If any overlaps, coordinate (build on it, align your rules with it, or rebase after it merges) instead of opening a conflicting PR.
 - Prefer small, focused PRs over large refactors of widely shared files (for example, files under `scripts/`), which are more likely to collide with in-flight work.
 
 ## Boundaries
 
 - Always: Run the CONTRIBUTING.md pre-flight checks before creating a new skill directory
 - Always: Follow the skill-anatomy.md format for new skills
-- Always: Check the upstream repo's open PRs and issues for overlap before opening a new PR
+- Always: Check this repository's open PRs and issues for overlap before opening a new PR
 - Never: Add skills that are vague advice instead of actionable processes
 - Never: Duplicate content between skills — reference other skills instead

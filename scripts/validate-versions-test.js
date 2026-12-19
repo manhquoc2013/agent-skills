@@ -119,6 +119,27 @@ test("validateVersions accepts a manifest that points at this fork, whatever the
   }
 });
 
+test("validateVersions scans non-JSON manifests too, including git@ references", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-url-yaml-"));
+  try {
+    for (const rel of MANIFEST_PATHS) writeManifest(root, rel, "4.0.0");
+    fs.writeFileSync(
+      path.join(root, "plugin.yaml"),
+      "name: agent-skills\nversion: 4.0.0\nrepository: git@github.com:addyosmani/agent-skills.git\n",
+      "utf8",
+    );
+
+    const { expectedVersion, errors } = validateVersions(root);
+
+    assert.equal(expectedVersion, "4.0.0");
+    assert.deepEqual(errors, [
+      'plugin.yaml points at another repository (git@github.com:addyosmani/agent-skills); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+    ]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("validateVersions resolves manifests from its root argument, not cwd", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-root-"));
   try {

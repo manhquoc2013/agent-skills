@@ -29,14 +29,14 @@ function getActiveMode() {
 
 function run() {
   const mode = getActiveMode();
-  let instructions = `[agent-skills: active mode is ${mode.toUpperCase()}]\\n`;
+  let instructions = `[agent-skills: active mode is ${mode.toUpperCase()}]\n`;
 
   if (mode === 'ultra') {
-    instructions += 'Enforce ULTRA mode: aggressively challenge unneeded features, push back on bloat, and write the absolute minimum code that satisfies core requirements.\\n';
+    instructions += 'Enforce ULTRA mode: aggressively challenge unneeded features, push back on bloat, and write the absolute minimum code that satisfies core requirements.\n';
   } else if (mode === 'lite') {
-    instructions += 'Enforce LITE mode: present the smallest alternative in one line and let the user confirm before building.\\n';
+    instructions += 'Enforce LITE mode: present the smallest alternative in one line and let the user confirm before building.\n';
   } else {
-    instructions += 'Enforce FULL mode: follow the 6-rung ladder, minimum diff, and zero deliberate shortcuts without an upgrade trigger.\\n';
+    instructions += 'Enforce FULL mode: follow the 6-rung ladder, minimum diff, and zero deliberate shortcuts without an upgrade trigger.\n';
   }
 
   const envelope = {
