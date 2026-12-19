@@ -378,6 +378,7 @@ The portable core stays in shared directories. Host-specific paths are native di
 | GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
 | Contributor tooling | `scripts/` (34 files), `evals/` (31 case files), `.github/workflows/` | Validation, routing evals, and CI |
 | Documentation | `docs/` | Universal guidance and per-tool setup guides |
+| Reference library | `knowledges/` (gitignored), `INDEX.md`, `KNOWLEDGE_BASE.md` | Vendored third-party study copies; restore with `scripts/fetch-knowledges.ps1` |
 
 Tools without a checked-in adapter directory install or copy the shared `skills/` core into their own native location. The [Quick Start](#quick-start) links the setup guide for each supported host.
 

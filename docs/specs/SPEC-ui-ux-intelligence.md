@@ -17,7 +17,7 @@ Build order: `data-intelligence-engine` → `frontend-ui-upgrade`, `asset-sync-a
 
 ## 1. Objective
 
-Upgrade `agent-skills` from high-level markdown-only frontend guidelines into an industry-grade, deterministic **Design Intelligence & UI Engineering System**, drawing directly from the architectural innovations of **UI UX Pro Max** (`docs/references/ui-ux-pro-max-skill-main`).
+Upgrade `agent-skills` from high-level markdown-only frontend guidelines into an industry-grade, deterministic **Design Intelligence & UI Engineering System**, drawing directly from the architectural innovations of **UI UX Pro Max** (`knowledges/ui-ux-pro-max-skill`; restore with `scripts/fetch-knowledges.ps1`).
 
 ### Problems Solved:
 1. **Generic "AI Aesthetic" & Guesswork**: Agents currently generate plain, repetitive, or mismatched UI styles, inaccurate color contrast, and arbitrary typography because `frontend-ui-engineering` only provides high-level text instructions without concrete, searchable design datasets.

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "description": "Upstream GitHub sources for the vendored reference library under knowledges/. The library is not tracked by git; scripts/fetch-knowledges.ps1 restores or updates it from these repositories.",
+  "repositories": [
+    {
+      "name": "ponytail",
+      "path": "ponytail",
+      "repo": "https://github.com/DietrichGebert/ponytail"
+    },
+    {
+      "name": "ui-ux-pro-max-skill",
+      "path": "ui-ux-pro-max-skill",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "name": "superpowers",
+      "path": "superpowers",
+      "repo": "https://github.com/obra/superpowers"
+    },
+    {
+      "name": "skills",
+      "path": "skills",
+      "repo": "https://github.com/mattpocock/skills"
+    },
+    {
+      "name": "loop-engineering",
+      "path": "loop-engineering",
+      "repo": "https://github.com/cobusgreyling/loop-engineering"
+    },
+    {
+      "name": "gsd-core",
+      "path": "gsd-core",
+      "repo": "https://github.com/open-gsd/gsd-core"
+    },
+    {
+      "name": "claude-code-best-practice",
+      "path": "claude-code-best-practice",
+      "repo": "https://github.com/shanraisshan/claude-code-best-practice"
+    },
+    {
+      "name": "caveman",
+      "path": "caveman",
+      "repo": "https://github.com/juliusbrussee/caveman"
+    },
+    {
+      "name": "playwright-cli",
+      "path": "playwright-cli",
+      "repo": "https://github.com/microsoft/playwright-cli"
+    },
+    {
+      "name": "taste-skill",
+      "path": "taste-skill",
+      "repo": "https://github.com/leonxlnx/taste-skill"
+    },
+    {
+      "name": "gsap-skills",
+      "path": "gsap-skills",
+      "repo": "https://github.com/greensock/gsap-skills"
+    }
+  ]
+}

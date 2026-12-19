@@ -32,7 +32,10 @@ Note that commands exist in three parallel directories (Claude Code, Gemini CLI,
 ```bash
 git clone https://github.com/manhquoc2013/agent-skills.git
 cd agent-skills
+powershell -File scripts/fetch-knowledges.ps1
 ```
+
+`knowledges/` is a gitignored study library. Skip the fetch if you only need to edit skills. See [INDEX.md](../INDEX.md) for the map.
 
 There is a `package.json`; `npm run build` regenerates it plus the host descriptors via `scripts/build-agent-dist.js` (CI fails on drift). Validators and unit tests are plain Node scripts — the exact-file test command in §3 covers them. You need:
 

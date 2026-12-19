@@ -2,7 +2,7 @@
 
 ## Objective
 
-Elevate `agent-skills` from a Claude-centric skill catalog into an industry-leading, multi-agent engineering operating system by incorporating the proven, high-impact mechanisms of **Ponytail** (`docs/references/ponytail-main`). 
+Elevate `agent-skills` from a Claude-centric skill catalog into an industry-leading, multi-agent engineering operating system by incorporating the proven, high-impact mechanisms of **Ponytail** (`knowledges/ponytail`; restore with `scripts/fetch-knowledges.ps1`). 
 
 Ponytail demonstrates empirical benchmark advantages (-53% code bloat, -45% token consumption, 98% risky-logic test retention) through:
 1. **The 6-Rung Ladder & Anti-Bloat Modes** (YAGNI, maximum reuse of platform & existing codebase, pushback on speculative complexity).

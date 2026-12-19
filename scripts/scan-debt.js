@@ -50,8 +50,9 @@ function scanMarkers(customPattern) {
     const rawContent = line.substring(secondColon + 1).trim();
 
     // Skip comments that merely mention the word shortcut or ponytail without being a marker
-    if (file.includes('skills/technical-debt-and-shortcuts') || file.includes('scan-debt') || file.startsWith('docs/references/')) {
-      // Exclude the scanner itself, skill documentation, and reference docs
+    const normalized = file.replace(/\\/g, '/');
+    if (normalized.includes('skills/technical-debt-and-shortcuts') || normalized.includes('scan-debt') || normalized.startsWith('knowledges/') || normalized.startsWith('docs/references/')) {
+      // Exclude the scanner itself, skill documentation, and the vendored reference library
       continue;
     }
 

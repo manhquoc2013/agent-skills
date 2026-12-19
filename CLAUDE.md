@@ -14,6 +14,9 @@ hooks/        → Session lifecycle hooks
 references/   → Supplementary checklists and shared contracts (testing, performance, security, accessibility, observability, definition-of-done, orchestration-patterns)
 evals/        → Skill eval cases + framework (see evals/README.md)
 docs/         → Setup guides for different tools
+knowledges/   → Third-party reference library (not tracked by git; restore with scripts/fetch-knowledges.ps1)
+INDEX.md      → Knowledge index for this repo and knowledges/
+KNOWLEDGE_BASE.md → Module notes for the reference library
 ```
 
 ## Skills by Phase

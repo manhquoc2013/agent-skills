@@ -34,8 +34,10 @@ const COUNT_RE = /\b(\d+)\s+skills?\b/gi;
 //                         as an anti-pattern to reject, not as a repo total.
 const COUNT_SCAN_EXCLUDE = new Set(['docs/comparison.md', 'docs/cursor-setup.md']);
 
-// Docs that state repo-wide facts. docs/references/** is vendored third-party
-// material and is never scanned: it is full of other projects' skill counts.
+// Docs that state repo-wide facts. knowledges/** is vendored third-party
+// material (gitignored) and is never scanned: it is full of other projects'
+// skill counts. INDEX.md and KNOWLEDGE_BASE.md stay out of this list for the
+// same reason.
 const COUNT_SCAN_ROOT_FILES = ['AGENTS.md', 'CLAUDE.md'];
 
 function collectCountDocs() {
@@ -48,9 +50,8 @@ function collectCountDocs() {
   const docsDir = path.join(ROOT, 'docs');
   if (!fs.existsSync(docsDir)) return docs;
 
-  // Non-recursive on purpose: the only markdown under docs/references/ belongs
-  // to other projects, and a directory walk is how that boundary gets crossed
-  // by accident later.
+  // Non-recursive on purpose: docs/specs and nested folders are not catalog
+  // claims, and a directory walk is how that boundary gets crossed later.
   for (const entry of fs.readdirSync(docsDir)) {
     if (!entry.endsWith('.md')) continue;
     const rel = `docs/${entry}`;

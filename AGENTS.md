@@ -8,6 +8,8 @@ This file provides guidance to AI coding agents (Claude Code, Cursor, Copilot, A
 
 A collection of skills for Claude.ai and Claude Code for senior software engineers. Skills are packaged instructions and scripts that extend Claude and your coding agents capabilities.
 
+Third-party study material lives in `knowledges/` (not tracked by git). Restore or update it with `powershell -File scripts/fetch-knowledges.ps1`. Read `INDEX.md` for the map. Do not copy code from `knowledges/` into `skills/`.
+
 ## OpenCode Integration
 
 OpenCode uses a **skill-driven execution model** powered by the `skill` tool and this repository's `/skills` directory.
