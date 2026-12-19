@@ -1,4 +1,0 @@
-README.md: OK
-TERMINAL_ART.txt: OK
-alternative_openers.txt: OK
-compressed_version.txt: OK
