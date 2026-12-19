@@ -49,6 +49,76 @@ test("readManifestVersion parses JSON, YAML, JS and marketplace manifests", () =
   }
 });
 
+test("validateVersions rejects manifest URLs that point at the upstream repository", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-url-"));
+  try {
+    for (const rel of MANIFEST_PATHS) writeManifest(root, rel, "4.0.0");
+    const pluginJson = path.join(root, ".claude-plugin/plugin.json");
+    fs.writeFileSync(
+      pluginJson,
+      `${JSON.stringify(
+        {
+          name: "agent-skills",
+          version: "4.0.0",
+          author: { name: "manhquoc2013" },
+          homepage: "https://github.com/addyosmani/agent-skills",
+          repository: "https://github.com/addyosmani/agent-skills",
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    );
+    const marketplace = path.join(root, ".claude-plugin/marketplace.json");
+    fs.writeFileSync(
+      marketplace,
+      `${JSON.stringify(
+        {
+          name: "addy-agent-skills",
+          owner: { name: "manhquoc2013", url: "https://github.com/addyosmani" },
+          plugins: [{ name: "agent-skills", version: "4.0.0" }],
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    );
+
+    const { expectedVersion, errors } = validateVersions(root);
+
+    assert.equal(expectedVersion, "4.0.0");
+    assert.deepEqual(errors, [
+      '.claude-plugin/plugin.json points at another repository (https://github.com/addyosmani/agent-skills); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+      '.claude-plugin/marketplace.json points at another repository (https://github.com/addyosmani); use https://github.com/manhquoc2013/agent-skills — credit upstream in README/docs only',
+    ]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("validateVersions accepts a manifest that points at this fork, whatever the marketplace name", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-url-ok-"));
+  try {
+    for (const rel of MANIFEST_PATHS) writeManifest(root, rel, "4.0.0");
+    fs.writeFileSync(
+      path.join(root, ".claude-plugin/marketplace.json"),
+      `${JSON.stringify(
+        {
+          name: "addy-agent-skills",
+          owner: { name: "manhquoc2013", url: "https://github.com/manhquoc2013" },
+          plugins: [{ name: "agent-skills", version: "4.0.0", homepage: "https://github.com/manhquoc2013/agent-skills" }],
+        },
+        null,
+        2,
+      )}\n`,
+      "utf8",
+    );
+    assert.deepEqual(validateVersions(root), { expectedVersion: "4.0.0", errors: [] });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("validateVersions resolves manifests from its root argument, not cwd", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "agent-skills-validate-versions-root-"));
   try {

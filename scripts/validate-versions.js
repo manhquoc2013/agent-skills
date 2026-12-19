@@ -40,6 +40,45 @@ function readManifestVersion(manifestPath) {
   return manifest.version ?? manifest.plugins?.[0]?.version;
 }
 
+// Host manifests must point at this fork. Upstream credit (Addy Osmani) belongs
+// in README/docs/KNOWLEDGE_BASE, never in a published manifest URL.
+const CANONICAL_REPO = "https://github.com/manhquoc2013/agent-skills";
+const UPSTREAM_REPO = /github\.com\/addyosmani(?:\b|\/)/i;
+const FORK_REPO = /github\.com\/([A-Za-z0-9_.-]+)\/agent-skills\b/i;
+
+function collectManifestUrls(value, found = [], seen = new Set()) {
+  if (typeof value === "string") {
+    for (const match of value.match(/https?:\/\/[^\s"'`)>\]]+/g) ?? []) {
+      const url = match.replace(/[.,;:]+$/, "");
+      if (/github\.com\//i.test(url) && !seen.has(url)) {
+        seen.add(url);
+        found.push(url);
+      }
+    }
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectManifestUrls(item, found, seen);
+  } else if (value && typeof value === "object") {
+    for (const item of Object.values(value)) collectManifestUrls(item, found, seen);
+  }
+  return found;
+}
+
+// Returns one error per manifest URL that points at a repository other than this fork.
+function manifestUrlErrors(manifestPath, manifest) {
+  const errors = [];
+  for (const url of collectManifestUrls(manifest)) {
+    const forkMatch = FORK_REPO.exec(url);
+    const pointsAtUpstream = UPSTREAM_REPO.test(url);
+    const pointsAtOtherFork = forkMatch && forkMatch[1].toLowerCase() !== "manhquoc2013";
+    if (pointsAtUpstream || pointsAtOtherFork) {
+      errors.push(
+        `${manifestPath} points at another repository (${url}); use ${CANONICAL_REPO} — credit upstream in README/docs only`,
+      );
+    }
+  }
+  return errors;
+}
+
 function validateVersions(root = ROOT) {
   const expectedVersion = readManifestVersion(path.join(root, "plugin.json"));
   if (!expectedVersion) {
@@ -62,6 +101,14 @@ function validateVersions(root = ROOT) {
         `${manifestPath} has version ${version ?? "<missing>"}; expected ${expectedVersion}`,
       );
     }
+    if (/\.json$/i.test(manifestPath)) {
+      try {
+        const manifest = JSON.parse(readFileSync(path.join(root, manifestPath), "utf8"));
+        errors.push(...manifestUrlErrors(manifestPath, manifest));
+      } catch (err) {
+        // Unparseable manifests are already reported above as a version mismatch.
+      }
+    }
   }
   return { expectedVersion, errors };
 }
@@ -75,4 +122,12 @@ if (require.main === module) {
   console.log(`All ${MANIFEST_PATHS.length} plugin manifests use version ${expectedVersion}.`);
 }
 
-module.exports = { ROOT, MANIFEST_PATHS, readManifestVersion, validateVersions };
+module.exports = {
+  ROOT,
+  MANIFEST_PATHS,
+  CANONICAL_REPO,
+  readManifestVersion,
+  collectManifestUrls,
+  manifestUrlErrors,
+  validateVersions,
+};

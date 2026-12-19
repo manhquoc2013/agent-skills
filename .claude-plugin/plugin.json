@@ -3,10 +3,10 @@
   "version": "0.6.13",
   "description": "Production-grade engineering skills for AI coding agents — covering the full software development lifecycle from spec to ship.",
   "author": {
-    "name": "Addy Osmani"
+    "name": "manhquoc2013"
   },
-  "homepage": "https://github.com/addyosmani/agent-skills",
-  "repository": "https://github.com/addyosmani/agent-skills",
+  "homepage": "https://github.com/manhquoc2013/agent-skills",
+  "repository": "https://github.com/manhquoc2013/agent-skills",
   "license": "MIT",
   "commands": ["./.claude/commands"],
   "hooks": "./hooks/hooks.json",

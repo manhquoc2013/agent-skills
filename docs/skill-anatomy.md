@@ -150,7 +150,7 @@ The exit criteria. A checklist the agent uses to confirm the skill's process is 
 Skill-specific failure paths may come before it; the canonical line stays last, word for word, so agents, reviewers, and future validators can recognize the stop condition. A Verification section without it is incomplete.
 
 ### See Also
-**Required.** Every skill closes with `## See Also` after `## Verification`: two to five pointers to the adjacent skills (backticked names) and the shared references it builds on (`../../references/<file>.md`), so an agent that finishes this skill knows where the neighboring work is owned. Keep it to names and paths — never restate the referenced content here.
+**Required.** Every skill closes with `## See Also` after `## Verification`: two to five pointers to the adjacent skills (backticked names) and the shared references it builds on (`../../references/<file>.md`), so an agent that finishes this skill knows where the neighboring work is owned. Keep it to names and paths — never restate the referenced content here. `scripts/lib/skill-lint.js` enforces both the section and its position: before this rule existed, four skills carried `## See Also` mid-file and still passed. The `using-agent-skills` router is the only skill exempt from section checks; it also closes with `## See Also`.
 
 ## Supporting Files
 
@@ -265,7 +265,6 @@ Recommended:
 - The standard section flow shown above
 - Equivalent headings such as `How It Works`, `Core Process`, or `Workflow` when they read more naturally for the skill
 - Supporting files only when they keep the main `SKILL.md` focused
-- A `## See Also` section closing the file after `## Verification`
 
 ## Skill-Authoring TDD
 

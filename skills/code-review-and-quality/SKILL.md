@@ -433,14 +433,6 @@ For triaging `npm audit` findings and supply-chain risk (typosquatting, compromi
 
 Default stance: **Request changes** until verification evidence exists — not until the change is perfect; the approval standard at the top still applies. Approval rests on evidence generated *in this review* — tests re-run, a build executed, a screen opened — never on the author's word that it passed.
 
-## See Also
-
-- For detailed security review guidance, see `../../references/security-checklist.md`
-- For performance review checks, see `../../references/performance-checklist.md`
-- `security-and-hardening` — deep audits, threat modeling, and hardening beyond the review lens
-- `receiving-code-review` — the author's side of the review loop
-- `verification-before-completion` — evidence before claiming the review is handled
-
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -498,3 +490,11 @@ After review is complete:
 **Presumptive blockers:** surface and propose the simpler design for each of these; escalate to Required only when the change actively makes structure worse: a refactor that relocates complexity instead of reducing it; a change that pushes a file past the size boundary with no decomposition; feature logic added to a shared module; a near-duplicate of an existing canonical helper; a silent fallback that hides an unclear invariant.
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- For detailed security review guidance, see `../../references/security-checklist.md`
+- For performance review checks, see `../../references/performance-checklist.md`
+- `security-and-hardening` — deep audits, threat modeling, and hardening beyond the review lens
+- `receiving-code-review` — the author's side of the review loop
+- `verification-before-completion` — evidence before claiming the review is handled

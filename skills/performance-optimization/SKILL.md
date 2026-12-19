@@ -219,11 +219,6 @@ npx bundlesize --config bundlesize.config.json
 npx lhci autorun
 ```
 
-## See Also
-
-For detailed performance checklists, optimization commands, and anti-pattern reference, see `../../references/performance-checklist.md`.
-
-
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -283,3 +278,7 @@ After any performance-related change:
 - [ ] Existing tests still pass (optimization didn't break behavior)
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+For detailed performance checklists, optimization commands, and anti-pattern reference, see `../../references/performance-checklist.md`.

@@ -105,6 +105,7 @@ Load the relevant checklist when its concern is in scope:
 - `references/observability-checklist.md` — logs, metrics, traces, alerts
 - `references/testing-patterns.md` — test design and Prove-It pattern
 - `references/orchestration-patterns.md` — persona fan-out and merge rules
+- `references/state-and-context.md` — `STATE.md`/`CONTEXT.md` persistence and handoff across sessions
 
 ## Canonical Router
 

@@ -281,9 +281,15 @@ function generateOpenCode() {
           ".": "./.opencode/plugins/index.js",
           "./plugin": "./.opencode/plugins/index.js"
         },
+        // Skills link `../../references/*.md` and personas live in `agents/`, so
+        // both must ship in the npm tarball. AGENTS.md is a contributor guide
+        // for this repository and is intentionally not published. No `prepare`
+        // hook (it ran a build on every consumer install) and no bash-only
+        // `uninstall` script (it failed on Windows cmd).
         files: [
-          "AGENTS.md",
           "plugin-context.md",
+          "references/",
+          "agents/",
           "hooks/",
           "skills/",
           ".opencode/",
@@ -297,8 +303,6 @@ function generateOpenCode() {
         // `node scripts/build-agent-dist.js`.
         scripts: {
           build: "node scripts/build-agent-dist.js",
-          prepare: "node scripts/build-agent-dist.js",
-          uninstall: "bash scripts/uninstall-local.sh",
           test: "npm run test:gates && npm run test:hooks",
           "test:gates": "node scripts/test-all.js",
           "test:hooks": "node scripts/run-hook-tests.js"

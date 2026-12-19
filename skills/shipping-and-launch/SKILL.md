@@ -322,18 +322,6 @@ Every deployment needs a rollback plan before it happens:
 - Redeploy previous version: < 5 minutes
 - Database rollback: < 15 minutes
 ```
-## See Also
-
-- For the project-wide Definition of Done that every change must clear before this checklist, see `../../references/definition-of-done.md`
-- For security pre-launch checks, see `../../references/security-checklist.md`
-- For performance pre-launch checklist, see `../../references/performance-checklist.md`
-- For accessibility verification before launch, see `../../references/accessibility-checklist.md`
-- For the alerting rules and SLO-tied thresholds, see `observability-and-instrumentation`
-- For pipeline-side deploy, staged-rollout automation, and flag mechanics, see `ci-cd-and-automation`
-- For merging the change in thin slices behind a flag, see `incremental-implementation`
-- For persistent `shortcut:` markers and the debt ledger (distinct from WINDOWS.md), see `technical-debt-and-shortcuts`
-- For the evidence gate before declaring the launch safe, see `verification-before-completion`
-
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -386,3 +374,15 @@ For every shipped service:
 - [ ] Error budget policy in place: know what action to take when budget drops below 20% and when it's exhausted
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
+
+## See Also
+
+- For the project-wide Definition of Done that every change must clear before this checklist, see `../../references/definition-of-done.md`
+- For security pre-launch checks, see `../../references/security-checklist.md`
+- For performance pre-launch checklist, see `../../references/performance-checklist.md`
+- For accessibility verification before launch, see `../../references/accessibility-checklist.md`
+- For the alerting rules and SLO-tied thresholds, see `observability-and-instrumentation`
+- For pipeline-side deploy, staged-rollout automation, and flag mechanics, see `ci-cd-and-automation`
+- For merging the change in thin slices behind a flag, see `incremental-implementation`
+- For persistent `shortcut:` markers and the debt ledger (distinct from WINDOWS.md), see `technical-debt-and-shortcuts`
+- For the evidence gate before declaring the launch safe, see `verification-before-completion`

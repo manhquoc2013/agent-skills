@@ -32,7 +32,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 | Repo | Adopted? | Target files in host | Freshness |
 |---|---|---|---|
 | `ponytail` | Partial | `skills/code-simplification/`, `skills/technical-debt-and-shortcuts/` | Stable (local clone) |
-| `ui-ux-pro-max-skill` | Yes (vendored MIT, attribution kept) | `skills/frontend-ui-engineering/data/`, `scripts/`, `scripts/search.py`, `scripts/ui-search.*` | **DRIFT**: host 79/192/119/22/17 (`2026-08-26`) < upstream 80/194/141/23/20 (`2026-11-26`) |
+| `ui-ux-pro-max-skill` | Yes (vendored MIT, attribution kept) | `skills/frontend-ui-engineering/data/`, `scripts/`, `scripts/search.py`, `scripts/ui-search.*` | Aligned: host `catalog-summary.json` = upstream (`verifiedAt 2026-11-26`) — 89 styles (80 searchable), 194 profiles, 141 UX guidelines, 23 stacks, 20 motion presets |
 | `superpowers` | Partial | many skills in `skills/`, `references/orchestration-patterns.md`, `docs/skill-anatomy.md` | Stable (local clone) |
 | `skills` | Partial | `skills/interview-me/`, `skills/document-clarification/`, `skills/context-engineering/` | Stable (local clone) |
 | `loop-engineering` | Partial | `skills/autonomous-agent-workflow/`, `references/orchestration-patterns.md`, `references/state-and-context.md`, `plugin-context.md` | Stable (local clone) |
@@ -54,6 +54,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* The README reports the Ponytail 5 benchmark (`-53%` code, `-45%` tokens, `98%` of risky logic tested); `/ponytail-review` reads whole files beyond the diff; `/ponytail-audit` ranks what to fix first. `AGENTS.md` requires shortcuts in the form `shortcut: <limit>, <upgrade trigger>`.
   - *Outputs / Side-effects:* smaller diffs; 4-part review findings (what / problem / fix / if skipped).
+  - *Code-level (2026-12-19 survey):* 7 skill + 7 `commands/*.toml`, `hooks/ponytail-activate.js` and `hooks/ponytail-lean.js`, `band/ledger.js` (gain ledger), `adapters/` for 15+ agents. `ponytail-gain` measures token savings, `ponytail-audit` ranks findings, `ponytail-review` reads beyond the diff. Host already ports the rung ladder, shortcut marker, `scan-debt`, and the mode hook; gain ledger/audit/review are not adopted.
 - **Notes & Risks:** MIT (DietrichGebert, 2026). This repo inspired `code-simplification` and the shortcut rule; the Ponytail skill was not copied verbatim.
 
 ### [KB-102] UI UX Pro Max — Design intelligence for agents
@@ -62,7 +63,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Core purpose:** Skill/tool providing design intelligence: find styles, palettes, fonts, charts, UX guidelines; the upstream version generates a design system from project requirements.
 - **How it works:** `python3 src/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>` (domains: product, style, typography, color, landing, chart, ux, icons, …) → (optional) `--design-system` to generate pattern/style/color/typography.
 - **Key technical components:**
-  - *Core Logic / Rules:* Upstream (verifiedAt `2026-11-26`): 80 UI styles, 194 reasoning profiles, 141 UX guidelines, 23 stack guides, 20 motion presets. The data vendored in the host (`skills/frontend-ui-engineering/data/`) is an older copy (`2026-08-26`): 79 styles / 192 profiles / 119 UX / 22 stacks / 17 motion presets. `CLAUDE.md` describes BM25 + regex, source of truth `src/ui-ux-pro-max/`, no symlinks because of git-on-Windows. Pre-delivery checklist: no emoji as icons, text contrast 4.5:1, visible focus, `prefers-reduced-motion`.
+  - *Core Logic / Rules:* Upstream `catalog-summary.json` (`verifiedAt 2026-11-26`): 89 UI styles (80 searchable, 51 active, 29 supplemental, 9 deprecated), 194 products/palettes/reasoningProfiles, 141 UX guidelines, 23 stack guides (1346 guidelines), 20 motion presets, 74 font pairings, 1934 Google fonts, 25 chart types. The vendored host copy `skills/frontend-ui-engineering/data/catalog-summary.json` is the **same** `verifiedAt 2026-11-26` data (CSV row counts and stack file sizes match upstream): no drift. `CLAUDE.md` describes BM25 + regex, source of truth `src/ui-ux-pro-max/`, no symlinks because of git-on-Windows. Pre-delivery checklist: no emoji as icons, text contrast 4.5:1, visible focus, `prefers-reduced-motion`.
   - *Outputs / Side-effects:* design recommendations; text design system with pattern/style/color/typography.
 - **Notes & Risks:** MIT (Next Level Builder, 2024). Directly related to this repo's `frontend-ui-engineering` (local search + UI checklist). Do not copy datasets from `knowledges/` into agent-skills' git; the only explicitly documented exception is the MIT copy of UI UX Pro Max vendored in `skills/frontend-ui-engineering/data/` + `scripts/` (`data/data-provenance.json`, `data/google-font-licenses.json`), and license attribution must be kept when updating.
 
@@ -94,7 +95,8 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* patterns include Daily Triage, Thin loop, PR Babysitter, CI Sweeper, Dependency Sweeper, Changelog Drafter, Post-Merge Cleanup, Issue Triage. The README warns about token cost and failures when running unattended. `AGENTS.md`: isolate unsupervised changes with git worktrees; new patterns must be registered in `patterns/registry.yaml`.
   - *Outputs / Side-effects:* `STATE.md`, Loop Ready score, PRs.
-- **Notes & Risks:** MIT (Cobus Greyling and contributors, 2026). Close to agent-skills' autonomous/loop workflow; the loop CLI is not added to the pack runtime.
+  - *Code-level (2026-12-19 survey):* 17 packages under `tools/` (`loop`, `loop-audit`, `loop-context`, `loop-cost`, `loop-gate`, `loop-init`, `loop-metrics`, `loop-sandbox`, `loop-swarm`, `loop-sync`, `loop-worktree`, `readiness-core`, `mcp-server`, …); CLI `node dist/cli.js doctor|status`; `loop-audit --suggest`; `patterns/registry.yaml` + `registry.schema.json` validated in CI; 7 core skills plus `starters/` per tool; `gate.yaml`, `loop-budget.md`, `loop-constraints.md`, `stories/`. Host ports only the concepts (L1→L3 ladder, Ruling ledger, attempt ledger) — none of the tooling.
+- **Notes & Risks:** MIT (Cobus Greyling and contributors, 2026). Close to agent-skills' autonomous/loop workflow; the loop CLI is not added to the pack runtime. Highest un-mined code value for P4.3 (`loop-audit`/readiness-core, gate/cost/budget, pattern registry).
 
 ### [KB-106] GSD Core — Spec-driven + context engineering
 - **Reference sources:** `knowledges/gsd-core/README.md`, `knowledges/gsd-core/LICENSE`
@@ -105,7 +107,8 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
   - *Inputs / Triggers:* `npx @opengsd/gsd-core@latest`; `/gsd-new-project` or `/gsd-onboard`.
   - *Core Logic / Rules:* README: heavy research/planning/execution runs inside subagents; artifacts `STATE.md` and `CONTEXT.md` persist across sessions; the verify step re-walks what was done before declaring completion. Install via the installer; do not hand-copy `agents/` or `commands/`.
   - *Outputs / Side-effects:* shipped phases, PRs, archived state.
-- **Notes & Risks:** MIT (Open GSD, 2026). Upstream `https://github.com/open-gsd/gsd-core`. Close to `spec-driven-development` and `planning-and-task-breakdown`; the GSD installer is not added to this pack.
+  - *Code-level (2026-12-19 survey):* v1.25.0 — ~76 skills (`skills/gsd-*`), ~74 commands, 36 agents ×2 (normal + `.compact` variants for clean-context subagents), ~50 JS/SH hooks including `gsd-secret-read-guard.js` (381 KB), `gsd-agent-isolation-guard.js`, `gsd-context-monitor.js`, injection scanner, autopause, statusline; hundreds of `.test.cjs` tests, VSCode extension, opencode/kilo/pi adapters. Host has only borrowed the `STATE.md`/`CONTEXT.md` ideas.
+- **Notes & Risks:** MIT (Open GSD, 2026). Upstream `https://github.com/open-gsd/gsd-core`. Close to `spec-driven-development` and `planning-and-task-breakdown`; the GSD installer is not added to this pack. High churn upstream (1.26 MB CHANGELOG) — port mechanisms selectively, never vendor the repo.
 
 ### [KB-107] Claude Code Best Practice — Claude Code configuration and orchestration
 - **Reference sources:** `knowledges/claude-code-best-practice/README.md`, `knowledges/claude-code-best-practice/CLAUDE.md`, `knowledges/claude-code-best-practice/LICENSE`
@@ -125,7 +128,8 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* README: `/caveman` answers in answer-first structure; does not touch the user's prompt; payload (code/commands/paths/errors) is verbatim. Read less measured 42.9% cheaper across 32 Sonnet 5.5 tasks (32/32 pass). Ships the `caveman`, `ultracave`, and `megacave` skills plus many auxiliary skills under `skills/`.
   - *Outputs / Side-effects:* cheaper sessions; shorter output; local proxy.
-- **Notes & Risks:** Apache-2.0 since 3.0.0 (`LICENSING.md`); `LICENSE-MIT` keeps the earlier MIT license. Caveman Cloud is not in this repo. Related to agent-skills' token budget / progressive disclosure; the proxy is not wired into the pack.
+  - *Code-level (2026-12-19 survey):* real code, not docs-only — Go proxy/engine/shrink/browse/mem/mcp packages, `trim-2` local model (3.6 MB) that keeps answer lines, cache-aware folding with `caveman_retrieve`; 22 skills, 8 commands. The "Say less" rules (answer-first, one idea per sentence, payload verbatim, never rewrite the user's prompt, drop compression on security warnings) are usable without the proxy.
+- **Notes & Risks:** Apache-2.0 since 3.0.0 (`LICENSING.md`); `LICENSE-MIT` keeps the earlier MIT license and `TRADEMARKS.md` restricts trademark use. Caveman Cloud is not in this repo. Related to agent-skills' token budget / progressive disclosure; the proxy is not wired into the pack (and should not be — it intercepts API traffic).
 
 ### [KB-109] Playwright CLI — Token-efficient browser automation for coding agents
 - **Reference sources:** `knowledges/playwright-cli/README.md`, `knowledges/playwright-cli/skills/playwright-cli/SKILL.md`, `knowledges/playwright-cli/LICENSE`
@@ -136,7 +140,8 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
   - *Inputs / Triggers:* Node.js 20+; Claude Code, Copilot, or another agent.
   - *Core Logic / Rules:* headless by default; `--headed` to see the browser. Default profile is in-memory; headless shuts down after 1 hour with no commands. `playwright-cli show` opens the session dashboard.
   - *Outputs / Side-effects:* browser actions, snapshots, screenshots.
-- **Notes & Risks:** Apache-2.0. Related to this pack's `browser-testing-with-devtools`; do not replace the internal skill with this CLI.
+  - *Code-level (2026-12-19 survey):* v0.1.27 — the 17.7 KB SKILL ships with 10 reference files (session management, test generation, tracing, request mocking, storage state, video, PR attachments, …); `playwright-cli.js` delegates to `playwright-core` CLI; `skillCheck.js` compares installed skill version; `--json` error contract; skill pins `allowed-tools: Bash(playwright-cli:*)`.
+- **Notes & Risks:** Apache-2.0 (© Microsoft; keep attribution and state changes). Related to this pack's `browser-testing-with-devtools`; do not replace the internal skill with this CLI — the 10 references and version check are the cheap port (P4.2).
 
 ### [KB-110] Taste Skill — Art direction for coding agents
 - **Reference sources:** `knowledges/taste-skill/README.md`, `knowledges/taste-skill/LICENSE`
@@ -146,7 +151,8 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* write the first sentence before the layout; inspect images/fonts/clips before building the page; the style selector comes from the brief + material; check phone layout. The compact ZIP needs no global install.
   - *Outputs / Side-effects:* built pages; `.taste-skill/` previews; copy.
-- **Notes & Risks:** MIT (Leonxlnx, 2026). Close to `frontend-ui-engineering` and KB-102; do not copy Taste skills into the pack's `skills/`.
+  - *Code-level (2026-12-19 survey):* 2 skills, ~60 references, 14 JSON libraries (`patterns.json` 1.31 MB, `sites.json` 431 KB, `studied-moves.json` 404 KB), and real scripts — `gate.mjs` (Stop hook, `--hook claude`), `look.mjs` (local Chrome check), `style.mjs` (direction from library), `consistency.mjs` (1.13 MB generated blob), `copy-lint`, `pack.mjs`. `SKILL.md` frontmatter wires the Stop hook.
+- **Notes & Risks:** MIT (Leonxlnx, 2026). Close to `frontend-ui-engineering` and KB-102; do not copy Taste skills into the pack's `skills/`. Benchmark claims in README are marketing-grade; trust the mechanism, not the numbers. Porting the gate is L-sized (P4.3).
 
 ### [KB-111] GSAP Skills — Official GreenSock skills for agents
 - **Reference sources:** `knowledges/gsap-skills/README.md`, `knowledges/gsap-skills/LICENSE`
@@ -171,7 +177,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 ---
 
 ### Part B Gaps Summary
-- The full code of each library has not been read in depth; the index stops at the README + agent instruction files that were opened.
+- The index is README-based plus a 2026-12-19 directory/code survey (package lists, hooks, scripts, tests) for the libraries whose value sits in code: ponytail, loop-engineering, gsd-core, caveman, playwright-cli, taste-skill. Deep source reading and running upstream tests has not been done for every library.
 - All 12 libraries are now git clones (fixing the earlier extracted-snapshot state). `fetch-knowledges.ps1` updates via shallow fetch + hard reset; it only skips non-git-clone directories when `-Force` is absent.
 - Licenses read: MIT or Apache-2.0 depending on the library; still, read each library's LICENSE before reuse, and do not copy code into `skills/` — the only explicitly documented exception: UI UX Pro Max MIT data vendored in `skills/frontend-ui-engineering/`, keeping license attribution.
 - `knowledges/agent-skills/` is Addy Osmani's upstream; the catalog under maintenance lives in the fork's `skills/`.
