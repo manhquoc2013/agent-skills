@@ -107,7 +107,7 @@ Installed plugins and extensions load [`plugin-context.md`](plugin-context.md) f
 
 We don't accept translations of the documentation (README, `docs/`) or of skills and their content. Translated copies drift out of sync as skills and docs evolve, and we have no way to maintain them long-term without leaning on agent translations plus community corrections, which adds maintenance cost for limited value. Keep all skills, docs, and contributions in English.
 
-Documented exception: `INDEX.md` and `KNOWLEDGE_BASE.md` are maintained in Vietnamese as knowledge-base index and module notes for the gitignored `knowledges/` study library. Every other doc, skill, and contribution stays in English.
+All skills, commands, personas, references, and documentation in this repository are written in English only; do not add translations.
 
 ## Testing Hooks
 

@@ -1,177 +1,177 @@
 # KNOWLEDGE_BASE — agent-skills
 
-> Bộ tài liệu đọc hiểu kho tham khảo, phân rã theo module để đọc/chunk.
-> Quy ước mã module: `KB-001` = dự án agent-skills; `KB-101..KB-112` = dự án tham khảo trong `knowledges/`.
-> Mọi module chỉ tổng hợp từ nguồn đã đọc; phần chưa rõ nằm ở Gaps (INDEX.md §4), không suy diễn bổ sung.
-> `knowledges/` không nằm trong git. Tải về: `powershell -File scripts/fetch-knowledges.ps1`.
+> A reading companion for the reference library, broken down into modules for reading/chunking.
+> Module code convention: `KB-001` = the agent-skills project; `KB-101..KB-112` = reference projects in `knowledges/`.
+> Every module is synthesized only from sources that were read; anything unclear lives in Gaps (INDEX.md §4), with no added inference.
+> `knowledges/` is not in git. Fetch it with: `powershell -File scripts/fetch-knowledges.ps1`.
 
 ---
 
-## PHẦN A — DỰ ÁN AGENT-SKILLS
+## PART A — THE AGENT-SKILLS PROJECT
 
-### [KB-001] Tổng quan catalog skill
-- **Nguồn tham chiếu:** `README.md`, `AGENTS.md`, `CLAUDE.md`
+### [KB-001] Skill catalog overview
+- **Reference sources:** `README.md`, `AGENTS.md`, `CLAUDE.md`
 - **Tags:** `#agent-skills #lifecycle #skills #references`
-- **Mục đích cốt lõi:** Đóng gói workflow kỹ thuật cấp senior thành `SKILL.md` để agent làm theo nhất quán qua các pha Define → Plan → Build → Verify → Review → Ship.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* mỗi skill là quy trình có bước và điều kiện thoát, không phải văn xuôi tham khảo. Checklist dùng chung nằm ở `references/`. Kho bên thứ ba nằm ở `knowledges/` và không được copy vào skill — ngoại lệ duy nhất đã ghi rõ là dữ liệu MIT của UI UX Pro Max được vendor trong `skills/frontend-ui-engineering/` kèm ghi công license.
-  - *Outputs / Side-effects:* skill, persona, slash command, eval case.
-- **Điểm lưu ý & Rủi ro:** `references/` (nội bộ pack) khác `knowledges/` (thư viện ngoài, không track git).
+- **Core purpose:** Package senior-level engineering workflows as `SKILL.md` so agents follow them consistently across the Define → Plan → Build → Verify → Review → Ship phases.
+- **Key technical components:**
+  - *Core Logic / Rules:* each skill is a procedure with steps and exit criteria, not reference prose. Shared checklists live in `references/`. Third-party libraries live in `knowledges/` and must not be copied into skills — the only explicitly documented exception is the MIT data of UI UX Pro Max vendored in `skills/frontend-ui-engineering/` with license attribution.
+  - *Outputs / Side-effects:* skills, personas, slash commands, eval cases.
+- **Notes & Risks:** `references/` (pack-internal) differs from `knowledges/` (external library, not git-tracked).
 
 ---
 
-## PHẦN B — KHO THAM KHẢO `knowledges/` (KB-101..KB-112)
+## PART B — THE `knowledges/` REFERENCE LIBRARY (KB-101..KB-112)
 
-> Mỗi module = một dự án mã nguồn mở vendored. Nguồn đọc: README gốc + (`AGENTS.md` / `CLAUDE.md` khi có) + LICENSE.
-> Mục "Liên hệ với agent-skills" chỉ nêu mối liên hệ nhìn thấy được từ nguồn đã đọc.
+> Each module = one vendored open-source project. Sources read: original README + (`AGENTS.md` / `CLAUDE.md` when present) + LICENSE.
+> The "Relation to agent-skills" item only states relationships visible from the sources read.
 
-### Trạng thái khai thác (tóm tắt)
+### Adoption status (summary)
 
-License và cơ chế độc đáo chi tiết: xem `INDEX.md` §3. Đối chiếu tại lần rà soát 2026-12-19.
+Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the 2026-12-19 review.
 
-| Repo | Đã áp dụng? | File đích trong host | Độ tươi |
+| Repo | Adopted? | Target files in host | Freshness |
 |---|---|---|---|
-| `ponytail` | Một phần | `skills/code-simplification/`, `skills/technical-debt-and-shortcuts/` | Ổn định (clone local) |
-| `ui-ux-pro-max-skill` | Có (vendored MIT, giữ ghi công) | `skills/frontend-ui-engineering/data/`, `scripts/`, `scripts/search.py`, `scripts/ui-search.*` | **LỆCH**: host 79/192/119/22/17 (`2026-08-26`) < upstream 80/194/141/23/20 (`2026-11-26`) |
-| `superpowers` | Một phần | nhiều skill trong `skills/`, `references/orchestration-patterns.md`, `docs/skill-anatomy.md` | Ổn định (clone local) |
-| `skills` | Một phần | `skills/interview-me/`, `skills/document-clarification/`, `skills/context-engineering/` | Ổn định (clone local) |
-| `loop-engineering` | Một phần | `skills/autonomous-agent-workflow/`, `references/orchestration-patterns.md`, `references/state-and-context.md`, `plugin-context.md` | Ổn định (clone local) |
-| `gsd-core` | Một phần | `references/state-and-context.md`, `skills/planning-and-task-breakdown/`, `skills/context-engineering/` | Ổn định (clone local) |
-| `claude-code-best-practice` | Một phần | `docs/agents.md`, `agents/`, `references/orchestration-patterns.md`, `hooks/` | Ổn định (clone local) |
-| `caveman` | Không (tham khảo) | — | Ổn định (clone local) |
-| `playwright-cli` | Một phần (fallback) | `skills/browser-testing-with-devtools/` | Ổn định (clone local) |
-| `taste-skill` | Không (tham khảo) | — | Ổn định (clone local) |
-| `gsap-skills` | Không (tham khảo) | — | Ổn định (clone local) |
-| `agent-skills` | Không (đối chiếu) | `skills/`, `agents/`, `references/` của fork | Snapshot clone `57d90c8` |
+| `ponytail` | Partial | `skills/code-simplification/`, `skills/technical-debt-and-shortcuts/` | Stable (local clone) |
+| `ui-ux-pro-max-skill` | Yes (vendored MIT, attribution kept) | `skills/frontend-ui-engineering/data/`, `scripts/`, `scripts/search.py`, `scripts/ui-search.*` | **DRIFT**: host 79/192/119/22/17 (`2026-08-26`) < upstream 80/194/141/23/20 (`2026-11-26`) |
+| `superpowers` | Partial | many skills in `skills/`, `references/orchestration-patterns.md`, `docs/skill-anatomy.md` | Stable (local clone) |
+| `skills` | Partial | `skills/interview-me/`, `skills/document-clarification/`, `skills/context-engineering/` | Stable (local clone) |
+| `loop-engineering` | Partial | `skills/autonomous-agent-workflow/`, `references/orchestration-patterns.md`, `references/state-and-context.md`, `plugin-context.md` | Stable (local clone) |
+| `gsd-core` | Partial | `references/state-and-context.md`, `skills/planning-and-task-breakdown/`, `skills/context-engineering/` | Stable (local clone) |
+| `claude-code-best-practice` | Partial | `docs/agents.md`, `agents/`, `references/orchestration-patterns.md`, `hooks/` | Stable (local clone) |
+| `caveman` | No (reference) | — | Stable (local clone) |
+| `playwright-cli` | Partial (fallback) | `skills/browser-testing-with-devtools/` | Stable (local clone) |
+| `taste-skill` | No (reference) | — | Stable (local clone) |
+| `gsap-skills` | No (reference) | — | Stable (local clone) |
+| `agent-skills` | No (comparison) | `skills/`, `agents/`, `references/` of the fork | Snapshot clone `57d90c8` |
 
 ---
 
-### [KB-101] Ponytail — Lazy senior dev trong coding agent
-- **Nguồn tham chiếu:** `knowledges/ponytail/README.md`, `knowledges/ponytail/AGENTS.md`, `knowledges/ponytail/LICENSE`
+### [KB-101] Ponytail — Lazy senior dev in coding agents
+- **Reference sources:** `knowledges/ponytail/README.md`, `knowledges/ponytail/AGENTS.md`, `knowledges/ponytail/LICENSE`
 - **Tags:** `#ponytail #yagni #minimal-diff #review #audit`
-- **Mục đích cốt lõi:** Đưa tư duy "lazy senior dev" vào agent: chỉ viết phần task cần, tái sử dụng nền tảng/code sẵn có, không cắt validation, xử lý lỗi, bảo mật, accessibility.
-- **Luồng hoạt động:** trước khi viết, liệt kê caller/test/fixture bị ảnh hưởng → chọn nấc nhỏ nhất vẫn đủ (không cần tồn tại → đã có trong repo → stdlib → dependency → một dòng → code tối thiểu) → review/audit xếp hạng finding.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* README nêu benchmark Ponytail 5 (`-53%` code, `-45%` token, `98%` logic rủi ro có test); `/ponytail-review` đọc cả file ngoài diff; `/ponytail-audit` xếp hạng việc cần sửa trước. `AGENTS.md` yêu cầu shortcut có dạng `shortcut: <limit>, <upgrade trigger>`.
-  - *Outputs / Side-effects:* diff nhỏ hơn; finding review 4 phần (what / problem / fix / nếu bỏ qua).
-- **Điểm lưu ý & Rủi ro:** MIT (DietrichGebert, 2026). Repo này đã lấy cảm hứng cho `code-simplification` và quy tắc shortcut; không copy nguyên văn skill Ponytail.
+- **Core purpose:** Bring "lazy senior dev" thinking into the agent: write only what the task needs, reuse existing foundations/code, and do not cut validation, error handling, security, or accessibility.
+- **How it works:** before writing, list affected callers/tests/fixtures → choose the smallest rung that still suffices (no need to exist → already in the repo → stdlib → dependency → one line → minimal code) → review/audit ranks findings.
+- **Key technical components:**
+  - *Core Logic / Rules:* The README reports the Ponytail 5 benchmark (`-53%` code, `-45%` tokens, `98%` of risky logic tested); `/ponytail-review` reads whole files beyond the diff; `/ponytail-audit` ranks what to fix first. `AGENTS.md` requires shortcuts in the form `shortcut: <limit>, <upgrade trigger>`.
+  - *Outputs / Side-effects:* smaller diffs; 4-part review findings (what / problem / fix / if skipped).
+- **Notes & Risks:** MIT (DietrichGebert, 2026). This repo inspired `code-simplification` and the shortcut rule; the Ponytail skill was not copied verbatim.
 
-### [KB-102] UI UX Pro Max — Design intelligence cho agent
-- **Nguồn tham chiếu:** `knowledges/ui-ux-pro-max-skill/README.md`, `knowledges/ui-ux-pro-max-skill/CLAUDE.md`, `knowledges/ui-ux-pro-max-skill/LICENSE`
+### [KB-102] UI UX Pro Max — Design intelligence for agents
+- **Reference sources:** `knowledges/ui-ux-pro-max-skill/README.md`, `knowledges/ui-ux-pro-max-skill/CLAUDE.md`, `knowledges/ui-ux-pro-max-skill/LICENSE`
 - **Tags:** `#ui #ux #design-system #bm25 #search`
-- **Mục đích cốt lõi:** Skill/công cụ cung cấp trí tuệ thiết kế: tìm style, palette, font, chart, guideline UX; bản upstream sinh design system từ yêu cầu dự án.
-- **Luồng hoạt động:** `python3 src/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>` (các domain: product, style, typography, color, landing, chart, ux, icons, …) → (tuỳ chọn) `--design-system` để sinh pattern/style/màu/chữ.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* Upstream (verifiedAt `2026-11-26`): 80 UI styles, 194 reasoning profiles, 141 UX guidelines, 23 stack guides, 20 motion presets. Dữ liệu vendored trong host (`skills/frontend-ui-engineering/data/`) là bản cũ hơn (`2026-08-26`): 79 style / 192 profile / 119 UX / 22 stack / 17 motion preset. `CLAUDE.md` mô tả BM25 + regex, source of truth `src/ui-ux-pro-max/`, không dùng symlink vì git-on-Windows. Checklist pre-delivery: không dùng emoji làm icon, contrast chữ 4.5:1, focus visible, `prefers-reduced-motion`.
-  - *Outputs / Side-effects:* khuyến nghị thiết kế; design system dạng văn bản có pattern/style/màu/typography.
-- **Điểm lưu ý & Rủi ro:** MIT (Next Level Builder, 2024). Liên hệ trực tiếp với `frontend-ui-engineering` của repo này (search local + checklist UI). Không copy dataset từ `knowledges/` vào git của agent-skills; ngoại lệ duy nhất đã ghi rõ là bản MIT của UI UX Pro Max được vendor trong `skills/frontend-ui-engineering/data/` + `scripts/` (`data/data-provenance.json`, `data/google-font-licenses.json`), phải giữ ghi công license khi cập nhật.
+- **Core purpose:** Skill/tool providing design intelligence: find styles, palettes, fonts, charts, UX guidelines; the upstream version generates a design system from project requirements.
+- **How it works:** `python3 src/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>` (domains: product, style, typography, color, landing, chart, ux, icons, …) → (optional) `--design-system` to generate pattern/style/color/typography.
+- **Key technical components:**
+  - *Core Logic / Rules:* Upstream (verifiedAt `2026-11-26`): 80 UI styles, 194 reasoning profiles, 141 UX guidelines, 23 stack guides, 20 motion presets. The data vendored in the host (`skills/frontend-ui-engineering/data/`) is an older copy (`2026-08-26`): 79 styles / 192 profiles / 119 UX / 22 stacks / 17 motion presets. `CLAUDE.md` describes BM25 + regex, source of truth `src/ui-ux-pro-max/`, no symlinks because of git-on-Windows. Pre-delivery checklist: no emoji as icons, text contrast 4.5:1, visible focus, `prefers-reduced-motion`.
+  - *Outputs / Side-effects:* design recommendations; text design system with pattern/style/color/typography.
+- **Notes & Risks:** MIT (Next Level Builder, 2024). Directly related to this repo's `frontend-ui-engineering` (local search + UI checklist). Do not copy datasets from `knowledges/` into agent-skills' git; the only explicitly documented exception is the MIT copy of UI UX Pro Max vendored in `skills/frontend-ui-engineering/data/` + `scripts/` (`data/data-provenance.json`, `data/google-font-licenses.json`), and license attribution must be kept when updating.
 
-### [KB-103] Superpowers — Methodology skill cho coding agent
-- **Nguồn tham chiếu:** `knowledges/superpowers/README.md`, `knowledges/superpowers/AGENTS.md`, `knowledges/superpowers/LICENSE`
+### [KB-103] Superpowers — Methodology skills for coding agents
+- **Reference sources:** `knowledges/superpowers/README.md`, `knowledges/superpowers/AGENTS.md`, `knowledges/superpowers/LICENSE`
 - **Tags:** `#superpowers #tdd #brainstorming #plans #subagent`
-- **Mục đích cốt lõi:** Methodology đầy đủ cho coding agent: hỏi rõ việc cần làm, viết spec theo khúc, lập plan, TDD red/green, rồi subagent-driven-development.
-- **Luồng hoạt động:** kích hoạt skill tự động → brainstorming/spec → implementation plan → TDD + YAGNI + DRY → thực thi theo plan, có review.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* README liệt kê skill theo nhóm Testing (`test-driven-development`), Debugging (`systematic-debugging`, `verification-before-completion`), Collaboration (`brainstorming`, `writing-plans`, `dispatching-parallel-agents`, `requesting-code-review`, `receiving-code-review`, …), Meta (`writing-skills`, `using-superpowers`). Triết lý: TDD, systematic over ad-hoc, complexity reduction, evidence over claims.
-  - *Outputs / Side-effects:* spec, plan, test, review.
-- **Điểm lưu ý & Rủi ro:** MIT (Jesse Vincent, 2025). `docs/comparison.md` của repo này so sánh Superpowers với agent-skills. `AGENTS.md` của Superpowers là quy tắc đóng góp của *họ*, không áp dụng khi sửa agent-skills.
+- **Core purpose:** A full methodology for coding agents: clarify what needs to be done, write the spec in chunks, make a plan, TDD red/green, then subagent-driven development.
+- **How it works:** automatic skill activation → brainstorming/spec → implementation plan → TDD + YAGNI + DRY → execute per plan, with review.
+- **Key technical components:**
+  - *Core Logic / Rules:* README lists skills by group: Testing (`test-driven-development`), Debugging (`systematic-debugging`, `verification-before-completion`), Collaboration (`brainstorming`, `writing-plans`, `dispatching-parallel-agents`, `requesting-code-review`, `receiving-code-review`, …), Meta (`writing-skills`, `using-superpowers`). Philosophy: TDD, systematic over ad-hoc, complexity reduction, evidence over claims.
+  - *Outputs / Side-effects:* spec, plan, tests, review.
+- **Notes & Risks:** MIT (Jesse Vincent, 2025). This repo's `docs/comparison.md` compares Superpowers with agent-skills. Superpowers' `AGENTS.md` is *their* contribution rules and does not apply when editing agent-skills.
 
 ### [KB-104] Skills For Real Engineers — Matt Pocock
-- **Nguồn tham chiếu:** `knowledges/skills/README.md`, `knowledges/skills/AGENTS.md`, `knowledges/skills/package.json`, `knowledges/skills/LICENSE`
+- **Reference sources:** `knowledges/skills/README.md`, `knowledges/skills/AGENTS.md`, `knowledges/skills/package.json`, `knowledges/skills/LICENSE`
 - **Tags:** `#skills #grill #glossary #engineering #productivity`
-- **Mục đích cốt lõi:** Bộ skill nhỏ, dễ sửa, ghép được cho kỹ sư — đối lập với hệ thống "sở hữu cả quy trình" như GSD.
-- **Luồng hoạt động:** cài plugin hoặc `npx skills` → chạy `/setup-matt-pocock-skills` một lần mỗi repo → dùng skill engineering/productivity.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* failure mode #1 là lệch yêu cầu → `/grill-me` hoặc `/grill-with-docs`; failure mode #2 là agent quá dài dòng → ngôn ngữ chung / glossary. `AGENTS.md` chia bucket `engineering/`, `productivity/`, `misc/`, `in-progress/`, `deprecated/`. Upstream: `https://github.com/mattpocock/skills`.
-  - *Outputs / Side-effects:* skill đã cài; glossary/ADR khi dùng grill-with-docs.
-- **Điểm lưu ý & Rủi ro:** MIT (Matt Pocock, 2026). `docs/comparison.md` cũng so sánh bộ này. Đường dẫn local là `knowledges/skills/` — không nhầm với `skills/` của agent-skills.
+- **Core purpose:** A set of small, easy-to-modify, composable skills for engineers — contrasted with "owns the whole process" systems like GSD.
+- **How it works:** install the plugin or `npx skills` → run `/setup-matt-pocock-skills` once per repo → use engineering/productivity skills.
+- **Key technical components:**
+  - *Core Logic / Rules:* failure mode #1 is misaligned requirements → `/grill-me` or `/grill-with-docs`; failure mode #2 is the agent being too verbose → shared language / glossary. `AGENTS.md` splits into buckets `engineering/`, `productivity/`, `misc/`, `in-progress/`, `deprecated/`. Upstream: `https://github.com/mattpocock/skills`.
+  - *Outputs / Side-effects:* installed skills; glossary/ADR when using grill-with-docs.
+- **Notes & Risks:** MIT (Matt Pocock, 2026). `docs/comparison.md` also compares this set. The local path is `knowledges/skills/` — do not confuse it with agent-skills' `skills/`.
 
-### [KB-105] Loop Engineering — Pattern vận hành agent quanh codebase
-- **Nguồn tham chiếu:** `knowledges/loop-engineering/README.md`, `knowledges/loop-engineering/AGENTS.md`, `knowledges/loop-engineering/LICENSE`
+### [KB-105] Loop Engineering — Patterns for operating agents around a codebase
+- **Reference sources:** `knowledges/loop-engineering/README.md`, `knowledges/loop-engineering/AGENTS.md`, `knowledges/loop-engineering/LICENSE`
 - **Tags:** `#loop #triage #gate #audit #worktree`
-- **Mục đích cốt lõi:** "Stop prompting. Design the loop. Get a score." — thư viện pattern để agent phát hiện việc, giao việc, kiểm chứng, lưu state.
-- **Luồng hoạt động:** `npx @cobusgreyling/loop init . --pattern daily-triage --tool claude` → `loop doctor` → tuần đầu report-only (L1) → chỉ lên L2/L3 khi verifier ổn định.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* pattern gồm Daily Triage, Thin loop, PR Babysitter, CI Sweeper, Dependency Sweeper, Changelog Drafter, Post-Merge Cleanup, Issue Triage. README cảnh báo token cost và lỗi khi chạy unattended. `AGENTS.md`: cô lập thay đổi không giám sát bằng git worktree; pattern mới phải có trong `patterns/registry.yaml`.
-  - *Outputs / Side-effects:* `STATE.md`, điểm Loop Ready, PR.
-- **Điểm lưu ý & Rủi ro:** MIT (Cobus Greyling and contributors, 2026). Gần với autonomous/loop workflow của agent-skills; không đưa CLI loop vào runtime của pack.
+- **Core purpose:** "Stop prompting. Design the loop. Get a score." — a pattern library so agents detect work, get assigned work, verify it, and persist state.
+- **How it works:** `npx @cobusgreyling/loop init . --pattern daily-triage --tool claude` → `loop doctor` → first week report-only (L1) → only move to L2/L3 once the verifier is stable.
+- **Key technical components:**
+  - *Core Logic / Rules:* patterns include Daily Triage, Thin loop, PR Babysitter, CI Sweeper, Dependency Sweeper, Changelog Drafter, Post-Merge Cleanup, Issue Triage. The README warns about token cost and failures when running unattended. `AGENTS.md`: isolate unsupervised changes with git worktrees; new patterns must be registered in `patterns/registry.yaml`.
+  - *Outputs / Side-effects:* `STATE.md`, Loop Ready score, PRs.
+- **Notes & Risks:** MIT (Cobus Greyling and contributors, 2026). Close to agent-skills' autonomous/loop workflow; the loop CLI is not added to the pack runtime.
 
 ### [KB-106] GSD Core — Spec-driven + context engineering
-- **Nguồn tham chiếu:** `knowledges/gsd-core/README.md`, `knowledges/gsd-core/LICENSE`
+- **Reference sources:** `knowledges/gsd-core/README.md`, `knowledges/gsd-core/LICENSE`
 - **Tags:** `#gsd #spec-driven #context-engineering #phase-loop`
-- **Mục đích cốt lõi:** Hệ meta-prompting / context engineering / spec-driven cho nhiều runtime; chống context rot bằng subagent ngữ cảnh sạch.
-- **Luồng hoạt động:** mỗi milestone lặp 5 bước: Discuss → Plan → Execute (wave song song, mỗi executor context sạch) → Verify → Ship.
-- **Thành phần kỹ thuật chính:**
-  - *Inputs / Triggers:* `npx @opengsd/gsd-core@latest`; `/gsd-new-project` hoặc `/gsd-onboard`.
-  - *Core Logic / Rules:* README: nghiên cứu/lập kế hoạch/thực thi nặng chạy trong subagent; artifact `STATE.md` và `CONTEXT.md` sống qua phiên; bước verify đi lại phần đã làm trước khi tuyên bố xong. Cài bằng installer, không copy tay `agents/` hay `commands/`.
-  - *Outputs / Side-effects:* phase đã ship, PR, state đã archive.
-- **Điểm lưu ý & Rủi ro:** MIT (Open GSD, 2026). Upstream `https://github.com/open-gsd/gsd-core`. Gần `spec-driven-development` và `planning-and-task-breakdown`; không thay installer GSD vào pack này.
+- **Core purpose:** A meta-prompting / context engineering / spec-driven system for multiple runtimes; fights context rot with clean-context subagents.
+- **How it works:** each milestone repeats 5 steps: Discuss → Plan → Execute (parallel waves, each executor with clean context) → Verify → Ship.
+- **Key technical components:**
+  - *Inputs / Triggers:* `npx @opengsd/gsd-core@latest`; `/gsd-new-project` or `/gsd-onboard`.
+  - *Core Logic / Rules:* README: heavy research/planning/execution runs inside subagents; artifacts `STATE.md` and `CONTEXT.md` persist across sessions; the verify step re-walks what was done before declaring completion. Install via the installer; do not hand-copy `agents/` or `commands/`.
+  - *Outputs / Side-effects:* shipped phases, PRs, archived state.
+- **Notes & Risks:** MIT (Open GSD, 2026). Upstream `https://github.com/open-gsd/gsd-core`. Close to `spec-driven-development` and `planning-and-task-breakdown`; the GSD installer is not added to this pack.
 
-### [KB-107] Claude Code Best Practice — Cấu hình và orchestration Claude Code
-- **Nguồn tham chiếu:** `knowledges/claude-code-best-practice/README.md`, `knowledges/claude-code-best-practice/CLAUDE.md`, `knowledges/claude-code-best-practice/LICENSE`
+### [KB-107] Claude Code Best Practice — Claude Code configuration and orchestration
+- **Reference sources:** `knowledges/claude-code-best-practice/README.md`, `knowledges/claude-code-best-practice/CLAUDE.md`, `knowledges/claude-code-best-practice/LICENSE`
 - **Tags:** `#claude-code #subagents #skills #hooks #memory`
-- **Mục đích cốt lõi:** Kho best practice / implementation mẫu cho Claude Code: subagent, command, skill, workflow, hook, MCP, plugin, memory.
-- **Luồng hoạt động:** README bảng CONCEPTS ánh xạ từng tính năng tới vị trí (`.claude/agents/`, `.claude/commands/`, `.claude/skills/<name>/SKILL.md`, …). `CLAUDE.md` mô tả ví dụ Command → Agent → Skill (weather-orchestrator).
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* `CLAUDE.md` yêu cầu giữ CLAUDE.md dưới 200 dòng; rules có `paths:` được lazy-load; subagent không gọi subagent khác qua bash mà dùng Agent tool; cấu hình settings có thứ tự managed → command line → local → project → user.
-  - *Outputs / Side-effects:* tài liệu best-practice, implementation mẫu, presentation.
-- **Điểm lưu ý & Rủi ro:** MIT (Shayan Rais, 2025-2026). Hữu ích khi chỉnh adapter Claude Code của repo này (`.claude/commands/`, personas trong `agents/`). Quy tắc "mỗi file một commit" chỉ thuộc repo tham khảo, không phải quy ước của agent-skills.
+- **Core purpose:** A best-practice / reference-implementation library for Claude Code: subagents, commands, skills, workflows, hooks, MCP, plugins, memory.
+- **How it works:** the README's CONCEPTS table maps each feature to its location (`.claude/agents/`, `.claude/commands/`, `.claude/skills/<name>/SKILL.md`, …). `CLAUDE.md` describes a Command → Agent → Skill example (weather-orchestrator).
+- **Key technical components:**
+  - *Core Logic / Rules:* `CLAUDE.md` requires keeping CLAUDE.md under 200 lines; rules with `paths:` are lazy-loaded; a subagent must not call other subagents via bash but uses the Agent tool; settings precedence is managed → command line → local → project → user.
+  - *Outputs / Side-effects:* best-practice docs, reference implementations, presentation.
+- **Notes & Risks:** MIT (Shayan Rais, 2025-2026). Useful when adjusting this repo's Claude Code adapter (`.claude/commands/`, personas in `agents/`). The "one file per commit" rule belongs only to the reference repo, not to agent-skills conventions.
 
-### [KB-108] Caveman — Nói ít, đọc ít, giữ nguyên code
-- **Nguồn tham chiếu:** `knowledges/caveman/README.md`, `knowledges/caveman/LICENSING.md`, `knowledges/caveman/LICENSE`
+### [KB-108] Caveman — Say less, read less, keep code intact
+- **Reference sources:** `knowledges/caveman/README.md`, `knowledges/caveman/LICENSING.md`, `knowledges/caveman/LICENSE`
 - **Tags:** `#caveman #tokens #compress #proxy #skill`
-- **Mục đích cốt lõi:** Skill + local proxy cho coding agent: câu trả lời ngắn hơn, tool output nhỏ hơn, bản gốc vẫn recover được. Code giữ nguyên từng ký tự.
-- **Luồng hoạt động:** `npx @caveman-ai/cli@latest` (cần Node.js 22.13+) hoặc chỉ skill `npx skills add JuliusBrussee/caveman -g`. Sáu "rocks": Say less, Read less, Auto, Blocks, Waste fixes, Browse.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* README: `/caveman` trả lời theo cấu trúc answer-first; không đụng prompt người dùng; payload (code/lệnh/path/error) verbatim. Read less đo 42.9% rẻ hơn trên 32 task Sonnet 5.5 (32/32 pass). Có skill `caveman`, `ultracave`, `megacave` và nhiều skill phụ trong `skills/`.
-  - *Outputs / Side-effects:* session rẻ hơn; output ngắn; proxy chạy local.
-- **Điểm lưu ý & Rủi ro:** Apache-2.0 từ 3.0.0 (`LICENSING.md`); `LICENSE-MIT` giữ bản MIT trước đó. Caveman Cloud không nằm trong repo này. Liên hệ với token budget / progressive disclosure của agent-skills; không gắn proxy vào pack.
+- **Core purpose:** Skill + local proxy for coding agents: shorter answers, smaller tool output, original still recoverable. Code stays byte-for-byte intact.
+- **How it works:** `npx @caveman-ai/cli@latest` (requires Node.js 22.13+) or just the skill `npx skills add JuliusBrussee/caveman -g`. Six "rocks": Say less, Read less, Auto, Blocks, Waste fixes, Browse.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: `/caveman` answers in answer-first structure; does not touch the user's prompt; payload (code/commands/paths/errors) is verbatim. Read less measured 42.9% cheaper across 32 Sonnet 5.5 tasks (32/32 pass). Ships the `caveman`, `ultracave`, and `megacave` skills plus many auxiliary skills under `skills/`.
+  - *Outputs / Side-effects:* cheaper sessions; shorter output; local proxy.
+- **Notes & Risks:** Apache-2.0 since 3.0.0 (`LICENSING.md`); `LICENSE-MIT` keeps the earlier MIT license. Caveman Cloud is not in this repo. Related to agent-skills' token budget / progressive disclosure; the proxy is not wired into the pack.
 
-### [KB-109] Playwright CLI — Browser automation token-efficient cho coding agent
-- **Nguồn tham chiếu:** `knowledges/playwright-cli/README.md`, `knowledges/playwright-cli/skills/playwright-cli/SKILL.md`, `knowledges/playwright-cli/LICENSE`
+### [KB-109] Playwright CLI — Token-efficient browser automation for coding agents
+- **Reference sources:** `knowledges/playwright-cli/README.md`, `knowledges/playwright-cli/skills/playwright-cli/SKILL.md`, `knowledges/playwright-cli/LICENSE`
 - **Tags:** `#playwright-cli #browser #skill #session #snapshot`
-- **Mục đích cốt lõi:** CLI vào Playwright, đóng gói SKILL. README khuyến nghị CLI+SKILL cho coding agent vì ít token hơn MCP; MCP vẫn hợp vòng lặp khám phá / self-healing dài.
-- **Luồng hoạt động:** `npm install -g @playwright/cli@latest` → `playwright-cli install --skills` → agent gọi `open`/`goto`/`click`/`fill`/`snapshot`/`find`/`screenshot`. Session: `-s=name`, `--persistent`, `PLAYWRIGHT_CLI_SESSION`.
-- **Thành phần kỹ thuật chính:**
-  - *Inputs / Triggers:* Node.js 20+; Claude Code, Copilot, hoặc agent khác.
-  - *Core Logic / Rules:* headless mặc định; `--headed` để thấy browser. Profile mặc định trong bộ nhớ; headless tự tắt sau 1 giờ không lệnh. `playwright-cli show` mở dashboard session.
-  - *Outputs / Side-effects:* thao tác trình duyệt, snapshot, screenshot.
-- **Điểm lưu ý & Rủi ro:** Apache-2.0. Liên hệ `browser-testing-with-devtools` của pack này; không thay skill nội bộ bằng CLI này.
+- **Core purpose:** A CLI into Playwright, packaged with a SKILL. The README recommends CLI+SKILL for coding agents because it uses fewer tokens than MCP; MCP still suits long exploratory / self-healing loops.
+- **How it works:** `npm install -g @playwright/cli@latest` → `playwright-cli install --skills` → the agent calls `open`/`goto`/`click`/`fill`/`snapshot`/`find`/`screenshot`. Sessions: `-s=name`, `--persistent`, `PLAYWRIGHT_CLI_SESSION`.
+- **Key technical components:**
+  - *Inputs / Triggers:* Node.js 20+; Claude Code, Copilot, or another agent.
+  - *Core Logic / Rules:* headless by default; `--headed` to see the browser. Default profile is in-memory; headless shuts down after 1 hour with no commands. `playwright-cli show` opens the session dashboard.
+  - *Outputs / Side-effects:* browser actions, snapshots, screenshots.
+- **Notes & Risks:** Apache-2.0. Related to this pack's `browser-testing-with-devtools`; do not replace the internal skill with this CLI.
 
-### [KB-110] Taste Skill — Art direction cho coding agent
-- **Nguồn tham chiếu:** `knowledges/taste-skill/README.md`, `knowledges/taste-skill/LICENSE`
+### [KB-110] Taste Skill — Art direction for coding agents
+- **Reference sources:** `knowledges/taste-skill/README.md`, `knowledges/taste-skill/LICENSE`
 - **Tags:** `#taste-skill #design #copywriting #browser-check #anti-slop`
-- **Mục đích cốt lõi:** Taste Skill 2.6 giúp agent thiết kế website, portfolio, dashboard: nhận brief + asset, chọn layout, viết copy, kiểm tra trên trình duyệt.
-- **Luồng hoạt động:** `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend`. Có skill riêng `taste-copywriting`. Script local (`look.mjs`, `style.mjs`, …) cần Node 22+ và Chrome/Edge/Chromium.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* viết câu đầu trước layout; inspect ảnh/font/clip trước khi dựng trang; style selector lấy từ brief + material; kiểm tra phone layout. Compact ZIP không cần cài global.
-  - *Outputs / Side-effects:* trang đã dựng; preview `.taste-skill/`; copy.
-- **Điểm lưu ý & Rủi ro:** MIT (Leonxlnx, 2026). Gần `frontend-ui-engineering` và KB-102; không copy skill Taste vào `skills/` của pack.
+- **Core purpose:** Taste Skill 2.6 helps agents design websites, portfolios, and dashboards: take a brief + assets, choose a layout, write copy, check in the browser.
+- **How it works:** `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend`. There is a separate `taste-copywriting` skill. Local scripts (`look.mjs`, `style.mjs`, …) need Node 22+ and Chrome/Edge/Chromium.
+- **Key technical components:**
+  - *Core Logic / Rules:* write the first sentence before the layout; inspect images/fonts/clips before building the page; the style selector comes from the brief + material; check phone layout. The compact ZIP needs no global install.
+  - *Outputs / Side-effects:* built pages; `.taste-skill/` previews; copy.
+- **Notes & Risks:** MIT (Leonxlnx, 2026). Close to `frontend-ui-engineering` and KB-102; do not copy Taste skills into the pack's `skills/`.
 
-### [KB-111] GSAP Skills — Skill chính thức GreenSock cho agent
-- **Nguồn tham chiếu:** `knowledges/gsap-skills/README.md`, `knowledges/gsap-skills/LICENSE`
+### [KB-111] GSAP Skills — Official GreenSock skills for agents
+- **Reference sources:** `knowledges/gsap-skills/README.md`, `knowledges/gsap-skills/LICENSE`
 - **Tags:** `#gsap #animation #scrolltrigger #timeline #react`
-- **Mục đích cốt lõi:** Skill chính thức dạy agent dùng GSAP đúng: core API, timeline, ScrollTrigger, plugin, React/Vue/Svelte, vanilla, performance.
-- **Luồng hoạt động:** `npx skills add https://github.com/greensock/gsap-skills` hoặc copy thư mục `skills/`.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* 8 skill: `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-react`, `gsap-performance`, `gsap-frameworks`. Pattern chuẩn: `gsap.registerPlugin`, ưu tiên transform/`autoAlpha`, timeline thay chuỗi delay, `useGSAP` + cleanup. README: GSAP và plugin (kể cả SplitText, MorphSVG) miễn phí từ package `gsap`.
-  - *Outputs / Side-effects:* animation đúng API; cleanup khi unmount.
-- **Điểm lưu ý & Rủi ro:** MIT (GreenSock, 2026). Tham khảo khi UI cần motion; `frontend-ui-engineering` của pack vẫn là skill điều phối, không nhúng GSAP vào catalog trừ khi có yêu cầu.
+- **Core purpose:** Official skills teaching agents to use GSAP correctly: core API, timeline, ScrollTrigger, plugins, React/Vue/Svelte, vanilla, performance.
+- **How it works:** `npx skills add https://github.com/greensock/gsap-skills` or copy the `skills/` directory.
+- **Key technical components:**
+  - *Core Logic / Rules:* 8 skills: `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-react`, `gsap-performance`, `gsap-frameworks`. Canonical patterns: `gsap.registerPlugin`, prefer transform/`autoAlpha`, timelines over delay chains, `useGSAP` + cleanup. README: GSAP and its plugins (including SplitText, MorphSVG) are free in the `gsap` package.
+  - *Outputs / Side-effects:* animations using the right API; cleanup on unmount.
+- **Notes & Risks:** MIT (GreenSock, 2026). Reference for when UI needs motion; the pack's `frontend-ui-engineering` remains the orchestrating skill, and GSAP is not embedded in the catalog unless requested.
 
-### [KB-112] Addy Osmani agent-skills — Snapshot upstream của pack
-- **Nguồn tham chiếu:** `knowledges/agent-skills/README.md`, `knowledges/agent-skills/AGENTS.md`, `knowledges/agent-skills/CLAUDE.md`, `knowledges/agent-skills/LICENSE`
+### [KB-112] Addy Osmani agent-skills — Upstream snapshot of the pack
+- **Reference sources:** `knowledges/agent-skills/README.md`, `knowledges/agent-skills/AGENTS.md`, `knowledges/agent-skills/CLAUDE.md`, `knowledges/agent-skills/LICENSE`
 - **Tags:** `#addyosmani #agent-skills #upstream #lifecycle #a11y`
-- **Mục đích cốt lõi:** Pack gốc production-grade engineering skills cho AI coding agent. Working tree hiện tại là fork `manhquoc2013/agent-skills`; thư mục này chỉ để đối chiếu upstream, không phải catalog đang sửa.
-- **Luồng hoạt động:** `npx skills add addyosmani/agent-skills`. Claude Code: `/plugin marketplace add addyosmani/agent-skills`. Slash command upstream: `/spec`, `/plan`, `/build`, `/test`, `/constraints`, `/review`, `/webperf`, `/a11y`, `/code-simplify`, `/ship`.
-- **Thành phần kỹ thuật chính:**
-  - *Core Logic / Rules:* README: 26 skill (25 lifecycle + `using-agent-skills`). Có `constraint-driven-development` và `accessibility-engineering`. Persona: `code-reviewer`, `test-engineer`, `security-auditor`, `web-performance-auditor`, `accessibility-auditor`. Vòng đời DEFINE → PLAN → BUILD → VERIFY → REVIEW → SHIP; skill là workflow có bước, anti-rationalization, verification.
-  - *Outputs / Side-effects:* skill, persona, slash command, checklist `references/`, eval cases.
-- **Điểm lưu ý & Rủi ro:** MIT (Addy Osmani, 2025). Đường dẫn local là `knowledges/agent-skills/` — không nhầm với `skills/` của working tree. Snapshot clone `57d90c8`: upstream có `accessibility-engineering`; fork local có thêm `autonomous-agent-workflow`, `dispatching-parallel-agents`, `document-clarification`, `receiving-code-review`, `technical-debt-and-shortcuts`, `verification-before-completion`. Không copy skill từ snapshot vào `skills/` trừ khi có yêu cầu đồng bộ rõ ràng.
+- **Core purpose:** The original production-grade engineering skills pack for AI coding agents. The current working tree is the fork `manhquoc2013/agent-skills`; this directory is only for comparison with upstream, not the catalog being edited.
+- **How it works:** `npx skills add addyosmani/agent-skills`. Claude Code: `/plugin marketplace add addyosmani/agent-skills`. Upstream slash commands: `/spec`, `/plan`, `/build`, `/test`, `/constraints`, `/review`, `/webperf`, `/a11y`, `/code-simplify`, `/ship`.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: 26 skills (25 lifecycle + `using-agent-skills`). Includes `constraint-driven-development` and `accessibility-engineering`. Personas: `code-reviewer`, `test-engineer`, `security-auditor`, `web-performance-auditor`, `accessibility-auditor`. Lifecycle DEFINE → PLAN → BUILD → VERIFY → REVIEW → SHIP; skills are workflows with steps, anti-rationalization, and verification.
+  - *Outputs / Side-effects:* skills, personas, slash commands, checklists in `references/`, eval cases.
+- **Notes & Risks:** MIT (Addy Osmani, 2025). The local path is `knowledges/agent-skills/` — do not confuse it with the working tree's `skills/`. Snapshot clone `57d90c8`: upstream has `accessibility-engineering`; the local fork additionally has `autonomous-agent-workflow`, `dispatching-parallel-agents`, `document-clarification`, `receiving-code-review`, `technical-debt-and-shortcuts`, `verification-before-completion`. Do not copy skills from the snapshot into `skills/` unless an explicit sync is requested.
 
 ---
 
-### Gaps tổng kết Phần B
-- Chưa đọc sâu toàn bộ mã của từng kho; chỉ mục dừng ở README + file hướng dẫn agent đã mở.
-- Toàn bộ 12 kho đã là git clone (khắc phục tình trạng snapshot giải nén trước đây). `fetch-knowledges.ps1` cập nhật bằng shallow fetch + hard reset; chỉ skip thư mục không phải git clone khi thiếu `-Force`.
-- LICENSE đã đọc: MIT hoặc Apache-2.0 tùy kho; vẫn phải đọc LICENSE từng kho trước khi tái sử dụng, không copy mã vào `skills/` — ngoại lệ duy nhất đã ghi rõ: dữ liệu MIT UI UX Pro Max vendor trong `skills/frontend-ui-engineering/`, giữ license attribution.
-- `knowledges/agent-skills/` là upstream Addy Osmani; catalog đang bảo trì nằm ở `skills/` của fork.
+### Part B Gaps Summary
+- The full code of each library has not been read in depth; the index stops at the README + agent instruction files that were opened.
+- All 12 libraries are now git clones (fixing the earlier extracted-snapshot state). `fetch-knowledges.ps1` updates via shallow fetch + hard reset; it only skips non-git-clone directories when `-Force` is absent.
+- Licenses read: MIT or Apache-2.0 depending on the library; still, read each library's LICENSE before reuse, and do not copy code into `skills/` — the only explicitly documented exception: UI UX Pro Max MIT data vendored in `skills/frontend-ui-engineering/`, keeping license attribution.
+- `knowledges/agent-skills/` is Addy Osmani's upstream; the catalog under maintenance lives in the fork's `skills/`.

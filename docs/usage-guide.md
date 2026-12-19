@@ -269,4 +269,4 @@ Shared reference documents in `references/`:
 - [advanced-per-agent-configuration.md](advanced-per-agent-configuration.md) — per-host runtime controls
 - [adoption-guide.md](adoption-guide.md) — greenfield vs. established codebases
 - [developer-onboarding.md](developer-onboarding.md) — working on this repository
-- [INDEX.md](../INDEX.md) and [KNOWLEDGE_BASE.md](../KNOWLEDGE_BASE.md) — knowledge map (Vietnamese)
+- [INDEX.md](../INDEX.md) and [KNOWLEDGE_BASE.md](../KNOWLEDGE_BASE.md) — knowledge map
