@@ -4,10 +4,6 @@
 
 Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so AI agents follow them consistently across every phase of development.
 
-<a href="https://trendshift.io/repositories/25200" target="_blank"><img src="https://trendshift.io/api/badge/repositories/25200" alt="addyosmani%2Fagent-skills | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-![Addy's Agent Skills](https://addyosmani.com/assets/images/addys-agent-skills.jpg)
-
 ```
   DEFINE          PLAN           BUILD          VERIFY         REVIEW          SHIP
  ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐      ┌──────┐
@@ -84,7 +80,7 @@ npx skills add manhquoc2013/agent-skills --skill test-driven-development   # red
 > works, but paths to supplementary shared checklists are unavailable. Use a
 > whole-repo integration, clone the repository, or copy the needed checklist into
 > a `references/` directory inside the installed skill. This portability gap is
-> tracked in [#361](https://github.com/addyosmani/agent-skills/issues/361).
+> tracked upstream in [#361](https://github.com/addyosmani/agent-skills/issues/361).
 
 Prefer a native integration? Pick your tool below.
 
@@ -438,6 +434,8 @@ agent-skills is built and maintained by:
 | <img src="https://github.com/addyosmani.png?size=120" width="60" height="60" alt="Addy Osmani"> | **Addy Osmani** | [@addyosmani](https://github.com/addyosmani) | Creator |
 | <img src="https://github.com/federicobartoli.png?size=120" width="60" height="60" alt="Federico Bartoli"> | **Federico Bartoli** | [@federicobartoli](https://github.com/federicobartoli) | Collaborator |
 | <img src="https://github.com/nucliweb.png?size=120" width="60" height="60" alt="Joan León"> | **Joan León** | [@nucliweb](https://github.com/nucliweb) | Collaborator |
+
+This fork (`manhquoc2013/agent-skills`) is maintained by [@manhquoc2013](https://github.com/manhquoc2013).
 
 ---
 

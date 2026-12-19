@@ -4,7 +4,7 @@ Skills in this repository are intentionally portable. Every `SKILL.md` keeps its
 
 Several agents also support extra runtime controls: model routing, tool restrictions, turn limits, execution isolation. These controls are valuable, but they are vendor-specific and do not belong in the shared, portable frontmatter. This document explains which controls each agent supports, where they belong, and how to apply them as an opt-in without breaking portability.
 
-This is the canonical reference for per-agent configuration, and it supersedes the earlier approach of adding vendor fields to top-level `SKILL.md` frontmatter. Fields such as `kind`, `model`, `temperature`, `max_turns`, `tools`, and `context` must not appear at the top level of a skill. They belong under `metadata` or in a separate per-agent adapter file, as described below.
+This is the canonical reference for per-agent configuration (parts of it are still a proposal — see [Status](#status)), and it supersedes the earlier approach of adding vendor fields to top-level `SKILL.md` frontmatter. Fields such as `kind`, `model`, `temperature`, `max_turns`, `tools`, and `context` must not appear at the top level of a skill. They belong under `metadata` or in a separate per-agent adapter file, as described below.
 
 ## Principles
 
@@ -68,4 +68,6 @@ Generation also lets the tooling validate **semantics, not just shape**: confirm
 
 ## Status
 
-This document consolidates the discussion from [#272](https://github.com/addyosmani/agent-skills/pull/272), [#36](https://github.com/addyosmani/agent-skills/pull/36), and [#35](https://github.com/addyosmani/agent-skills/issues/35), all closed in favor of this approach. It is the single reference for per-agent configuration: it keeps the shared skills portable while documenting the advanced controls each agent offers as an opt-in. What already exists in the repo is single-source generation of host descriptors and command copies — `scripts/build-agent-dist.js` and `scripts/sync-commands.js`, run by the build and checked for drift in CI. A per-skill configuration map that generates `metadata` blocks or `.gemini/agents/*.md` adapter files remains a proposal pending agreement before any implementation.
+This document consolidates the discussion from [#272](https://github.com/addyosmani/agent-skills/pull/272), [#36](https://github.com/addyosmani/agent-skills/pull/36), and [#35](https://github.com/addyosmani/agent-skills/issues/35), all closed in favor of this approach. It is the single reference for per-agent configuration: it keeps the shared skills portable while documenting the advanced controls each agent offers as an opt-in. What already exists in the repo is single-source generation of host descriptors and command copies — `scripts/build-agent-dist.js` and `scripts/sync-commands.js`, run by the build and checked for drift in CI.
+
+**Not implemented — proposal only.** A per-skill configuration map that generates `metadata` blocks or `.gemini/agents/*.md` adapter files remains a proposal pending agreement before any implementation. Nothing later in this document ships in the current pack unless the Status section above names it as existing.

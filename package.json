@@ -32,6 +32,9 @@
     "commands/",
     ".cursor/",
     "scripts/",
+    "!scripts/**/*-test.js",
+    "!scripts/**/*.test.js",
+    "!hooks/*-test.sh",
     "LICENSE"
   ],
   "scripts": {

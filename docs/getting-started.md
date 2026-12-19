@@ -2,10 +2,10 @@
 
 agent-skills works with any AI coding agent that accepts Markdown instructions. This guide covers the universal approach. For tool-specific setup, see the dedicated guides.
 
-Want a worked example before setting up your own project? The
-[interactive tutorials](https://skills.addy.ie/tutorials/) walk through a
-greenfield build, a brownfield feature, and a safe automation loop with
-copyable prompts for Claude Code, Codex, or any other agent.
+Want a worked example before setting up your own project? See the
+[usage guide](usage-guide.md) and the [adoption guide](adoption-guide.md) for
+end-to-end walkthroughs and copyable prompts for Claude Code, Codex, or any
+other agent.
 
 ## How Skills Work
 
@@ -170,7 +170,7 @@ selected `skills/<name>/` directory is copied. The skill still works, but paths
 to supplementary checklists in the repo-level `references/` directory are
 unavailable. Use a whole-repo integration, clone the repository, or copy the
 needed checklist into a `references/` directory inside the installed skill.
-This portability gap is tracked in
+This portability gap is tracked upstream in
 [addyosmani/agent-skills#361](https://github.com/addyosmani/agent-skills/issues/361).
 
 ## Spec and task artifacts
