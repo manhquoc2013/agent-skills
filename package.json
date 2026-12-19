@@ -23,8 +23,9 @@
     "./plugin": "./.opencode/plugins/index.js"
   },
   "files": [
-    "AGENTS.md",
     "plugin-context.md",
+    "references/",
+    "agents/",
     "hooks/",
     "skills/",
     ".opencode/",
@@ -35,8 +36,6 @@
   ],
   "scripts": {
     "build": "node scripts/build-agent-dist.js",
-    "prepare": "node scripts/build-agent-dist.js",
-    "uninstall": "bash scripts/uninstall-local.sh",
     "test": "npm run test:gates && npm run test:hooks",
     "test:gates": "node scripts/test-all.js",
     "test:hooks": "node scripts/run-hook-tests.js"

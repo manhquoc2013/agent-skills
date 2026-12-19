@@ -44,6 +44,10 @@ function withAllSections(frontmatter) {
     '## Verification',
     'If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task\'s scope, stop and escalate with the failing evidence — do not mark the skill complete.',
     '',
+    '## See Also',
+    '',
+    '- `beta` — adjacent skill.',
+    '',
   ].join('\n');
 }
 
@@ -72,7 +76,7 @@ test('a directory named after an Object.prototype key is not exempt from section
   const { errors, exempt } = lintSkillContent('constructor', content, KNOWN);
 
   assert.equal(exempt, false, 'exemptions must come from the allowlist, not the prototype chain');
-  assert.equal(errors.filter(e => /Missing required section/.test(e)).length, 5);
+  assert.equal(errors.filter(e => /Missing required section/.test(e)).length, 6);
 });
 
 test('a genuinely allowlisted skill is still exempt', () => {
@@ -215,6 +219,8 @@ function skillWithOverview(overviewBlock) {
     'x',
     '## Verification',
     'If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task\'s scope, stop and escalate with the failing evidence — do not mark the skill complete.',
+    '## See Also',
+    '- `beta` — adjacent skill.',
     '',
   ].join('\n');
 }
@@ -772,4 +778,69 @@ test('persona: a heading inside a fenced example after Composition is not a late
 test('persona: the Composition heading match is case-insensitive and tolerates trailing spaces', () => {
   const body = '# Persona\n\n## composition   \n\n- **Invoke via:** `/ship`.\n';
   assert.deepEqual(lintPersonaContent('code-reviewer', personaFile({ body })).errors, []);
+});
+
+// ─── Closing section order (See Also) ────────────────────────────────────────
+
+test('reports a ## See Also section that is not the last section', () => {
+  const content = withAllSections(VALID_FRONTMATTER)
+    .replace('## See Also', '## See Also\n\n- note\n\n## Trailing Notes');
+
+  const { errors } = lintSkillContent('alpha', content, KNOWN);
+
+  assert.equal(
+    errors.some(e => /must be the last section/.test(e)),
+    true,
+    `expected a closing-order error, got: ${JSON.stringify(errors)}`
+  );
+});
+
+test('reports a ## See Also section placed mid-file before ## Verification', () => {
+  const content = withAllSections(VALID_FRONTMATTER)
+    .replace(/## See Also[\s\S]*$/, '')
+    .replace('## Common Rationalizations', '## See Also\n\n- `beta`\n\n## Common Rationalizations');
+
+  const { errors } = lintSkillContent('alpha', content, KNOWN);
+
+  assert.equal(errors.some(e => /must be the last section/.test(e)), true, JSON.stringify(errors));
+  assert.equal(errors.some(e => /must come after "## Verification"/.test(e)), true, JSON.stringify(errors));
+});
+
+test('reports a standard skill missing ## See Also', () => {
+  const content = withAllSections(VALID_FRONTMATTER).replace(/## See Also[\s\S]*$/, '');
+
+  const { errors } = lintSkillContent('alpha', content, KNOWN);
+
+  assert.equal(errors.includes('Missing required section: ## See Also'), true, JSON.stringify(errors));
+});
+
+// ─── Python bytecode must not ship inside a skill ────────────────────────────
+
+test('reports a __pycache__ directory shipped inside a skill', () => {
+  const dir = makeSkillDir({
+    files: {
+      'scripts/core.py': 'print(1)\n',
+      'scripts/__pycache__/core.cpython-312.pyc': 'x',
+    },
+  });
+
+  const errors = lintSkillLayout(dir);
+
+  assert.equal(
+    errors.some(e => /__pycache__/.test(e) && /must not ship/.test(e)),
+    true,
+    JSON.stringify(errors)
+  );
+});
+
+test('reports a stray .pyc file shipped inside a skill', () => {
+  const dir = makeSkillDir({ files: { 'scripts/core.pyc': 'x' } });
+
+  const errors = lintSkillLayout(dir);
+
+  assert.equal(
+    errors.some(e => /\.pyc/.test(e) && /must not ship/.test(e)),
+    true,
+    JSON.stringify(errors)
+  );
 });

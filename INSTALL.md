@@ -33,7 +33,7 @@ The installer copies the skills into `.cursor/skills/` and writes short `/s-*` a
 ./scripts/install-local.sh --only cursor --scope project
 ```
 
-`node scripts/cursor-hooks.js install` only prints the target path and writes no files; copy the shipped `.cursor/hooks.json` instead. See [docs/cursor-setup.md](docs/cursor-setup.md).
+`node scripts/cursor-hooks.js install` merges the SessionStart hook into `~/.cursor/hooks.json` (`--project` targets `<cwd>/.cursor/hooks.json` instead); `uninstall` removes it. The build also writes a project-scoped `.cursor/hooks.json`. See [docs/cursor-setup.md](docs/cursor-setup.md).
 
 ---
 
