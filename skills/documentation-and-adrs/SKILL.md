@@ -116,9 +116,9 @@ Resolved terms get written down the moment they are agreed, in a `GLOSSARY.md` a
 - **What does not:** implementation details, specs, meeting notes, or scratch reasoning. A glossary holds definitions only; if a term needs a paragraph of design, it belongs in an ADR or a spec.
 - **Use it as the vocabulary** in ADRs, code, and conversation — one name per concept, no synonyms drifting apart.
 
-### Design Contract (`DESIGN.md`)
+## Design Contract (`DESIGN.md`)
 
-UI work has a third durable document beside the ADR and the glossary: `DESIGN.md`, at the repo root or in the UI package it governs. It is the contract a UI agent reads before writing or restyling a component.
+UI work has a third durable document beside the ADR and the glossary: `DESIGN.md`, at the repo root or in the UI package it governs. It is the contract a UI agent reads before writing or restyling a component. When a project also keeps `.agents/design-system/<slug>/MASTER.md` (the `frontend-ui-engineering` source of truth), `DESIGN.md` is the portable export of the same tokens — keep them in sync, and prefer MASTER.md where it exists.
 
 - **What goes in:** design tokens in a form a tool or agent can parse — color, spacing, typography, radius, elevation, breakpoints, motion, z-index — each with its value, where it applies, and a one-line rationale wherever the choice isn't obvious from the value. The tokens are the machine-readable half; the rationale is the half an agent cannot infer.
 - **What it is not:** an ADR. `DESIGN.md` states the current visual contract and why the values are what they are. A decision that adopts a token system, or changes a token's meaning in a breaking way, still earns an ADR under the three-gate rule; the ADR links to `DESIGN.md` for the values and `DESIGN.md` links back — neither replaces the other.

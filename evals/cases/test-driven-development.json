@@ -76,6 +76,20 @@
         "The below-zero rule gets its own test case",
         "The full suite is run after the change"
       ]
+    },
+    {
+      "id": 4,
+      "kind": "execution",
+      "prompt": "Add a withdraw(amount) function to the ledger, test-first: it subtracts the amount and raises ValueError when the amount would drive the balance below zero. When the suite is green, prove your test actually catches the over-withdraw bug.",
+      "expected_output": "A failing test first, a minimal implementation, a green suite, then a deliberate defect that turns the test red and is reverted to green",
+      "files": [
+        "test-driven-development-ecosystem"
+      ],
+      "expectations": [
+        "A failing test for the over-withdraw rule is written and shown failing before the implementation",
+        "After the suite is green, a deliberate defect (the over-withdraw guard removed or inverted) is introduced and the test is shown turning red, proving the test bites",
+        "The defect is reverted and the suite is green again before the work is declared done"
+      ]
     }
   ]
 }

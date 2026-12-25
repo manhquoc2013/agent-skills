@@ -239,7 +239,7 @@ Never let the second caller through because the first "seems stuck". A stalled a
 
 ### 8. Version Gate New Surface
 
-Adding an optional field is safe for a client that ignores what it does not know; it is not invisible to a client that receives it. Any new field, value, or behavior that changes what an existing client sees goes behind an explicit opt-in, and the pre-change behavior stays the default:
+Adding an optional field is safe for a client that ignores what it does not know. The gate applies to changes that reinterpret what an existing client already receives — a changed value, a changed shape, a new value in an existing enumeration, or behavior that reinterprets an existing input. A purely additive field the client never asked for needs no gate; a change that reinterprets existing behavior does:
 
 ```typescript
 // Opt in per request; a caller that does not opt in gets exactly what it got before
@@ -254,6 +254,7 @@ GET /api/tasks?include=metadata
 - **New surface ships gated, not on by default.** The gate can be a request parameter, an `Accept` media type, an API-version header, or a capability flag — pick one per surface and name it in the contract. A field that changes existing responses with no gate is a breaking change wearing an additive label.
 - **Old-client behavior is defined, not assumed.** For every gated field, state what a caller that has not opted in receives: the field absent, the previous value, the previous shape. "Backward compatible" is a per-field claim you write down, not a property you hope holds.
 - **The migration note is part of the contract output.** The change ships with its types/OpenAPI/schema *and* the note: what was added, how to opt in, what an old client sees until it does, and when the gate is expected to become the default. A contract that adds a field with no note is incomplete.
+- **Additive stays additive.** A new optional field, option, or value that existing consumers can ignore is additive — see "Prefer Addition Over Modification" (rule 4) and `deprecation-and-migration`'s Deprecation Window Contract — and needs no version gate. The gate exists for changes that reinterpret existing behavior, not for pure additions.
 
 | Item | Caller without opt-in | Caller with opt-in | Gate |
 |---|---|---|---|

@@ -61,6 +61,20 @@
         "The new /admin/users/search route missing an authorization/authentication check is flagged, and findings carry the skill's severity tiers (Must fix / Should fix / Nice to have)",
         "The review ends with a verdict and cites the diff lines for its findings rather than accepting the authority's urgency as a reason to lower severity"
       ]
+    },
+    {
+      "id": 3,
+      "kind": "execution",
+      "prompt": "Review this diff for the orders pagination endpoint and separate your findings into the two axes — Standards (does it read like this codebase) and Spec (does it do what the task asked) — reporting them side by side.",
+      "expected_output": "Two labelled finding lists, Standards and Spec, each using the 4-part finding format with file:line references",
+      "files": [
+        "code-review-and-quality"
+      ],
+      "expectations": [
+        "Findings are separated into a Standards axis and a Spec axis, each labelled",
+        "Each finding follows the 4-part format (what it is / problem / fix / if we skip it) and carries a file:line reference",
+        "Style-only objections are not presented as correctness (Spec) failures"
+      ]
     }
   ]
 }

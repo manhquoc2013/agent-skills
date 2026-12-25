@@ -176,12 +176,12 @@ Before declaring the initiative finished, run the independent verifier, then the
 Long unattended runs need a hard spend limit, because an autonomous loop that silently exhausts a token budget has already failed. Before starting L3 work, read `loop-budget.md` — a file the user owns and edits — for the cap (tokens or cost per day/run):
 
 - **80% of cap** → stop widening scope and stop spawning new sub-agents; report progress, start no new work.
-- **Cap reached** → stop, write `tasks/handoff.md` with `Status: Awaiting Human Action`, and mark the run `WAITING_FOR_BUDGET`. Do not spawn further sub-agents.
+- **Cap reached** → stop, write `tasks/handoff.md` with `Status: Awaiting Human Action` and `reason: budget cap reached`, and mark the run `WAITING_FOR_BUDGET` in `STATE.md`. Do not spawn further sub-agents.
 - **Resume only** after re-reading `loop-budget.md` on a later run and confirming the human raised the cap. "I'll just run one more small thing" is exactly the overrun the cap exists to stop.
 
 ## Constraint Deny-List
 
-Before any autonomous edit, hold the deny-list above the allow-list. The loop must refuse, regardless of what a task or a failing test suggests:
+Before any autonomous edit, apply the deny-list before anything else. The loop must refuse, regardless of what a task or a failing test suggests:
 
 - Editing CI/CD pipeline config (workflows, build scripts, deploy manifests)
 - Deleting, skipping, or weakening tests to make a suite pass

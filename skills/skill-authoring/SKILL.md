@@ -43,7 +43,7 @@ Run the target scenario **without** the skill and record what actually goes wron
 Add only what would have stopped the failure observed in Step 1.
 
 - **Layout:** `skills/<name>/SKILL.md` with a lowercase hyphenated `name` that matches the directory. Add `references/` only for detail that exceeds the main body; add `scripts/` only for a runnable helper the workflow needs. Pack-level validators and eval runners stay at repo root (`scripts/`) — invoke them repo-relative, do not copy them into the skill.
-- **Structural contract for scripts:** every `skills/<name>/scripts/` helper ships with a test or an entry in a test requirements file, so a broken script fails in CI rather than at a user's runtime. A skill whose `scripts/` has no covering test is incomplete.
+- **Structural contract for scripts:** every `skills/<name>/scripts/` helper ships with a covering test in `scripts/*-test.js` (or is wired into `scripts/test-all.js`), so a broken script fails in CI rather than at a user's runtime. A skill whose `scripts/` has no covering test is incomplete.
 - **Frontmatter:** `name` and the model-facing `description` (what the skill does in one thin clause, then `Use when ...` triggers). Only Agent Skills top-level keys are allowed.
 - **Body sections:** `## Overview`, `## When to Use`, the numbered steps in `## Process`, `## Common Rationalizations`, `## Red Flags`, `## Verification` (ending with the canonical stop sentence), then `## See Also`.
 - Each step states what to do (imperative), what to check, and what to do when the check fails. Do not copy steps from another skill — name it and let the agent load it.

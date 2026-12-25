@@ -77,9 +77,11 @@ For work that spans more than one task or session, keep a durable claim record â
 | `claim` | One sentence, what is asserted ("POST /orders is idempotent") |
 | `command` | The exact check that proves it |
 | `covers` | The files the claim is about |
-| `hash` | Content hash of `covers` at verification time |
+| `hash` | `git hash-object` of each file in `covers`, recomputed before every reuse |
 | `result` | Fresh output that proves it (exit code, pass counts) |
 | `level` | `holds` / `stale` / `broken` / `unproven` / `unchecked` |
+
+`holds` = the command ran fresh this session and confirmed the claim; `stale` = a covered file changed since the last run; `broken` = the command now fails; `unproven` = the command has not run or its output is inconclusive; `unchecked` = a new claim not yet attempted.
 
 Rules:
 

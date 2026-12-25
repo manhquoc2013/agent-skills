@@ -164,6 +164,8 @@ For each finding, classify in this **precedence order** (first matching class wi
 3. **Valid trade-off** — issue is real but cost of fixing exceeds cost of accepting. Document the trade-off explicitly so the user sees it.
 4. **Noise** — reviewer flagged something that's actually correct under context the reviewer didn't have. Note it, move on, and ask: would adding that context to the contract have prevented the false flag?
 
+An `insufficient_spec` abstention (a `backstop` check the spec cannot settle) is not a finding class and never enters this ordering: it stays an open item for a human until a held-out test is written.
+
 A fresh reviewer can be wrong because it lacks context. Don't defer just because it's "fresh."
 
 #### Reconciling two independent verdicts

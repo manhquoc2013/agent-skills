@@ -6,7 +6,7 @@ For any non-trivial change, split review into two independent passes and run the
 
 "Does this read like code this codebase would write?" Judge against the project's own conventions and a standard smell baseline, not the reviewer's taste.
 
-A smell is a judgement call, not a checklist: a smell the project has already accepted (a recorded `shortcut:`) is a convention, not a finding. Baseline smells to name only when they actually degrade the code:
+A smell is a judgement call, not a checklist: a smell the project has already accepted (a recorded `shortcut:`) is a convention, not a finding — unless the expected load already crosses the limit that `shortcut:` recorded. Baseline smells to name only when they actually degrade the code:
 
 - Duplicated code
 - Long method / large class

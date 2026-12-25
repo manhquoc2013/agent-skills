@@ -73,7 +73,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* The README reports the Ponytail 5 benchmark (`-53%` code, `-45%` tokens, `98%` of risky logic tested); `/ponytail-review` reads whole files beyond the diff; `/ponytail-audit` ranks what to fix first. `AGENTS.md` requires shortcuts in the form `shortcut: <limit>, <upgrade trigger>`.
   - *Outputs / Side-effects:* smaller diffs; 4-part review findings (what / problem / fix / if skipped).
-  - *Code-level (2026-12-19 survey):* 7 skills + 7 `commands/*.toml`; hooks `hooks/ponytail-activate.js`, `hooks/ponytail-mode-tracker.js`, `hooks/ponytail-subagent.js`, `hooks/ponytail-runtime.js`, gain ledger `hooks/band/ledger.js`; per-host plugin manifests follow the same multi-host pattern as this repo. `ponytail-gain` shows measured savings from the benchmark, `ponytail-audit` audits a whole repo (bugs, security, load risks, untested/slow code, what to delete), `ponytail-review` reviews a change's logic, safety, load, tests and diff. Host already ports the rung ladder, shortcut marker, `scan-debt`, and the mode hook; gain ledger/audit/review are not adopted.
+  - *Code-level (2026-12-19 survey):* 7 skills + 7 `commands/*.toml`; hooks `hooks/ponytail-activate.js`, `hooks/ponytail-mode-tracker.js`, `hooks/ponytail-subagent.js`, `hooks/ponytail-runtime.js`, gain ledger `hooks/band/ledger.js`; per-host plugin manifests follow the same multi-host pattern as this repo. `ponytail-gain` shows measured savings from the benchmark, `ponytail-audit` audits a whole repo (bugs, security, load risks, untested/slow code, what to delete), `ponytail-review` reviews a change's logic, safety, load, tests and diff. Host already ports the rung ladder, shortcut marker, `scan-debt`, and the mode hook; the gain ledger and bounded review rounds were adopted 2026-12-25 (`technical-debt-and-shortcuts`, `code-review-and-quality`), while `ponytail-audit` is not adopted.
 - **Notes & Risks:** MIT (DietrichGebert, 2026). This repo inspired `code-simplification` and the shortcut rule; the Ponytail skill was not copied verbatim.
 
 ### [KB-102] UI UX Pro Max — Design intelligence for agents
@@ -148,7 +148,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
   - *Core Logic / Rules:* README: `/caveman` answers in answer-first structure; does not touch the user's prompt; payload (code/commands/paths/errors) is verbatim. Read less measured 42.9% cheaper across 32 Sonnet 5.5 tasks (32/32 pass). Ships the `caveman`, `ultracave`, and `megacave` skills plus many auxiliary skills under `skills/`.
   - *Outputs / Side-effects:* cheaper sessions; shorter output; local proxy.
   - *Code-level (2026-12-19 survey):* real code, not docs-only — Go proxy/engine/shrink/browse/mem/mcp packages, a `trim-2` local-model inline path in the proxy (`docs/technical/trim-2.md`), cache-aware folding with `caveman_retrieve`; 22 skills, 8 commands. The "Say less" rules (answer-first, one idea per sentence, payload verbatim, never rewrite the user's prompt, drop compression on security warnings) are usable without the proxy.
-- **Notes & Risks:** Apache-2.0 since 3.0.0 (`LICENSING.md`); `LICENSE-MIT` keeps the earlier MIT license and `TRADEMARKS.md` restricts trademark use. Caveman Cloud is not in this repo. Related to agent-skills' token budget / progressive disclosure; the proxy is not wired into the pack (and should not be — it intercepts API traffic).
+- **Notes & Risks:** Apache-2.0 since 3.0.0 (`LICENSING.md`); `LICENSE-MIT` keeps the earlier MIT license and `TRADEMARKS.md` restricts trademark use. Caveman Cloud is not in this repo. Related to agent-skills' token budget / progressive disclosure; the proxy is not wired into the pack (and should not be — it intercepts API traffic). The safe memory-compression and narrowest-layer rules were adopted 2026-12-25 into `context-engineering` and `debugging-and-error-recovery`.
 
 ### [KB-109] Playwright CLI — Token-efficient browser automation for coding agents
 - **Reference sources:** `knowledges/playwright-cli/README.md`, `knowledges/playwright-cli/skills/playwright-cli/SKILL.md`, `knowledges/playwright-cli/LICENSE`
@@ -201,7 +201,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* defaults in the README: review every `k = 3` sessions; prune after `p = 10` prompts across `m = 2` sessions or `s = 5` sessions; loop-guard confidence `c = 0.7`, redirects `r = 1`. Learned state stays in `~/.tokeneconomizer`. README reports SWE-Bench mean-cost drops of 18.4–30.9% across five agent–model combinations.
   - *Outputs / Side-effects:* cheaper later sessions; one-line announcements; session continues if the plugin fails.
-- **Notes & Risks:** MIT (Copyright 2026 Microsoft). Clone is the fork `manhquoc2013/TokenEconomizer` (`7cdeb26`). Related to token budgets and caveman-style waste cutting; the plugin is not wired into this pack.
+- **Notes & Risks:** MIT (Copyright 2026 Microsoft). Clone is the fork `manhquoc2013/TokenEconomizer` (`7cdeb26`). Related to token budgets and caveman-style waste cutting; the plugin is not wired into this pack. The fact-lifecycle (promote-on-confirmation) and loop-guard rules were adopted 2026-12-25 into `context-engineering` and `debugging-and-error-recovery`.
 
 ### [KB-114] Andrej Karpathy skills — Four coding-agent principles
 - **Reference sources:** `knowledges/andrej-karpathy-skills/README.md`, `knowledges/andrej-karpathy-skills/CLAUDE.md`
@@ -311,7 +311,7 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* board applies published frameworks and does not impersonate Hormozi, Thiel, or Jobs. Consumer panel is simulated buyers, not a forecast. Plan verdict is computed: Profitable / Not yet / Incomplete.
   - *Outputs / Side-effects:* `founder/` research files and `founder/business-plan.md`.
-- **Notes & Risks:** MIT (Jake Schincariol, 2026). Local clone `fd9385b`. Out of scope for this engineering-skills pack; keep as reference only. Not financial, legal, or tax advice.
+- **Notes & Risks:** MIT (Jake Schincariol, 2026). Local clone `fd9385b`. Out of scope for this engineering-skills pack; keep as reference only. The computed-verdict and honest-limits ideas were adopted 2026-12-25 into `idea-refine`. Not financial, legal, or tax advice.
 
 ### [KB-125] Anthropic skills — Official Claude Agent Skills repository
 - **Reference sources:** `knowledges/anthropic-skills/README.md`, `knowledges/anthropic-skills/THIRD_PARTY_NOTICES.md`, `knowledges/anthropic-skills/skills/pdf/LICENSE.txt`

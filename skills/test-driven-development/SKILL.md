@@ -58,6 +58,8 @@ The examples below use TypeScript for illustration; the workflow is identical in
    Test FAILS        Test PASSES         Tests still PASS
 ```
 
+`MUTATE` follows `REFACTOR`: deliberately break the new logic and confirm the test turns red, then revert (see Step 4).
+
 ### Step 1: RED — Write a Failing Test
 
 Write the test first. It must fail. A test that passes immediately proves nothing.
@@ -123,7 +125,7 @@ Run tests after every refactor step to confirm nothing broke.
 
 A green test proves the code does what the test says. It does not prove the test can catch a regression. Before trusting a test, prove it bites:
 
-1. Introduce one small defect in the logic just written — the wrong branch, a dropped side effect, a shifted boundary — on a scratch copy of the code, not the committed version.
+1. Introduce one small defect in the logic just written — the wrong branch, a dropped side effect, a shifted boundary — in the working tree (revert or `git stash` it away afterwards), not in the committed version.
 2. Run the test. It **must** turn red for the right reason.
 3. Revert the defect. The test turns green again.
 
