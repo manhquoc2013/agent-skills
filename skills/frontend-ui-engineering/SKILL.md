@@ -17,10 +17,27 @@ The goal is UI that looks like it was designed by a world-class product designer
 - Establishing or extending a product design system
 - Modifying existing user-facing interfaces or fixing layout bugs
 - Selecting color palettes, typography pairings, or motion tiers
-- Meeting WCAG 2.1 AA accessibility standards (contrast, focus, keyboard nav)
+- Meeting WCAG 2.2 AA accessibility standards (contrast, focus, keyboard nav)
 - Implementing responsive layouts across desktop and mobile
 
 **When NOT to use:** Backend-only changes with no user-facing surface, non-visual CLI tools, or infrastructure scripts that render no UI.
+
+---
+
+## Ground in the Project First (Before Any Style Decision)
+
+The single biggest source of "generic, boring UI" is picking a style before understanding the project. The design intelligence database is a **reference library to match and extend the project's existing language — never a fresh-start style picker.** Do not run `search.py` and copy its top hit before you know what the project already is.
+
+**Before generating or redesigning any UI, extract the project's own design language:**
+
+1. **Read the existing surface.** Open the components and pages that already ship — buttons, cards, inputs, navigation. Note their radius scale, spacing rhythm, type scale, icon set, and shadow/color vocabulary. A redesign that ignores these looks foreign, not improved.
+2. **Find the tokens.** Locate the design tokens or equivalent — CSS custom properties, `tailwind.config` `theme.extend`, a `tokens.css`/`theme.ts`, a `DESIGN.md`, or `.agents/design-system/<project>/MASTER.md`. These are the contract; every new color, space, and font must trace back to them.
+3. **Name the domain and the users.** A FinTech dashboard, a consumer marketplace, a dev tool, and a clinic portal need different density, tone, and information hierarchy. The design must fit *who uses it and why*, not a style that merely "looks modern".
+4. **Respect the brand.** If the product has a logo, brand colors, or a marketing site, the UI must continue that identity — never invent a new palette or a fabricated mark (see "Eliminating the AI Aesthetic").
+
+**Only then** consult the design intelligence engine (`search.py`) to *match* the project's archetype and *fill the gaps* the codebase cannot answer — a palette that harmonizes with the existing brand, a type pairing that fits the domain's reading density, a layout that fits the product type. **When the database and the project disagree, the project wins: the database proposes, the existing codebase disposes.**
+
+The result must look like it grew out of *this* project — a reader should not be able to tell whether a human or a model produced it, only that it belongs to this product.
 
 ---
 
@@ -262,7 +279,7 @@ Motion should feel designed and stay on the compositor. Pick the tool by the job
 
 Before declaring any frontend work complete, verify every item. For comprehensive checklist details, refer to [pro-rules.md](references/pro-rules.md).
 
-- [ ] **Accessibility (WCAG 2.1 AA)**:
+- [ ] **Accessibility (WCAG 2.2 AA)**:
   - [ ] Text contrast verified ≥ 4.5:1 against its immediate background in **both** light and dark themes
   - [ ] Focus rings visible when navigating via keyboard (`:focus-visible` styled)
   - [ ] All interactive elements reachable and operable via Tab, Enter, Space, and Escape
@@ -317,6 +334,7 @@ After building or modifying any UI:
 - [ ] Reduced-motion branch is applied and auto-reverts when the preference changes
 - [ ] Passes Pre-Delivery UI Polish Checklist with zero violations
 - [ ] Design decisions are traceable: every token, style, and font came from a `search.py` hit or the project design contract — nothing hard-coded on a guess
+- [ ] The result is grounded in the project's own language: existing components, tokens, brand, domain, and users were read first and the design continues them rather than imposing a generic style
 - [ ] For redesigns: the slop audit classified Heavy/Light/None, a `None` screen was left alone or got ≤3 targeted edits, and a `Heavy`/`Light` screen had its five-line direction approved before the ordered passes
 - [ ] Recent web features used have baseline support or a recorded fallback policy
 
