@@ -119,6 +119,16 @@ With tests green, improve the code without changing behavior:
 
 Run tests after every refactor step to confirm nothing broke.
 
+### Step 4: MUTATE — Prove the Test Bites
+
+A green test proves the code does what the test says. It does not prove the test can catch a regression. Before trusting a test, prove it bites:
+
+1. Introduce one small defect in the logic just written — the wrong branch, a dropped side effect, a shifted boundary — on a scratch copy of the code, not the committed version.
+2. Run the test. It **must** turn red for the right reason.
+3. Revert the defect. The test turns green again.
+
+A test that stays green through a deliberate defect checks nothing: it is a change detector wearing a passing badge. Go back and write a test that fails on the defect you just introduced, then repeat the loop. Keep the red output as evidence the test can catch the bug it guards against — it is the same proof of "catches" that RED gave you before the fix, applied after the fact.
+
 ## Legacy / Untested Code (Safety Net First)
 
 When there is no test suite, or the code is hard to test because its dependencies are wired inside it, the red-green-refactor loop has nothing to run against. Build the safety net before changing behavior:
@@ -376,6 +386,9 @@ describe('TaskService', () => {
 | Tautological tests | Expected values are recomputed the same way the code computes them, so the test can only fail when the implementation changes, never when it is wrong | Assert against concrete expected values derived from the spec, not from the implementation |
 | Change detectors | Fire only when an intentional decision changes; sleep through real bugs | Test the behavior that depends on the decision |
 | Source-text assertions | Prove only that the source is the source; miss runtime behavior | Run the artifact against controlled inputs and assert outputs, side effects, or exit codes |
+| Mock drift | A mock hard-codes the collaborator's current behavior, so the test passes while the real collaborator changes | Assert on the outcome the collaborator produces, or re-check the mock against the real seam |
+| Horizontal slicing | Each layer is tested in isolation against fakes, so a broken integration between layers still passes green | Add one integration test that crosses the seam end to end |
+| Unconfirmed seams | The test injects a dependency through a seam nobody agreed is the boundary, so it binds to an implementation detail | Agree the seam (constructor, parameter, adapter) before writing the first test |
 
 ## Browser Testing with DevTools
 
@@ -450,6 +463,8 @@ This separation ensures the test is written without knowledge of the fix, making
 - Skipping tests to make the suite pass
 - Tests that recompute expected values with the code under test, assert source text, or would only fail when an intentional decision changes (change detectors)
 - Running the same test command twice in a row without any intervening code change
+- A test that stays green after the logic it targets is deliberately broken (it "checks nothing")
+- Writing the first test before the seam (constructor, parameter, adapter) has been agreed
 
 ## Verification
 
@@ -461,6 +476,7 @@ After completing any implementation:
 - [ ] Bug fixes include a reproduction test that failed before the fix
 - [ ] Test names describe the behavior being verified
 - [ ] No tests were skipped or disabled
+- [ ] The mutation check passed: a deliberately introduced defect in the new logic turned the test red, then was reverted to green
 - [ ] Coverage hasn't decreased (if tracked)
 
 **Note:** Run each test command after a change that could affect the result. After a clean run, don't repeat the same command unless the code has changed since — see the cached-run rule in `verification-before-completion`.

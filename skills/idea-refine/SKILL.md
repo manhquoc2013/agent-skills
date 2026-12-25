@@ -140,6 +140,10 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 - [Question that needs answering before building]
 ```
 
+**Decision line.** End the one-pager with a verdict — `Go` / `Needs-Clarification` / `Kill` — and a decisive reason. Never bury a kill: a `Kill` with a clear reason is a better outcome than a lukewarm `Go`. Re-opening an idea does not overwrite its earlier decision; a changed verdict is a new decision with a note of what changed.
+
+**Compute the verdict, don't write it.** Where the direction rests on numbers (market size, cost, conversion, effort), set the pass criteria before scoring and let the verdict fall out of the evidence. Missing data → `Needs-Clarification`, not a guess. And mind the honest limit: any panel, simulation, or estimate is an upper bound on confidence, not a substitute for real data — say so when the verdict leans on it.
+
 **The "Not Doing" list is arguably the most valuable part.** Focus is about saying no to good ideas. Make the trade-offs explicit.
 
 Ask the user if they'd like to save this to `docs/ideas/[idea-name].md` (or a location of their choosing). Only save if they confirm.
@@ -201,6 +205,7 @@ After completing an ideation session:
 - [ ] A "Not Doing" list makes trade-offs explicit
 - [ ] The output is a concrete artifact (markdown one-pager), not just conversation
 - [ ] The user confirmed the final direction before any implementation work
+- [ ] The one-pager ends with a `Go` / `Needs-Clarification` / `Kill` decision and a decisive reason; numeric verdicts fell out of pre-set criteria, not hand-written estimates
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

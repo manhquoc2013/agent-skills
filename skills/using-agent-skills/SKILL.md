@@ -180,7 +180,9 @@ These are the subtle errors that look like productivity but create problems:
 
 4. **When in doubt, start with a spec.** If the task is non-trivial and there's no spec, begin with `spec-driven-development`.
 
-5. **When skills conflict, the narrower and nearer one wins.** Order of precedence: (1) the active skill's explicit instruction, (2) a task-specific skill over a general one, (3) the pack-level contract (`using-agent-skills`, `../../references/definition-of-done.md`, `../../docs/skill-anatomy.md`), (4) default behavior. When two skills both claim a step (for example, a pre-commit hook path named by both `git-workflow-and-versioning` and `constraint-driven-development`), follow the one whose scope is closest to the task. If they still conflict, surface the conflict and ask rather than guessing.
+5. **When skills conflict, the narrower and nearer one wins.** Order of precedence, highest first: (1) the user's explicit instruction for this task, (2) the active skill's explicit instruction, (3) a task-specific skill over a general one, (4) the pack-level contract (`using-agent-skills`, `../../references/definition-of-done.md`, `../../docs/skill-anatomy.md`), (5) default behavior. When two skills both claim a step (for example, a pre-commit hook path named by both `git-workflow-and-versioning` and `constraint-driven-development`), follow the one whose scope is closest to the task. If they still conflict, surface the conflict and ask rather than guessing.
+
+6. **A skill is skipped only on the user's explicit say-so.** The user outranks every skill in rule 5: when they tell you not to use a skill for this task, follow that instruction and say which skill you are skipping. Without that instruction, no step is yours to drop — "this one is small", "the skill looks like overkill", or "I already know the answer" are your own judgment, not a user instruction. If a skill's step looks wrong for the task, raise it with the user instead of quietly skipping it.
 
 ## Lifecycle Sequence
 
@@ -259,6 +261,8 @@ Keep this table current — it is the index agents scan first.
 | "A clarifying question is faster than routing" | A question is a response, and the skill check comes before the first response. The matching skill may itself prescribe the question to ask, or say the fact should be looked up. |
 | "The pack is overkill for this small task" | You cannot judge overlap before routing. A small task may match a lightweight skill (a one-line bug fix still has a debugging and verification workflow); if nothing applies, the out-of-pack fall-through is one sentence. |
 | "I'll route once I see the error" | Deciding by trial and error means editing before routing. Name the skill (or the absence of one) before acting; changing it later is fine once evidence warrants. |
+| "The user didn't mention skills, so they want the fast path" | Silence is not an opt-out. User instructions rank first when given, but skipping a skill takes an explicit instruction to skip — not the absence of one. |
+| "I'll skip this step this once, it's obvious" | Your judgment that a step is unnecessary is not a user instruction. Run the step, or raise the concern with the user — rule 6. |
 
 ## Red Flags
 
@@ -267,6 +271,8 @@ Keep this table current — it is the index agents scan first.
 - Asking the user a question before checking whether a skill owns that question (or says to look it up)
 - Skipping a matching skill because the task looks small or because the skill was not read
 - Forcing a skill onto a task it does not fit instead of saying no skill matches
+- Dropping a skill step on your own judgment, with no explicit user instruction to skip it
+- Applying a skill's instruction over a direct, explicit user instruction for the task
 
 ## Verification
 
@@ -275,6 +281,7 @@ Before responding to a request:
 - [ ] Skill check ran before the first response, including before any clarifying question or codebase exploration
 - [ ] Routing used the decision tree and trigger terms; the chosen skill is named, and its siblings are linked for the next handoff if the work moves phase
 - [ ] Session evidence: the chosen skill was named before work started; when no skill matched, that absence was stated rather than forced; when routing was ambiguous, the ambiguity was surfaced
+- [ ] Precedence held: an explicit user instruction outranked any skill, and every skill skipped was skipped on the user's explicit say-so (named in the response), not on your own judgment
 
 If no route is clear after checking trigger terms, stop and surface the ambiguity rather than guessing at a skill.
 

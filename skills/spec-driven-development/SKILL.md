@@ -176,6 +176,14 @@ artifact format and storage conventions instead of creating a duplicate
 `SPEC.md`. This skill owns the clarification, content, and approval gates; the
 external tool owns how the approved spec is represented.
 
+### Optional: Project Constitution
+
+For a project with recurring quality rules (a monorepo, a team, a product with hard constraints), capture them once as a versioned **constitution** — principles and quality gates every spec must respect — instead of restating them in each spec:
+
+- **Versioned and dated.** A constitution carries a version and a `ratified` / `last amended` date; a principle change is an amendment, not a silent edit.
+- **Supersedes other practices.** Where a spec conflicts with a constitution, the spec records the conflict and its justification rather than silently diverging.
+- **Only when it earns its keep.** Two spec-driven projects that share no recurring rules do not need a constitution — a standalone spec's Boundaries section already covers them.
+
 **Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:
 
 ```
@@ -282,6 +290,7 @@ Before proceeding to implementation, confirm:
 - [ ] The spec is saved to a file in the repository
 - [ ] If the request bundles several independently testable capabilities, a capability map (module ids, dependency direction, build order) was approved before any module spec was written
 - [ ] Every module spec traces to a module id in the approved map
+- [ ] If a constitution governs the project, the spec respects it or records a justified conflict
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

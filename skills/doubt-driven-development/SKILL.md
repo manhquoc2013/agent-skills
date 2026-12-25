@@ -55,7 +55,7 @@ Doubt cycle:
 - [ ] Step 1: CLAIM — wrote the claim + why-it-matters
 - [ ] Step 2: EXTRACT — isolated artifact + contract, stripped reasoning
 - [ ] Step 3: DOUBT — invoked fresh-context reviewer with adversarial prompt
-- [ ] Step 4: RECONCILE — classified every finding against the artifact text
+- [ ] Step 4: RECONCILE — reconciled any second verdict, then classified every evidence-backed finding against the artifact text
 - [ ] Step 5: STOP — met stop condition (trivial findings, 3 cycles, or user override)
 ```
 
@@ -99,11 +99,34 @@ Assume the author is overconfident. Look for:
 Do NOT validate. Do NOT summarize. Find issues, or state
 explicitly that you cannot find any after thorough examination.
 
+Return each finding in this shape: id, category, severity,
+location, evidence, mitigation. A finding with no concrete
+evidence (quoted text, output, or observed behavior) is dropped.
+
 ARTIFACT: <paste artifact>
 CONTRACT: <paste contract>
 ```
 
 **Pass ARTIFACT + CONTRACT only. Do NOT pass the CLAIM.** Handing the reviewer your conclusion biases it toward agreement. The reviewer must independently determine whether the artifact satisfies the contract.
+
+#### Finding schema
+
+Every finding comes back in one shape so two reviewers, or two cycles, can be compared line by line:
+
+```
+FINDING:
+  id:         F1
+  category:   correctness | contract | security | performance | maintainability
+  severity:   blocker | major | minor
+  location:   <file:line, symbol, or artifact section>
+  evidence:   <the exact text, output, or observed behavior that shows the failure>
+  mitigation: <the smallest change that would make it hold>
+```
+
+- `id` is stable within the cycle; reuse it when the same finding survives into the next one.
+- `severity`: **blocker** violates the contract or fails on an expected path; **major** is a real defect or risk on an edge path; **minor** is hygiene that does not change behavior.
+- `evidence` is the load-bearing field. **A finding without evidence is not a finding** — it is dropped from the count as unsubstantiated, not classified as valid or noise. "Feels fragile" with no quoted line, output, or observed behavior fails here.
+- Fields must trace to the ARTIFACT + CONTRACT the reviewer received. Evidence pointing outside them is a contract misread or a scope question, and gets classified as such rather than taken on trust.
 
 #### Abstention for checks the spec cannot settle
 
@@ -143,6 +166,20 @@ For each finding, classify in this **precedence order** (first matching class wi
 
 A fresh reviewer can be wrong because it lacks context. Don't defer just because it's "fresh."
 
+#### Reconciling two independent verdicts
+
+When a second reviewer ran (cross-model, or a second fresh-context pass), compare the two finding sets item by item — never average the prose verdicts or keep whichever sounds more confident.
+
+| Relation | How to spot it | What to do |
+|---|---|---|
+| **agree** | both raise the same defect at the same location with the same failure | One finding. Keep the stronger evidence; if neither has any, it is dropped. |
+| **contradict** | same location: one says it fails, the other says it holds | Re-read the artifact text yourself; the contract decides. If the contract cannot settle it, treat it as `backstop` → `insufficient_spec`, or escalate. |
+| **one-only** | raised by exactly one reviewer | Classify it on its own evidence. Who raised it, or how many raised it, does not change its weight. |
+
+- **No majority vote.** Two reviewers can share a blind spot, and agreement without evidence is still unsubstantiated.
+- Resolve contradictions before classifying. Each reconciled, evidence-backed finding then goes through the precedence list above — a contradiction caused by an unclear CONTRACT lands in **contract misread**.
+- A second verdict that never arrived (channel unavailable, skipped, call failed) is not "agree". Record it as missing and reconcile the single set.
+
 ### Step 5: STOP — Bounded loop, not recursion
 
 Stop when:
@@ -170,6 +207,9 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 | "User said yes once, so I can keep invoking the external reviewer" | Each invocation is its own authorization. The artifact, the prompt, and the flags change between calls — require explicit per-call authorization and a read-only sandbox before every run. |
 | "The verifier said it's sure, so it's fine" | Confidence prompts don't close spec gaps — a model can't self-detect a gap it doesn't perceive. Tag non-inferable checks `backstop` and require explicit evidence or `insufficient_spec`. |
 | "Asking 'are you sure?' will make the reviewer honest" | It barely moves the false-pass rate. Routing must key on the `backstop` tag, not self-judgment. |
+| "This finding has no evidence, but it's probably right" | A finding without evidence can't be classified, checked, or closed. Note it as unsubstantiated and drop it from the count. |
+| "Both reviewers said the same thing, so it must be true" | Agreement is not evidence. A finding stands on its location and evidence, not on how many reviewers said it. |
+| "The two reviews disagree, so I'll go with the majority" | A contradiction is settled by re-reading the artifact against the contract, not by polling. If the contract can't settle it, abstain and escalate. |
 
 ## Red Flags
 
@@ -192,6 +232,12 @@ If 3 cycles is "obviously insufficient" because the artifact is large: the artif
 - A `backstop` check passed without a passing held-out/property test or directly observed behavior (it should have abstained with `insufficient_spec`)
 - Using "are you sure?" or a confidence prompt as a substitute for the `backstop` tag
 - An `insufficient_spec` abstention silently converted into a pass
+- A finding reported without concrete evidence counted as valid (or silently classified as noise)
+- Findings left in free prose, unable to be lined up field by field across reviewers or cycles
+- Two verdicts compared by overall impression instead of finding by finding (agree / contradict / one-only)
+- Settling a contradict by majority vote instead of re-reading the artifact
+- A one-only finding weighted lower than a duplicated one
+- A missing second verdict treated as agreement
 
 ## Interaction with Other Skills
 
@@ -210,6 +256,8 @@ After applying doubt-driven development:
 - [ ] The reviewer received ARTIFACT + CONTRACT — NOT the CLAIM, NOT your reasoning
 - [ ] The reviewer's prompt was adversarial ("find issues"), not validating ("is it good")
 - [ ] Findings were classified against the artifact text (not rubber-stamped) using the precedence: contract misread / actionable / trade-off / noise
+- [ ] Every finding that counted carried the full schema — id, category, severity, location, evidence, mitigation; evidence-free claims were dropped as unsubstantiated, not classified
+- [ ] When a second independent verdict existed, it was reconciled finding by finding (agree / contradict / one-only) before classification, with no vote-count weighting
 - [ ] Checks that cannot be inferred from the spec were tagged `backstop` before review; inferable checks were graded normally and not abstained
 - [ ] No `backstop` check passed without explicit evidence (a passing held-out/property test or directly observed behavior); otherwise the verifier abstained with `insufficient_spec` and flagged it for a human
 - [ ] No "are you sure?" / confidence prompt was used in place of the `backstop` tag

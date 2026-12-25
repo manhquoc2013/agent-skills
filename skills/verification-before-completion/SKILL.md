@@ -68,6 +68,28 @@ Before claiming any status:
 - **Keep output bounded and summarized.** Quote the lines that prove the claim; do not paste an entire test log.
 - **Never claim a check that was not run.** If a check was skipped, unavailable, or out of scope, say so plainly.
 
+## Claim Ledger
+
+For work that spans more than one task or session, keep a durable claim record — `verify/ledger.tsv` — so a compacted session or a fresh sub-agent does not re-run a settled check or trust a stale one.
+
+| Column | Meaning |
+|---|---|
+| `claim` | One sentence, what is asserted ("POST /orders is idempotent") |
+| `command` | The exact check that proves it |
+| `covers` | The files the claim is about |
+| `hash` | Content hash of `covers` at verification time |
+| `result` | Fresh output that proves it (exit code, pass counts) |
+| `level` | `holds` / `stale` / `broken` / `unproven` / `unchecked` |
+
+Rules:
+
+- **Every new claim starts `unchecked`.** Promote to `holds` only after the command is run fresh and its output confirms the claim.
+- **Stale on change.** Before relying on a claim, recompute the `hash` of `covers`. If it no longer matches, demote the row to `stale` and re-verify before reusing it — a `stale` row is never evidence.
+- **No open rows.** Before reporting completion, every claim the work depends on must be `holds`. A `stale` or `unproven` row is an open item, not a done item.
+- **Sampled is not verified.** A check that sampled, bounded, or spot-checked inputs proves only those inputs. State the bound; never report it as "verified" for the whole.
+
+The ledger is state, not prose: rewrite in place, keep it short, and treat it like `STATE.md` (see `../../references/state-and-context.md`).
+
 ## Common Rationalizations
 
 | Rationalization | Reality |
@@ -87,6 +109,8 @@ Before claiming any status:
 - About to commit, push, or open a PR with no verification in the transcript
 - Relaying a delegate's success report without reading its diff
 - Relying on the previous session's run for today's claim
+- Re-using a claim after the covered code changed without re-running its check
+- Reporting a sampled or bounded check as "verified" for the whole
 
 ## Verification
 
@@ -95,6 +119,7 @@ Before declaring this skill satisfied:
 - [ ] The claim is stated only after the command run, with its output cited — a fresh run, or a same-session cached run whose working tree is unchanged
 - [ ] The evidence matches the claim (a test run for a test claim, not a lint run)
 - [ ] Unverified work, if any, is reported as unverified
+- [ ] Every claim the work depends on is `holds` in `verify/ledger.tsv` (or no ledger exists because the work is a single task)
 - [ ] If any check cannot be evidenced: stop and state the actual status — never smooth it over
 
 ### When someone else finishes

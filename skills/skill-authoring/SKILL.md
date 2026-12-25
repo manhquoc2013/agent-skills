@@ -43,6 +43,7 @@ Run the target scenario **without** the skill and record what actually goes wron
 Add only what would have stopped the failure observed in Step 1.
 
 - **Layout:** `skills/<name>/SKILL.md` with a lowercase hyphenated `name` that matches the directory. Add `references/` only for detail that exceeds the main body; add `scripts/` only for a runnable helper the workflow needs. Pack-level validators and eval runners stay at repo root (`scripts/`) — invoke them repo-relative, do not copy them into the skill.
+- **Structural contract for scripts:** every `skills/<name>/scripts/` helper ships with a test or an entry in a test requirements file, so a broken script fails in CI rather than at a user's runtime. A skill whose `scripts/` has no covering test is incomplete.
 - **Frontmatter:** `name` and the model-facing `description` (what the skill does in one thin clause, then `Use when ...` triggers). Only Agent Skills top-level keys are allowed.
 - **Body sections:** `## Overview`, `## When to Use`, the numbered steps in `## Process`, `## Common Rationalizations`, `## Red Flags`, `## Verification` (ending with the canonical stop sentence), then `## See Also`.
 - Each step states what to do (imperative), what to check, and what to do when the check fails. Do not copy steps from another skill — name it and let the agent load it.
@@ -72,6 +73,8 @@ Push the skill's weakest step with the pressures agents meet in real sessions:
 Run each pressure case with the skill loaded, using a fixture that reads like the real interruption. Record whether the skill held.
 
 For **wording micro-tests**, compare the skill arm with a no-guidance control arm (same prompt, no skill loaded) at **at least 5 reps per arm**. A single run cannot separate a skill effect from run-to-run variance. Keep a wording only if the failure form appears in the control and disappears in the skill arm; report raw counts, not one anecdote.
+
+When revising an existing skill, run a **blind three-arm** comparison instead — `no skill` / `current skill` / `candidate skill` — with the three outputs shuffled before grading and the win threshold set in advance, so the grader cannot know which arm it is scoring. A candidate is kept only when it clears the threshold and does not regress the `current` arm.
 
 ### Step 5: Close the Loopholes That Surfaced
 
@@ -184,6 +187,7 @@ Before declaring a skill authored or revised:
 - [ ] `node scripts/validate-skills.js` passes
 - [ ] `node scripts/run-evals.js --min-rank1 95` passes with no existing positive displaced
 - [ ] `node scripts/validate-reference-links.js` passes
+- [ ] The skill's published surface stays consistent with the tree: skill count, trigger words, and file references in README/manifest match the actual directory
 - [ ] No-op lines were checked and removed; validators re-run after any cut
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.

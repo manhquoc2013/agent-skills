@@ -92,6 +92,14 @@ Prioritize by real user impact and legal risk, not by how easy a finding is to a
 - **Touch targets.** SC 2.5.8 (AA) requires 24x24 CSS px or the spacing exception; 44x44 (SC 2.5.5) is the AAA target. Never cite 44x44 as an AA requirement.
 - **No blanket pass claim.** A clean axe-core or Lighthouse score is not "passes WCAG"; report what was automated, what was manual, and what remains untested.
 
+#### Measured, not eyeballed
+
+A finding is only as strong as the measurement behind it.
+
+- **Contrast is computed, never estimated.** Take the foreground and background from the resolved computed style of the element in the state you are auditing (default, `:hover`, `:focus`, `:disabled`) — including opacity, alpha compositing, and any gradient or image behind the text — then put that pair through a contrast calculator or a small script. Report the two colors, the state, and the ratio to two decimals (e.g. `#767676 on #ffffff = 4.54:1`). "Looks too light" and a guess from the palette are not findings.
+- **Every citation is `WCAG SC + location`.** SC number and name, then the `file:line`, selector, or URL where it occurs. No SC → it is a recommendation, not a violation; no location → nobody can re-check it.
+- **Confirm the reference exists before you conclude.** A half-remembered criterion number, or one borrowed from a different standard or draft, makes a finding unusable. Look the SC up in the WCAG 2.2 reference (the quick reference below covers the common ones) and check that its normative text says what your finding claims — including any exception you are ruling in or out. If the text does not say it, drop the citation or reclassify the finding.
+
 ### Step 5: Fix Violations
 
 For each finding, apply the remediation in order:
@@ -175,7 +183,7 @@ Minimal, testable fixes for the common violations. Prefer the native element bef
 }
 ```
 
-- **Contrast fixes** must be specific: compute the current ratio, then name a replacement color that reaches 4.5:1 (3:1 for large text and UI boundaries).
+- **Contrast fixes** must be specific: compute the current ratio from the resolved colors (see *Measured, not eyeballed*), then name a replacement color that reaches 4.5:1 (3:1 for large text and UI boundaries).
 - **Dialogs** need a focusable close control, focus moved in on open, focus trapped while open, Escape to close, and focus restored to the trigger.
 - **ARIA first-check:** does a native element already do this? `role="button"` on a `<div>` is a bug unless keyboard handling, focusability, and state are all implemented and tested.
 
@@ -185,6 +193,7 @@ Minimal, testable fixes for the common violations. Prefer the native element bef
 |---|---|---|
 | axe-core (pinned `@axe-core/cli`) | DOM-level rule failures (names, contrast, ARIA validity) | Keyboard operability, focus order, AT announcements, real-user task completion |
 | pa11y (pinned, WCAG2AA) | HTML_CodeSniffer rules for AA criteria | Anything rendered only after interaction; AT behavior |
+| Contrast ratio from the resolved computed style | Exact ratio for the color pair in the state measured | Contrast in states you did not resolve (uninspected hover/focus/disabled, text over images or unknown alpha) |
 | Keyboard-only pass | Tab/Shift+Tab order, activation, traps, visible focus | Screen reader output |
 | Screen reader pass (named browser + AT) | What is announced, by heading/landmark/link | Visual layout or zoom behavior |
 | Zoom 200% / reflow at 320px | SC 1.4.4, 1.4.10 | Contrast or semantics |
@@ -205,6 +214,9 @@ Static files with no runnable browser: inspect markup directly, report only what
 | "The audit passed axe-core, so we're done" | Pass axe-core as a smoke test, then test with screen readers and keyboard. A green Lighthouse score is not a clean bill of health. |
 | "The placeholder is the label" | The placeholder disappears as soon as the user types and does not satisfy a persistent visible label (SC 3.3.2). |
 | "24x24 is too small for touch, I'll cite 44x44 as AA" | 44x44 is SC 2.5.5 (AAA). The AA bar is 24x24 CSS px or the spacing exception (SC 2.5.8); cite the SC you can defend. |
+| "I can see the contrast is too low" | Eyes don't compute ratios. Read the resolved colors and compute the number — only it can tell 4.4:1 from 4.6:1. |
+| "The palette token passes" | The token is not what renders. Opacity, state styles, and the background behind the text all change the resolved pair. |
+| "I know the SC number for this" | Criteria are easy to misremember, and some numbers in circulation don't exist. Open the WCAG 2.2 text and confirm the SC exists and says what you cite — exception included. |
 
 ## Red Flags
 
@@ -220,6 +232,9 @@ Static files with no runnable browser: inspect markup directly, report only what
 - Autoplaying video or audio without controls
 - Low contrast text (especially on hover, disabled states, placeholders)
 - A finding with no WCAG SC reference, or a screen-reader claim marked verified without a named browser + AT run
+- A contrast finding with no computed ratio (taken from a screenshot, a palette token, or eyeballed)
+- A finding missing its location or its SC, or a quoted WCAG criterion that does not exist in WCAG 2.2
+- A contrast ratio quoted without the state (default/hover/focus/disabled) it was measured in
 
 ## Verification
 
@@ -236,6 +251,8 @@ After completing the accessibility workflow:
 - [ ] Page is usable at 200% zoom with no content loss
 - [ ] Touch targets satisfy SC 2.5.8's 24x24 CSS px size-or-spacing requirement or a normative exception (AA); 44x44 is the enhanced AAA target (SC 2.5.5)
 - [ ] Every finding cites a `file:line` (or selector/URL), a WCAG 2.2 SC, and a specific remediation; re-audit confirms no new violations
+- [ ] Every contrast finding states the resolved color pair, the state measured, and a script- or tool-computed ratio — no value estimated by eye or read from a palette token
+- [ ] Every cited SC was checked to exist in WCAG 2.2 and to say what the finding claims (reference confirmed, not recalled)
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

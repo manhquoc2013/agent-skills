@@ -237,6 +237,29 @@ Never let the second caller through because the first "seems stuck". A stalled a
 - **No external API? Say so with a reason:** `No external API integration: <reason>`. A reasoned declaration is a decision, not a bypass.
 - **A second integration for the same need starts from full coverage again** — never silently inherit the first integration's opt-outs.
 
+### 8. Version Gate New Surface
+
+Adding an optional field is safe for a client that ignores what it does not know; it is not invisible to a client that receives it. Any new field, value, or behavior that changes what an existing client sees goes behind an explicit opt-in, and the pre-change behavior stays the default:
+
+```typescript
+// Opt in per request; a caller that does not opt in gets exactly what it got before
+GET /api/tasks?include=metadata
+{
+  "id": "t_123",
+  "title": "Ship v2",
+  "metadata": { "priority": "high" }   // present only when the caller opted in
+}
+```
+
+- **New surface ships gated, not on by default.** The gate can be a request parameter, an `Accept` media type, an API-version header, or a capability flag — pick one per surface and name it in the contract. A field that changes existing responses with no gate is a breaking change wearing an additive label.
+- **Old-client behavior is defined, not assumed.** For every gated field, state what a caller that has not opted in receives: the field absent, the previous value, the previous shape. "Backward compatible" is a per-field claim you write down, not a property you hope holds.
+- **The migration note is part of the contract output.** The change ships with its types/OpenAPI/schema *and* the note: what was added, how to opt in, what an old client sees until it does, and when the gate is expected to become the default. A contract that adds a field with no note is incomplete.
+
+| Item | Caller without opt-in | Caller with opt-in | Gate |
+|---|---|---|---|
+| `metadata` on a task | field absent | object present | `include=metadata` |
+| `status=ARCHIVED` filter | rejected as invalid | accepted | `api-version: 2026-01` |
+
 ## REST API Patterns
 
 ### Resource Design
@@ -358,6 +381,8 @@ function getTask(id: TaskId): Promise<Task> { ... }
 | "Our queue guarantees exactly-once delivery" | No queue does across a consumer crash — the broker's ack and your side effect are not in one transaction. Design for at-least-once with idempotent processing. |
 | "Duplicate requests are rare" | They're *correlated*. Retries spike exactly when a dependency is degraded — the moment duplicates are most likely and most expensive. |
 | "We integrated the API" | That usually means "the first use case's path". Enumerate every endpoint or capability and mark each `INTEGRATE` or `OPT-OUT` with a reason. |
+| "It's additive, old clients just ignore the new field" | Ignoring is one client's behavior, not a guarantee. Strict-schema validators, exhaustive renderers, and serializers see the change. Gate it behind opt-in and write down what an old client receives. |
+| "The schema is the contract; the migration note is docs work" | The migration note is part of the contract change: what was added, how to opt in, old-client behavior, when the gate becomes the default. Without it the contract is incomplete. |
 
 ## Red Flags
 
@@ -373,6 +398,9 @@ function getTask(id: TaskId): Promise<Task> { ... }
 - The same key accepted with a different request body, silently returning the first response
 - A key retention window shorter than the longest path that can re-deliver the request
 - Capabilities with no decision in the coverage matrix, or an `OPT-OUT` with no reason
+- A new field or behavior that changes existing client output and is on by default with no opt-in gate
+- "Backward compatible" asserted with no statement of what a caller without opt-in receives
+- A contract change shipped with no migration note (added surface, opt-in, old-client behavior, when it becomes default)
 
 ## Verification
 
@@ -392,6 +420,9 @@ After designing an API:
 - [ ] Key retention outlives the longest retry path, including dead-letter replay
 - [ ] A coverage matrix lists every endpoint or capability as `INTEGRATE` or `OPT-OUT` (or declares `No external API integration: <reason>`)
 - [ ] Every `OPT-OUT` carries a one-line reason; no capability is left undecided
+- [ ] Every new field or behavior that changes existing client output sits behind a named opt-in gate, and the pre-change behavior is the default
+- [ ] Old-client behavior is stated per gated field (field absent, previous value, or previous shape)
+- [ ] The contract output includes a migration note: what was added, how to opt in, old-client behavior, and when the gate becomes the default
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

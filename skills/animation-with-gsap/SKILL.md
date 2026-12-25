@@ -64,6 +64,18 @@ tl.to(".title", { y: 0, autoAlpha: 1 })
 - Use `stagger` (`0.1` or `{ amount, each, from }`) for lists instead of creating one tween per item.
 - Register every plugin once before use: `gsap.registerPlugin(ScrollTrigger, Flip, ...)` — top level or app entry, not inside a component body that re-renders. `useGSAP` is itself a plugin and must be registered before use.
 
+**Directional rotation:**
+- A plain `rotation: 180` always turns in the positive (clockwise) direction, so 350° → 10° spins 340° the long way. Choose the path with a suffix on the value string: `rotation: "-170_short"` takes the nearest arc, `rotation: "90_cw"` forces clockwise, `rotation: "-90_ccw"` forces counter-clockwise. The same suffixes work on `rotationX` and `rotationY`.
+- Reach for `_short` on dials, carousels, and spinners where the nearest direction is the expected one; reach for `_cw`/`_ccw` when the spin direction is part of the design. The suffix goes on the value string — there is no `rotationShort` property.
+
+**Defaults:**
+- `gsap.defaults({ duration: 0.4, ease: "power2.out" })` sets the fallback for every tween in the runtime, so ad-hoc tweens that omit duration/ease stay consistent. Call it once at app entry — not inside a component body or a `useGSAP` callback, where it mutates global state the context will not revert.
+- Precedence: a var on a single tween beats the timeline's `defaults`, which beats `gsap.defaults()`. Use per-timeline `defaults` for one sequence's shared timing; use `gsap.defaults()` only to avoid repeating the baseline everywhere.
+
+**Origin — local vs global:**
+- `transformOrigin` is local to the element's own box: `"50% 50%"`, `"center center"`, `"top left"`. It works for DOM and SVG elements and is what you want when each element pivots around its own geometry.
+- `svgOrigin` is a point in the **SVG's user coordinate space** (the viewBox), shared by every element in that `<svg>`: `svgOrigin: "250 100"`. Use it when several SVG elements must rotate around one common pivot (spokes around a hub, a shared hinge) — `transformOrigin` would give each element its own pivot instead. It is SVG-only and overrides `transformOrigin` on that tween.
+
 ### Step 3: Build with refs, scope, and cleanup in the framework
 
 **React — prefer `useGSAP` from `@gsap/react`:**
@@ -139,6 +151,8 @@ Detailed API tables distilled from the upstream GSAP skills live in [references/
 | "ScrollTrigger auto-refreshes, so nothing to do." | Resize is auto-handled; content, images, and fonts loading after creation are not. Call `ScrollTrigger.refresh()` and create triggers top-to-bottom or set `refreshPriority`. |
 | "Selector strings are fine in my component." | Unscoped selectors match elements outside the component and break with multiple instances. Pass a ref as `scope` to `useGSAP` or the second argument to `gsap.context()`. |
 | "I'll chain `delay` values to sequence it." | Delays are brittle to timing changes and hard to reverse or seek. Use a timeline with `defaults` and the position parameter. |
+| "The dial spins the long way — I'll just set the rotation to −350 instead" | A hand-tuned angle only works for one start position and breaks on the next value. Use the `_short` suffix so the path is decided from the live angle. |
+| "I'll repeat the duration and ease on every tween — global defaults feel magical" | Repetition drifts. `gsap.defaults()` at app entry gives one baseline, and a timeline's `defaults` or a single var still overrides it. |
 
 ## Red Flags
 
@@ -152,6 +166,9 @@ Detailed API tables distilled from the upstream GSAP skills live in [references/
 - Plugin used before `gsap.registerPlugin()`; no refresh after async content or web fonts load
 - A new tween created on every pointer move; hundreds of overlapping tweens/triggers; `GSDevTools` shipped
 - `gsap.*` called during SSR or module top level that runs on the server
+- `rotation` / `rotationX` / `rotationY` crossing 0°/360° without a `_short` / `_cw` / `_ccw` suffix where the nearest path matters
+- `gsap.defaults()` called inside a component or effect instead of once at app entry
+- `svgOrigin` on a non-SVG element, or `transformOrigin` expected to share one pivot across an `<svg>`
 
 ## Verification
 
@@ -167,6 +184,7 @@ After implementing or fixing any GSAP animation, confirm with evidence:
 - [ ] With `prefers-reduced-motion: reduce` the motion is reduced or skipped, and toggling the preference live takes effect without reload
 - [ ] Teardown evidenced: after unmount/navigation no stale tween or ScrollTrigger remains and inline styles are reverted
 - [ ] No GSAP call executes during SSR
+- [ ] Direction-critical rotations use a `_short` / `_cw` / `_ccw` value suffix; global defaults (`gsap.defaults()`) are set once at app entry if used; `svgOrigin` is reserved for shared SVG-coordinate pivots, `transformOrigin` for element-local ones
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

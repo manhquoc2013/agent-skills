@@ -243,7 +243,7 @@ Group findings into three numbered tiers across all categories so the author can
 
 #### The 4-Part Finding Contract
 
-Every finding must contain all four parts in one or two concise sentences:
+Every finding must contain all four parts in one or two concise sentences, each pinned to a line range you actually read (if no single line carries a finding, cite the file and say so — never invent a line or a path):
 
 ```markdown
 1. **Orders land on the wrong billing date** (`billing/close_day.py:L40-52`)
@@ -281,7 +281,7 @@ A review that ends at "Request changes" is half done. Track the loop until the v
 
 1. The author addresses the findings — each fix its own commit, no unrelated changes bundled in.
 2. The reviewer re-checks the changed parts and what they touch, with fresh verification evidence (re-run the gates — never trust "fixed" without it).
-3. If the third round still ends at "Request changes," stop and escalate: three rounds of rework means the change's premise or its spec is the problem, not the execution.
+3. Track the round count in the verdict (`Round 2`, `Round 3`). If the third round still ends at "Request changes," stop and escalate: three rounds of rework means the change's premise or its spec is the problem, not the execution. Hand the author the numbered list of findings still open — never a blanket "fix everything".
 
 ## Multi-Model Review Pattern
 
@@ -300,11 +300,11 @@ Model A addresses the feedback
 Human makes the final call
 ```
 
-This catches issues that a single model might miss — different models have different blind spots.
+This catches issues that a single model might miss — different models have different blind spots. For a non-trivial change, also run the two-axis parallel review (Standards vs Spec) and require delegated reviews to return evidence, not summary — see `references/two-axis-review.md`.
 
 **Example prompt for a review agent:**
 ```
-Review this code change for correctness, security, and adherence to
+Review this code for correctness, security, and adherence to
 our project conventions. The spec says [X]. The change should [Y].
 Flag any issues as Critical, Required, Optional, or Nit.
 ```

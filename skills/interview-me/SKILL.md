@@ -52,6 +52,21 @@ When confidence is below ~70%, append a brief reason on the same line — what's
 
 ### Step 2: Ask one question at a time, each with a guess attached
 
+**Reflect on the question before you send it.** A question is itself a proposal — it can already contain the answer you are hoping for. Run two checks before typing:
+
+1. **Is it leading?** Read the wording back as a compliant user would. Does one answer sound like the polite one, does one option sit as an unstated default, does an adjective do the arguing ("the simple option")? If a user could agree with your phrasing without committing to anything, the question hasn't asked. Rewrite it as an open question or a balanced choice. A clearly labelled guess is not leading — it is an offer to push back on; a loaded question is.
+2. **Does it smuggle in a solution?** "Which chart library should the dashboard use?" has already decided on the dashboard. Name the presupposition; if it is yours and not the user's, ask about the goal first and leave the means until the goal is confirmed.
+
+Then label the gap the question is filling. The class tells you what a useful answer looks like:
+
+| Gap class | The hole is about | What the answer gives you |
+|---|---|---|
+| **Process** | How the work happens: sequence, ownership, handoffs, when a check runs | Who does what, in what order |
+| **Data** | A value you could observe: counts, names, limits, current state | A fact — look it up first; ask only for what no source holds |
+| **Logic** | A rule: what must hold, what counts as success or failure, how cases combine | A testable condition you can restate |
+
+A question you cannot label is too broad to send — split it, or restate what you are actually trying to learn.
+
 Format:
 
 ```
@@ -212,6 +227,8 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 | "They said 'whatever you think,' so I should just decide" | "Whatever you think" is delegation, not decision. Re-ask with two concrete options as a choice. |
 | "I should give them several options to pick from" | Options work when the user knows what they want and is choosing between trade-offs. They don't know what they want yet. Listing options widens the search; asking narrows it. |
 | "If I attach my guess, I'm leading them" | Leading is the point. Reacting is faster than generating from scratch. The risk is sycophancy, not leading; mitigate by being visibly willing to be wrong. |
+| "My question is neutral — I just asked what they want" | Wording carries a default. If one answer sounds like the polite one, or the question names the mechanism before the goal is agreed, part of the answer is already supplied. Reflect before sending. |
+| "I don't need to classify the gap, I'll just ask" | Unlabelled gaps turn into vague questions. Process / Data / Logic tells you whether to look it up, ask for a rule, or ask about ownership — and a question that is none of them is too broad. |
 | "We've talked enough, I get it" | Test it: can you predict their reaction to the next three questions? If not, you don't get it yet. |
 | "The user said yes, we're done" | If the yes followed a vague restate or an open-ended "sounds good," the yes is hollow. Restate concretely and re-confirm. |
 | "I'll just ask them how the codebase handles X" | If it's a fact in the codebase, docs, or environment, look it up yourself. Spend the user's attention on decisions only. |
@@ -234,6 +251,9 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 - Asking the user for facts available in the codebase, docs, or environment
 - Answering your own decision, or treating your guess as the user's answer
 - Grilling an ungrillable question (look/feel/layout) for multiple rounds instead of building a throwaway prototype
+- A question whose wording favors one answer (one option framed as the default, or adjectives arguing for it)
+- A question that presupposes an artifact or approach the user has not agreed to
+- A gap asked about without first labelling it Process, Data, or Logic (or a Data gap that a lookup would have settled)
 
 ## Verification
 
@@ -244,6 +264,8 @@ After applying interview-me:
 - [ ] Questions were asked one at a time, each with the agent's guess attached
 - [ ] Facts observable in the codebase, docs, or environment were looked up by the agent, not asked of the user
 - [ ] Every decision was left to the user; no decision was answered on their behalf (guesses stayed proposals)
+- [ ] Every question was reflected on before sending: checked for leading wording and for a solution smuggled into the premise
+- [ ] Each gap was labelled Process, Data, or Logic before it became a question; Data gaps were looked up, not asked
 - [ ] Ungrillable questions (look/feel/layout) exited to a throwaway prototype instead of more interview rounds
 - [ ] At least one "what would you actually want if you didn't have to justify it?" probe ran when the user gave a sophistication-signaling or convention-signaling answer
 - [ ] A concrete restate (Outcome / User / Why now / Success / Constraint / Out of scope) was written back to the user

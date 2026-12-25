@@ -208,6 +208,33 @@ AI models default to repetitive, generic design habits. Actively eliminate them:
 | **Emojis as icons (🚀, 🔥)** | Inconsistent rendering across OSs, no color inheritance | Clean SVG icons via Lucide, Heroicons, or Phosphor |
 | **Stock uniform 3-card grids** | Disregards information hierarchy | Purpose-driven layouts (bento grids, split hero, list-detail) |
 | **0ms instant state flips** | Jarring interaction cuts | 150-200ms ease-out transitions on hover/focus |
+| **Decorative rules & hairlines** | Visual noise that adds no hierarchy | Use spacing and type scale, not ornament, to separate sections |
+| **Invented marks & logos** | Fabricated brand assets the product doesn't own | Use real assets or a plain text wordmark; never invent a logo |
+| **Routine arrows & repeated giant names** | Filler that pads a page without information | Every visual must carry meaning; cut arrows and headline repetition that add nothing |
+| **Accent italics & eyebrow labels** | Faux-editorial decoration over real hierarchy | Let size, weight, and position lead; skip italic-accent and eyebrow clichés |
+| **"01 / 02" step numbering** | Numbered sections with no sequential meaning | Number steps only when order actually matters |
+| **Uppercase mono labels, badge trios, glow** | Generic "tech" dressing that reads as template | Use the type scale and color system; drop badges, glow, and mono ALL-CAPS the brand doesn't use |
+
+---
+
+## Slop Audit & Direction Gate
+
+Before redesigning an existing screen, audit it first — a screen that is already good is not a blank canvas:
+
+1. **Scan for slop signs**, noting each one's location: decorative rules, invented marks, filler arrows, repeated giant names, accent italics, "01/02" numbering, eyebrows, uppercase mono labels, badge trios, glow, purple/indigo gradients, uniform card grids.
+2. **Classify:** `Heavy` (systemic — reads as template), `Light` (a few isolated clichés), or `None`.
+3. **`None`** → propose at most three targeted edits, each with the value it adds, then stop. Do not create a diff on a good screen just to look different.
+4. **`Heavy`/`Light`** → write a five-line direction and get approval before editing: **Product** (what it is, who it's for), **Character** (personality), **World** (visual territory — color, type, texture), **Moments** (the one or two interactions that define it), **Signature** (the one thing nobody else has).
+
+Then work the fixed pass order — spacing → color → icons → copy → type → layout → details → visuals → motion — because each pass depends on the one before: copy before type before layout, motion last.
+
+## Refinement vs Redesign
+
+When a design contract already exists (`.agents/design-system/<project>/MASTER.md`, or a project `DESIGN.md` with machine-readable tokens), **refinement preserves it and redesign replaces it** — different jobs, different scope. Read the contract before touching UI; a missing `DESIGN.md` alone does not make a project greenfield. If a change needs new tokens, extend the contract and keep every token in the UI traceable back to it — never hard-code a token that isn't in the file.
+
+## Platform Capability Currency
+
+Web APIs and CSS features move fast, and models default to training-data versions. Before relying on a recent HTML/CSS/JS feature, check its current baseline support and record the fallback policy — polyfill, progressive enhancement, or a minimum-browser target — in the project's rules file. Prefer fallback-first for anything without broad baseline support.
 
 ---
 
@@ -289,6 +316,9 @@ After building or modifying any UI:
 - [ ] Motion follows the Motion Performance rules: transform/opacity only, `will-change` only on animating elements, pointer updates reuse one interpolating tween, off-screen work paused, and timelines/scroll triggers/listeners cleaned up on unmount
 - [ ] Reduced-motion branch is applied and auto-reverts when the preference changes
 - [ ] Passes Pre-Delivery UI Polish Checklist with zero violations
+- [ ] Design decisions are traceable: every token, style, and font came from a `search.py` hit or the project design contract — nothing hard-coded on a guess
+- [ ] For redesigns: the slop audit classified Heavy/Light/None, a `None` screen was left alone or got ≤3 targeted edits, and a `Heavy`/`Light` screen had its five-line direction approved before the ordered passes
+- [ ] Recent web features used have baseline support or a recorded fallback policy
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

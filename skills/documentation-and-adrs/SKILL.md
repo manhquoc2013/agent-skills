@@ -116,6 +116,15 @@ Resolved terms get written down the moment they are agreed, in a `GLOSSARY.md` a
 - **What does not:** implementation details, specs, meeting notes, or scratch reasoning. A glossary holds definitions only; if a term needs a paragraph of design, it belongs in an ADR or a spec.
 - **Use it as the vocabulary** in ADRs, code, and conversation — one name per concept, no synonyms drifting apart.
 
+### Design Contract (`DESIGN.md`)
+
+UI work has a third durable document beside the ADR and the glossary: `DESIGN.md`, at the repo root or in the UI package it governs. It is the contract a UI agent reads before writing or restyling a component.
+
+- **What goes in:** design tokens in a form a tool or agent can parse — color, spacing, typography, radius, elevation, breakpoints, motion, z-index — each with its value, where it applies, and a one-line rationale wherever the choice isn't obvious from the value. The tokens are the machine-readable half; the rationale is the half an agent cannot infer.
+- **What it is not:** an ADR. `DESIGN.md` states the current visual contract and why the values are what they are. A decision that adopts a token system, or changes a token's meaning in a breaking way, still earns an ADR under the three-gate rule; the ADR links to `DESIGN.md` for the values and `DESIGN.md` links back — neither replaces the other.
+- **Source of truth for UI agents:** when `DESIGN.md`, a mockup, a screenshot, and an older component disagree, `DESIGN.md` wins unless an ADR says otherwise. Agents read tokens from the file instead of lifting a hex value out of a screenshot or a neighboring component.
+- **Keep it in sync:** a token added or changed in code (theme file, CSS variables, Tailwind config) lands in `DESIGN.md` in the same change. A stale token file is worse than none, because agents will trust it.
+
 ## Inline Documentation
 
 ### When to Comment
@@ -262,7 +271,20 @@ Special consideration for AI agent context:
 
 After checking the technical content, review the prose for the people who will use it. Clearer wording must not change the decision or its limits.
 
-1. Mark the details that must survive the edit: names, numbers and units, commands, paths, links, conditions, trade-offs, and uncertainty. Check them against the available code and decision context; flag anything you cannot substantiate.
+**Build the protect list before you rewrite.** Read the source first and pull out every detail the new wording has to carry unchanged. Do this before editing — a list built afterwards only describes what the edit happened to keep.
+
+| Protect | Includes | Rule while rewriting |
+|---|---|---|
+| Facts and claims | what happened, what was decided, how confident the document is | Same assertion and same strength of claim; add no certainty, drop no caveat |
+| Proper names | people, teams, products, libraries, services, projects | Exact spelling and casing; no synonym or abbreviation the source didn't use |
+| Numbers and units | limits, dates, versions, counts, percentages, sizes | Exact value with its unit; no rounding, conversion, or format change |
+| Citations | quoted text, source names, section or page references | Quotes stay verbatim and still match the source they cite |
+| URLs and paths | links, anchors, repo paths, file names | Character-for-character; never shortened, "cleaned", or re-slugged |
+| Code | identifiers, commands, flags, config keys, error strings | Verbatim, including case and punctuation, inside code formatting |
+
+Treat every protect-list item as untouchable during the rewrite. If the source itself is wrong, correct it deliberately and call the correction out — never as a side effect of rewording.
+
+1. Check each protect-list item against the available code and decision context; flag anything you cannot substantiate.
 2. Replace stock introductions, promotional adjectives, and repeated summaries with the concrete information the reader needs. Do not replace an unsupported claim with an invented example or a stronger guarantee. Keep necessary technical repetition and the project's established terminology.
 3. Compare the edited document with the original and its sources. Restore any lost qualifier or caveat, verify command and code examples still work as documented, and explain any unresolved factual question rather than polishing it away.
 
@@ -279,6 +301,9 @@ After checking the technical content, review the prose for the people who will u
 | "I'll edit the old ADR to match the new decision" | ADRs are append-only. Amend with a dated section or supersede with a new, file-linked ADR. |
 | "Just link to ADR-12" | Bare ids are ambiguous and uncheckable. Link to the file. |
 | "The glossary can double as a spec" | A glossary holds definitions only. Design detail and open questions belong in an ADR or a spec. |
+| "I'll rewrite the prose first and compare afterwards" | A comparison written after the edit only confirms what you remember. Extract the protect list before touching a word. |
+| "`DESIGN.md` makes the ADR unnecessary" | Values and their rationale are not a decision record. Adopting a token system, or changing a token's meaning in a breaking way, still clears the three-gate ADR test. |
+| "`DESIGN.md` and the theme file are the same thing" | Code is what ships; `DESIGN.md` is what UI agents read. If they disagree, the agent is misled — update both in the same change. |
 
 ## Red Flags
 
@@ -294,6 +319,11 @@ After checking the technical content, review the prose for the people who will u
 - An ADR rewritten in place or deleted instead of amended or superseded
 - Trivial, easily reversible decisions minted as ADRs (fail the three-gate rule)
 - `GLOSSARY.md` polluted with implementation details, specs, or scratch notes
+- A UI project whose tokens live only in code or screenshots, with no `DESIGN.md` for agents to read
+- `DESIGN.md` holding values without rationale, or a token value that disagrees with the theme it documents
+- `DESIGN.md` cited as replacing an ADR for a breaking design decision
+- A prose rewrite that altered a name, number, unit, citation, URL, path, or code identifier
+- A protect list built after the rewrite instead of before it
 
 ## Verification
 
@@ -310,6 +340,8 @@ After documenting:
 - [ ] No commented-out code remains
 - [ ] Rules files (CLAUDE.md etc.) are current and accurate
 - [ ] Prose edits preserve source details, decision trade-offs, and qualifiers without adding unsupported guarantees
+- [ ] A protect list (facts, proper names, numbers and units, citations, URLs and paths, code) was extracted before the rewrite, and every item survived verbatim or the correction was called out
+- [ ] `DESIGN.md` (when the project has a UI) carries parseable tokens with rationale, matches the theme in code, and links to — rather than replaces — the ADRs for design decisions
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.
 

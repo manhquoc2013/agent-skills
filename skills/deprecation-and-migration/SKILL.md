@@ -76,6 +76,34 @@ Before announcing a deprecation, classify the change and define its window:
 - **Docs name the successor and the removal version.** Every deprecation notice states what replaces the old form and the version it will be removed in.
 - **Emit a runtime warning on use.** When a consumer calls a deprecated form, emit a warning (response header, log line, or metric) naming the successor. Usage during the window is the signal that shows who has not migrated yet.
 
+## The Substitution Table
+
+Announcing a deprecation is not enough to act on it. Ship the notice with one substitution table: a row per deprecated item that names the replacement, states what happens to a caller who has not moved yet, and gives the step that moves them.
+
+| Deprecated | Replacement | If a caller still uses the old form | Migration step |
+|---|---|---|---|
+| `OldService` client | `NewService` client | Still works; logs a warning naming `NewService`; removed in v3.0 | Swap the import, move the config keys, run `npx migrate-check` |
+| `GET /v1/tasks` | `GET /v2/tasks` | Serves the v1 payload with `Deprecation` and `Sunset` response headers | Point calls at v2; adopt the v2 pagination shape |
+| `tasks.name` column | `tasks.full_name` | Dual-write keeps both populated; reads still return `name` | Read `full_name`; drop `name` after the contract deploy |
+
+- **Replacement is a concrete name.** The exact symbol, endpoint, column, or config key — never "the new API". If no replacement exists yet, the deprecation is not ready to announce (Step 1).
+- **Old-form behavior is written down, not implied.** Per row, say whether a caller still on the old form gets the old behavior unchanged, a warning plus the old behavior, or an error — and until which version. "Still works" and "still works with a warning" are different commitments to someone planning a release.
+- **The migration step is per row.** It is what the consumer ticks off: change the call site, then the config, then verify. A table without per-row steps is a notice, not a migration.
+- **Rows are deleted as items are removed.** A table that still lists a removed item is stale documentation; update it in the removal release.
+
+### Legacy "never use" list
+
+Some forms must not survive the window in new code: a setting the replacement deliberately interprets differently, an escape hatch that only existed for the adapter, a field nothing writes anymore. List them under the table, one line each, with what to use instead and why it cannot be carried:
+
+```markdown
+### Never use in new code
+- `OldService.scaleManually()` — no equivalent; `NewService` scales itself. Do not wrap it in the adapter.
+- `tasks.legacy_priority` — frozen at migration time and no longer written; read `priority`.
+```
+
+- A "never use" entry binds **new** code only; it does not shorten the window for existing callers named in the substitution table.
+- Each entry gives the reason it cannot be carried (no replacement, changed semantics, data no longer written) so nobody reintroduces it "for compatibility".
+
 ## The Migration Process
 
 ### Step 1: Build the Replacement
@@ -219,6 +247,8 @@ Zombie code is code that nobody owns but everybody depends on. It's not actively
 | "We'll write the rollback if we need it" | A migration with no down path is a deploy you can't reverse. Write and run the `down` before merging. |
 | "We'll announce it and remove it in the same release" | Consumers need at least one minor release cycle to migrate. Deprecate, warn, then remove in a later breaking release. |
 | "The docs say it's deprecated, that's enough" | Docs reach people who look; a runtime warning reaches everyone still calling it, and names the successor. |
+| "The migration guide covers the behavior, a substitution table duplicates it" | A caller scans a table; they do not read a guide. One row per deprecated item — replacement, old-form behavior, migration step — is the minimum needed to plan. |
+| "Nobody would use the old form in new code anyway" | "Never use" is a promise that has to be named. List the forms that must not be carried forward, why, and what to use instead. |
 
 ## Red Flags
 
@@ -235,6 +265,9 @@ Zombie code is code that nobody owns but everybody depends on. It's not actively
 - A deprecated form removed in the same release it was announced
 - A deprecation notice with no successor or removal version
 - Deprecated usage removed with no runtime warning or usage signal
+- A deprecation notice with no substitution table: no concrete replacement, old-form behavior, or per-item migration step
+- A substitution table whose "still uses the old form" cell is blank or does not say when the old form stops working
+- A legacy form that should be "never use" in new code but is unlisted, or listed with no reason
 
 ## Verification
 
@@ -250,6 +283,8 @@ After completing a deprecation:
 - [ ] Every deprecated form stays working for at least one minor release cycle before removal
 - [ ] Deprecation docs name the successor and the removal version
 - [ ] Using a deprecated form emits a runtime warning naming the successor
+- [ ] A substitution table exists: one row per deprecated item with the replacement, the behavior for a caller still on the old form (and until which version), and a per-item migration step
+- [ ] Forms that must not be carried into new code are listed under "never use" with the reason and the replacement
 
 After a database schema migration:
 

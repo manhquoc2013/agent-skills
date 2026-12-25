@@ -55,6 +55,37 @@ Pull Request Opened
 
 **No gate can be skipped.** If lint fails, fix lint — don't disable the rule. If a test fails, fix the code — don't skip the test.
 
+## The Deterministic Design-Detector Gate
+
+A design or architecture rule that matters is enforced by a deterministic detector in the pipeline — a script or linter that gives the same verdict on the same commit, with no reviewer or model judgment in the loop. The gate is only as useful as its findings are actionable, so every finding carries three parts:
+
+```
+DESIGN-004  src/components/Card.tsx:42   raw hex color — use a design token (tokens.color.surface)
+DESIGN-011  src/pages/Dashboard.tsx:118  clickable div with no role — use <button>
+```
+
+| Part | Requirement |
+|---|---|
+| **Rule id** | Stable and unique (`DESIGN-004`), so a waiver, a ticket, or a PR comment can name the exact rule. Never renumber an id once it has shipped. |
+| **Location** | `file:line` of the offending construct — the span when it is multi-line. A finding with no location cannot be fixed without hunting. |
+| **Fix** | The concrete replacement, not the category: "use `tokens.color.surface`", not "follow the design system". |
+
+**The exit code is the gate.** The detector exits non-zero when any unwaived rule fires; CI reads that as a failed job and blocks merge. Zero findings — or every finding waived — exits 0. A detector that prints violations and exits 0 is a report, not a gate.
+
+**Waivers expire.** A waiver lives in a tracked file, never in an inline silence comment:
+
+```yaml
+# design-detector.waivers.yml
+- rule: DESIGN-004
+  path: src/legacy/Chart.tsx
+  reason: "Third-party canvas legend; tokenizing tracked in DES-221"
+  expires: 2026-06-30
+```
+
+- Every waiver needs a **reason** and an **expiry date**. A waiver missing either is rejected by the detector and reported as a finding.
+- An expired waiver stops suppressing its finding on the next run — the gate goes red again. Renewing means a new expiry and a new reason, so stale silences resurface instead of accumulating.
+- Waive the narrowest scope: one rule on one path, one entry per rule. No global rule waivers.
+
 ## GitHub Actions Configuration
 
 ### Basic CI Pipeline
@@ -351,6 +382,8 @@ jobs:
 | "Let the agent retry the fix until CI is green" | Cap automated fix attempts at 3 per failure. Beyond that you are loop-fixing symptoms — escalate with context. |
 | "We'll add CI later" | Projects without CI accumulate broken states. Set it up on day one. |
 | "Manual testing is enough" | Manual testing doesn't scale and isn't repeatable. Automate what you can. |
+| "Reviewers catch design drift, a detector is overkill" | Reviewers are inconsistent and miss the third occurrence. A deterministic detector reports the same rule id, location, and fix for every occurrence, on every PR. |
+| "We'll just waive that finding, no need for a date" | A waiver with no reason and no expiry is a permanent disable with extra steps. Reason + expiry per waiver, or the gate is not a gate. |
 
 ## Red Flags
 
@@ -363,6 +396,9 @@ jobs:
 - Long CI times with no optimization effort
 - The same failure retried past the attempt cap without escalation
 - A flaky test silenced with a skip or retry loop instead of quarantined with a ticket
+- A design-rule detector that prints findings but exits 0
+- Findings with no rule id or no `file:line` location, or a fix that only names a category
+- A waiver with no reason or no expiry date, an inline silence comment instead of a tracked waiver, or an expired waiver still suppressing its finding
 
 ## Verification
 
@@ -377,6 +413,9 @@ After setting up or modifying CI:
 - [ ] Pipeline runs in under 10 minutes for the test suite
 - [ ] Automated fix attempts are capped per failure and exhausted attempts escalate to a human with context
 - [ ] Flaky tests are quarantined with a ticket rather than re-run repeatedly or disabled
+- [ ] The design-detector gate runs in CI; every finding carries a stable rule id, a `file:line` location, and a concrete fix
+- [ ] An unwaived finding exits non-zero and blocks merge
+- [ ] Every waiver carries a reason and an expiry date, and expired waivers no longer suppress findings
 - [ ] Human-handoff triggers are documented (infrastructure, >5 files or architecture, security-sensitive, attempt cap, missing signals)
 
 If any checklist item cannot be evidenced: fix the gap and re-verify. If it still cannot be evidenced or is outside this task's scope, stop and escalate with the failing evidence — do not mark the skill complete.

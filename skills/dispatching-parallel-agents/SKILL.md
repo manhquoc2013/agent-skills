@@ -48,12 +48,22 @@ Group the work by *what is broken*, not by file count. "File A tests: tool appro
 Each agent gets exactly what it needs and nothing inherited:
 
 - **Scope:** one file or one subsystem, named.
+- **Packet:** the files/excerpts and the rules it may work from — nothing else (see below).
 - **Goal:** what "done" means, in checkable terms.
 - **Constraints:** what it must NOT touch.
 - **Expected output:** the summary it must return.
 - **Anti-recursion:** "Do not invoke this skill or spawn sub-agents; do this task directly." A sub-agent that can find this skill again can fan out recursively.
 
 Paste the relevant error messages and test names into the brief — the agent has no other context.
+
+**Split the deterministic steps from the judgment steps before dispatching.** Choosing the files, resolving which rules apply, and bundling the context each have one correct answer — they belong to the coordinator. Diagnosis and the choice of fix are the judgment call the fresh agent exists to make.
+
+| Kind | Examples | Who does it |
+|---|---|---|
+| **Deterministic** | Selecting the files in scope, running the test/lint command, resolving which conventions or checklist apply, collecting the failing output, naming the branch or commit | Coordinator, before the dispatch — a subagent re-deriving it spends its context and may pick a different set |
+| **Judgment** | Diagnosing why the failure happens, choosing the fix, deciding whether a trade-off is acceptable, proposing the structure | The subagent — this is what the fresh context is for |
+
+**The packet is bounded.** It carries the files or excerpts in scope and the rules that bind the agent — the conventions, the contract, the checklist it will be judged by — and nothing beyond that. The agent works from what it was handed: it does not roam the repo to find its own scope, and if something in the packet is missing it reports the gap back instead of fetching it. If you cannot resolve the file list or the applicable rule before dispatch, the domain is not ready — that is a coordinator lookup, not something to push into the brief.
 
 ### 3. Dispatch Together
 
@@ -109,6 +119,9 @@ Return: the root cause of each failure, the changes you made, and the test outpu
 | "Give the agent my context so it can figure things out" | Inherited context drags in assumptions and burns tokens. Hand-build the brief. |
 | "Parallel agents will conflict" | Only if the domains weren't actually independent — that is a scoping failure, not a flaw of parallelism. |
 | "I'll trust their reports" | A report is a claim. Re-run the suite before integrating. |
+| "The agent can find the files itself" | File selection is deterministic — it has one right answer the coordinator can compute. A fresh agent guessing at it spends context and can still land on the wrong set. Resolve it before dispatch. |
+| "Give it the whole repo so it has everything" | A larger packet is not a better packet. Extra context drags in unrelated code and assumptions; bound it to the files and rules this domain needs. |
+| "Let the agent look up the conventions" | Which rule applies and where it lives is a lookup, not judgment. The subagent's budget is for deciding, not retrieving. |
 
 ## Red Flags
 
@@ -119,6 +132,10 @@ Return: the root cause of each failure, the changes you made, and the test outpu
 - No expected-output line in a brief
 - A brief that does not forbid re-invoking this skill or spawning sub-agents — recursive fan-out
 - A sub-agent that has spawned agents of its own
+- A brief that points at a directory or "the repo" instead of named files
+- A subagent running its own search to discover which files or rules apply
+- A packet carrying the whole repository or the coordinator's session history
+- A brief missing the rules the agent will be judged by, so it optimizes against an unknown standard
 
 ## Verification
 
@@ -126,6 +143,8 @@ Before declaring the fan-out complete:
 
 - [ ] Each agent's domain is disjoint from the others (files and state)
 - [ ] Every brief names scope, goal, constraints, and expected output
+- [ ] Deterministic work — file list, applicable rules, failing output, context bundle — was resolved by the coordinator before dispatch
+- [ ] Each subagent received a bounded packet (relevant files/excerpts + binding rules only) and did not search the repo for its own scope
 - [ ] All dispatches were issued together
 - [ ] Each returned summary was read, and conflicting changes were checked
 - [ ] The full suite passes after integration — run by the coordinator, not reported by the agents
