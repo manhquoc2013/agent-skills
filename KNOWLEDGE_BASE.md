@@ -1,7 +1,7 @@
 # KNOWLEDGE_BASE — agent-skills
 
 > A reading companion for the reference library, broken down into modules for reading/chunking.
-> Module code convention: `KB-001` = the agent-skills project; `KB-101..KB-112` = reference projects in `knowledges/`.
+> Module code convention: `KB-001` = the agent-skills project; `KB-101..KB-131` = reference projects in `knowledges/`.
 > Every module is synthesized only from sources that were read; anything unclear lives in Gaps (INDEX.md §4), with no added inference.
 > `knowledges/` is not in git. Fetch it with: `powershell -File scripts/fetch-knowledges.ps1`.
 
@@ -20,14 +20,14 @@
 
 ---
 
-## PART B — THE `knowledges/` REFERENCE LIBRARY (KB-101..KB-112)
+## PART B — THE `knowledges/` REFERENCE LIBRARY (KB-101..KB-131)
 
 > Each module = one vendored open-source project. Sources read: original README + (`AGENTS.md` / `CLAUDE.md` when present) + LICENSE.
 > The "Relation to agent-skills" item only states relationships visible from the sources read.
 
 ### Adoption status (summary)
 
-Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the 2026-12-19 review.
+Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the 2026-12-19 review. KB-113–KB-131 were added 2026-12-25 as README + LICENSE surveys; none of those 19 were copied into `skills/`.
 
 | Repo | Adopted? | Target files in host | Freshness |
 |---|---|---|---|
@@ -42,7 +42,26 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 | `playwright-cli` | Partial (fallback) | `skills/browser-testing-with-devtools/` | Stable (local clone) |
 | `taste-skill` | No (reference) | — | Stable (local clone) |
 | `gsap-skills` | No (reference) | — | Stable (local clone) |
-| `agent-skills` | No (comparison) | `skills/`, `agents/`, `references/` of the fork | Snapshot clone `57d90c8` |
+| `agent-skills` | No (comparison) | `skills/`, `agents/`, `references/` of the fork | Snapshot clone `702dac3` |
+| `TokenEconomizer` | No (reference) | — | Stable (local clone `7cdeb26`) |
+| `andrej-karpathy-skills` | No (reference) | — | Stable (local clone `2c60614`) |
+| `BA-Kit` | No (reference; CC BY-NC 4.0) | — | Stable (local clone `8c17ff3`) |
+| `Anthropic-Cybersecurity-Skills` | No (reference) | — | Stable (local clone `87435c9`) |
+| `system_prompts_leaks` | No (reference) | — | Stable (local clone `b0a3126`) |
+| `unslop` | No (reference) | — | Stable (local clone `7b01aa9`) |
+| `gemini-skills` | No (reference) | — | Stable (local clone `f4f25e3`) |
+| `apple-design-skill` | No (reference) | — | Stable (local clone `1a49b22`) |
+| `humanizer` | No (reference) | — | Stable (local clone `772ddef`) |
+| `modern-web-guidance` | No (reference) | — | Stable (local clone `f86bda7`) |
+| `awesome-design-md` | No (reference) | — | Stable (local clone `990a5dc`) |
+| `founder-skill` | No (reference) | — | Stable (local clone `fd9385b`) |
+| `anthropic-skills` | No (reference) | — | Stable (local clone `719bc4d`) |
+| `impeccable` | No (reference) | — | Stable (local clone `dfc1d23`) |
+| `design-skills` | No (reference) | — | Stable (local clone `20401e5`) |
+| `scientific-agent-skills` | No (reference; study copy) | — | Stable (local clone `e4e38c1`) |
+| `100x-engineer-skill` | No (reference) | — | Stable (local clone `48e3769`) |
+| `open-code-review` | No (reference) | — | Stable (local clone `c11be7a`) |
+| `spec-kit` | No (reference) | — | Stable (local clone `571736d`) |
 
 ---
 
@@ -172,12 +191,204 @@ Detailed licenses and unique mechanisms: see `INDEX.md` §3. Compared during the
 - **Key technical components:**
   - *Core Logic / Rules:* README: 26 skills (25 lifecycle + `using-agent-skills`). Includes `constraint-driven-development` and `accessibility-engineering`. Personas: `code-reviewer`, `test-engineer`, `security-auditor`, `web-performance-auditor`, `accessibility-auditor`. Lifecycle DEFINE → PLAN → BUILD → VERIFY → REVIEW → SHIP; skills are workflows with steps, anti-rationalization, and verification.
   - *Outputs / Side-effects:* skills, personas, slash commands, checklists in `references/`, eval cases.
-- **Notes & Risks:** MIT (Addy Osmani, 2025). The local path is `knowledges/agent-skills/` — do not confuse it with the working tree's `skills/`. Snapshot clone `57d90c8`: upstream has `accessibility-engineering`; the local fork additionally has `autonomous-agent-workflow`, `dispatching-parallel-agents`, `document-clarification`, `receiving-code-review`, `technical-debt-and-shortcuts`, `verification-before-completion`. Do not copy skills from the snapshot into `skills/` unless an explicit sync is requested.
+- **Notes & Risks:** MIT (Addy Osmani, 2025). The local path is `knowledges/agent-skills/` — do not confuse it with the working tree's `skills/`. Snapshot clone `702dac3`: upstream has 26 skills; the local fork has 37, including `animation-with-gsap`, `autonomous-agent-workflow`, `codebase-onboarding`, `dependency-upgrades`, `dispatching-parallel-agents`, `document-clarification`, `incident-response`, `receiving-code-review`, `skill-authoring`, `technical-debt-and-shortcuts`, and `verification-before-completion`. Do not copy skills from the snapshot into `skills/` unless an explicit sync is requested.
+
+### [KB-113] TokenEconomizer — Experience-driven cost control for coding agents
+- **Reference sources:** `knowledges/TokenEconomizer/README.md`, `knowledges/TokenEconomizer/LICENSE`
+- **Tags:** `#tokeneconomizer #tokens #cost #micro-skills #tool-pruning`
+- **Core purpose:** Plugin that lowers coding-agent cost on repositories used often, without changing the agent. It learns from prior sessions and cuts three kinds of waste: rediscovering repo facts, loading unused tools, and getting stuck in failure loops.
+- **How it works:** install as a plugin for Claude Code, Codex, GitHub Copilot CLI, or Pi (experimental hosts listed in the README) → micro-skills states a fact after three confirming sessions → unused tools drop out of later sessions → a judge may redirect a stuck turn at most once, and never stops the turn itself.
+- **Key technical components:**
+  - *Core Logic / Rules:* defaults in the README: review every `k = 3` sessions; prune after `p = 10` prompts across `m = 2` sessions or `s = 5` sessions; loop-guard confidence `c = 0.7`, redirects `r = 1`. Learned state stays in `~/.tokeneconomizer`. README reports SWE-Bench mean-cost drops of 18.4–30.9% across five agent–model combinations.
+  - *Outputs / Side-effects:* cheaper later sessions; one-line announcements; session continues if the plugin fails.
+- **Notes & Risks:** MIT (Copyright 2026 Microsoft). Clone is the fork `manhquoc2013/TokenEconomizer` (`7cdeb26`). Related to token budgets and caveman-style waste cutting; the plugin is not wired into this pack.
+
+### [KB-114] Andrej Karpathy skills — Four coding-agent principles
+- **Reference sources:** `knowledges/andrej-karpathy-skills/README.md`, `knowledges/andrej-karpathy-skills/CLAUDE.md`
+- **Tags:** `#karpathy #think-before-coding #simplicity #surgical-changes #goals`
+- **Core purpose:** A single `CLAUDE.md` (plus a Cursor rule and a `karpathy-guidelines` skill) that targets four LLM coding pitfalls: silent assumptions, overcomplication, orthogonal edits, and unverifiable "make it work" tasks.
+- **How it works:** install as a Claude Code plugin, copy `CLAUDE.md`, or open the committed Cursor rule. The four principles are Think Before Coding, Simplicity First, Surgical Changes, and Goal-Driven Execution.
+- **Key technical components:**
+  - *Core Logic / Rules:* state assumptions; minimum code; touch only what the request needs; turn tasks into tests and success criteria. README notes the guidelines bias toward caution over speed on non-trivial work.
+  - *Outputs / Side-effects:* fewer drive-by diffs; clarifying questions before implementation.
+- **Notes & Risks:** README License section says MIT; the clone has no `LICENSE` file. Clone is the fork `manhquoc2013/andrej-karpathy-skills` (`2c60614`), originally `forrestchang/andrej-karpathy-skills` / Multica. This pack already encodes overlapping operating rules in `using-agent-skills`; do not copy the upstream files into `skills/`.
+
+### [KB-115] BA-Kit — Agent squad for requirements engineering
+- **Reference sources:** `knowledges/BA-Kit/README.md`, `knowledges/BA-Kit/LICENSE`
+- **Tags:** `#ba-kit #requirements #elicitation #agents #bm25`
+- **Core purpose:** An agent squad for requirements engineering on Antigravity IDE, Claude Code, and Claude CoWork. README v3.5.0 lists 44 specialists, a BM25+ knowledge engine (831 entries / 23 domains), Mermaid diagramming, and Jira + Confluence integration.
+- **How it works:** `@ba-master` triages and routes → a specialist drafts (System 1) → STOP & REFLECT (System 2) verifies via grep / python / web → handoff. Agents carry anti-rationalization guardrails.
+- **Key technical components:**
+  - *Core Logic / Rules:* orchestrator + core elicitation/writing + specialized validation, traceability, NFR, process, prioritization, solution, conflict, export, plus advanced metrics/root-cause/innovation agents (full roster is in the README).
+  - *Outputs / Side-effects:* requirements artifacts, diagrams, exports.
+- **Notes & Risks:** CC BY-NC 4.0 (BA-Kit Contributors, 2026) — NonCommercial. Clone is the fork `manhquoc2013/BA-Kit` (`8c17ff3`). Related to `interview-me` and `document-clarification`; do not vendor BA-Kit into this pack.
+
+### [KB-116] Anthropic Cybersecurity Skills — Mapped security skill library
+- **Reference sources:** `knowledges/Anthropic-Cybersecurity-Skills/README.md`, `knowledges/Anthropic-Cybersecurity-Skills/LICENSE`
+- **Tags:** `#cybersecurity #attack #nist #skills #authorized-use`
+- **Core purpose:** A community library of structured cybersecurity skills for AI agents, following the agentskills.io layout. The local clone's README reports 818 skills and 34 domains (the GitHub About text still says 817 / 29).
+- **How it works:** clone and point an agent at `skills/`; each skill maps to the frameworks that fit its type.
+- **Key technical components:**
+  - *Core Logic / Rules:* six frameworks — MITRE ATT&CK, NIST CSF 2.0, MITRE ATLAS, MITRE D3FEND, NIST AI RMF, MITRE F3. README: "Authorized & lawful use only"; the library includes offensive and dual-use techniques for authorized testing, research, defense, and education. Independent of Anthropic PBC.
+  - *Outputs / Side-effects:* investigation and hardening procedures for an agent that loads a skill.
+- **Notes & Risks:** Apache-2.0. Clone is the fork `manhquoc2013/Anthropic-Cybersecurity-Skills` (`87435c9`), upstream `mukul975/Anthropic-Cybersecurity-Skills`. Keep as a read-only study copy; do not copy these skills into this pack's `skills/`. Use only on systems you own or have written permission to test.
+
+### [KB-117] System prompts leaks — Documented vendor system prompts
+- **Reference sources:** `knowledges/system_prompts_leaks/README.md`, `knowledges/system_prompts_leaks/LICENSE`
+- **Tags:** `#system-prompts #leaks #claude #chatgpt #gemini`
+- **Core purpose:** A catalog of captured system prompts and related tool/skill dumps from many products (Claude, ChatGPT, Codex, Gemini, Antigravity, Grok, Cursor, and others), organized by vendor with capture dates.
+- **How it works:** open the vendor folder listed in the README; the most recent additions table is the changelog.
+- **Key technical components:**
+  - *Core Logic / Rules:* README presents the collection as documentation of "the conversation that took place before you sent your first message."
+  - *Outputs / Side-effects:* prompt text files for study and comparison.
+- **Notes & Risks:** collection LICENSE is CC0 1.0; that does not grant rights in the underlying vendor prompts. Clone is the fork `manhquoc2013/system_prompts_leaks` (`b0a3126`), upstream `asgeirtj/system_prompts_leaks`. Study instruction design only; do not paste captured prompts into this pack, and do not treat them as this repo's runtime contract.
+
+### [KB-118] unslop — Turn vibecoded UI into a designed interface
+- **Reference sources:** `knowledges/unslop/README.md`, `knowledges/unslop/LICENSE`
+- **Tags:** `#unslop #anti-slop #ui #design #redesign`
+- **Core purpose:** A skill for Claude Code, Codex, and Antigravity that finds AI-looking UI (purple gradients, glows, emoji labels, shouty copy, uneven spacing), proposes a direction from the product, then fixes the screen pass by pass.
+- **How it works:** `/unslop` or `$unslop` → Audit → Direction → Passes (spacing, color, icons, copy, type, layout, details, visuals, motion). Optional live-site snapshot and story video need Playwright (+ ffmpeg for video).
+- **Key technical components:**
+  - *Core Logic / Rules:* if the screen is already good, suggest small refinements instead of a redesign. Paid image generation is opt-in and asked before each paid call.
+  - *Outputs / Side-effects:* edited UI; optional story video.
+- **Notes & Risks:** CC BY 4.0 — credit Damir Sokolovsky (@heydamir) and link back. Clone is the fork `manhquoc2013/unslop` (`7b01aa9`), upstream `heydamir/unslop`. Related to `frontend-ui-engineering` and taste-skill; do not copy the skill into this pack.
+
+### [KB-119] Gemini skills — Gemini API, SDK, and model interactions
+- **Reference sources:** `knowledges/gemini-skills/README.md`, `knowledges/gemini-skills/LICENSE`
+- **Tags:** `#gemini #api #rag #live #embeddings`
+- **Core purpose:** Official-style skill library for building apps on the Gemini API, because model training cutoffs miss SDK and best-practice changes.
+- **How it works:** install via `npx skills add google-gemini/gemini-skills`, Context7, Claude Code marketplace, Cursor `/add-plugin`, or Codex marketplace.
+- **Key technical components:**
+  - *Core Logic / Rules:* six skills — `gemini-api-dev`, `gemini-api-cli`, `gemini-embeddings-rag`, `gemini-live-api-dev`, `gemini-omni-flash-api`, `genie-4-live-world`. `vertex-ai-api-dev` moved to `google/skills`. README evals: 87% (Gemini 3 Flash) and 96% (Gemini 3.1 Pro) correct API-code rates with the skill.
+  - *Outputs / Side-effects:* Gemini API client code, RAG, live audio/video, video generation, world simulation.
+- **Notes & Risks:** Apache-2.0. Disclaimer: not an officially supported Google product. Local clone `f4f25e3`. Reference when a task uses Gemini APIs; this pack does not ship these skills.
+
+### [KB-120] Apple Design Skill — HIG-based UI/UX reviewer
+- **Reference sources:** `knowledges/apple-design-skill/README.md`, `knowledges/apple-design-skill/LICENSE`, `knowledges/apple-design-skill/AGENTS.md`
+- **Tags:** `#apple #hig #design-review #flutter #react-native`
+- **Core purpose:** Independent design reviewer grounded in Apple's Human Interface Guidelines. Audits mobile and desktop UI and translates Apple vocabulary for Flutter, React Native, Tauri, Electron, SwiftUI, UIKit, and AppKit. Not affiliated with Apple.
+- **How it works:** `npx skills add dickwu/apple-design-skill` or plugin install; triggers on design-review requests and `/apple-design`.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: audits against 123 HIG pages from developer.apple.com; marketplace plugin paraphrases rather than quoting Apple's guideline text; full clone includes references, scripts, a contrast checker, and eval prompts. See `NOTICE.md` for provenance.
+  - *Outputs / Side-effects:* design review and suggested UI changes.
+- **Notes & Risks:** MIT (Peilin Wu, 2026). Local clone `1a49b22`. Related to `frontend-ui-engineering` and `accessibility-engineering`; do not copy into this pack.
+
+### [KB-121] Humanizer — Remove signs of AI-generated writing
+- **Reference sources:** `knowledges/humanizer/README.md`, `knowledges/humanizer/LICENSE`
+- **Tags:** `#humanizer #writing #prose #voice #ai-tells`
+- **Core purpose:** Agent skill that rewrites AI-sounding English so it reads as the author's own prose, or leaves a draft alone when it already works.
+- **How it works:** `npx skills add blader/humanizer` or paste `SKILL.md` into a chat. Optional writing sample matches voice; facts still come from the draft.
+- **Key technical components:**
+  - *Core Logic / Rules:* 26 patterns drawn from Wikipedia's "Signs of AI writing". On files, leave code, data, metadata, and link targets untouched. README warns the skill can add facts that were not in the draft.
+  - *Outputs / Side-effects:* rewritten prose; optional edit explanation.
+- **Notes & Risks:** MIT (Siqi Chen, 2025). Local clone `772ddef`. Reference for prose quality; this pack's skills are procedures, not a humanizer.
+
+### [KB-122] Modern Web Guidance — Current web-platform guidance for coding agents
+- **Reference sources:** `knowledges/modern-web-guidance/README.md`, `knowledges/modern-web-guidance/LICENSE`
+- **Tags:** `#modern-web #css #a11y #performance #chrome`
+- **Core purpose:** Skills plus a CLI that steer coding agents away from legacy web patterns toward current platform APIs, accessibility, and responsible fallbacks. Stewarded by Chrome, Edge, Firefox, MDN, and the community.
+- **How it works:** `npx modern-web-guidance@latest install` (Node.js 22+), or try `search`, `retrieve`, and `legacy-scan` without installing.
+- **Key technical components:**
+  - *Core Logic / Rules:* token-efficient guides covering UX, CSS layout, performance, forms/UI, accessibility, and built-in AI. Clone ships two skills: `modern-web-guidance` and `chrome-extensions`. Source of truth for issues is `GoogleChrome/modern-web-guidance-src`.
+  - *Outputs / Side-effects:* retrieved guides in the agent context; legacy-pattern scan of a codebase.
+- **Notes & Risks:** Apache-2.0. Local clone `f86bda7` from `googlechrome/modern-web-guidance`. Related to `frontend-ui-engineering`; the CLI is not added to this pack runtime.
+
+### [KB-123] Awesome DESIGN.md — Brand design-system markdown for agents
+- **Reference sources:** `knowledges/awesome-design-md/README.md`, `knowledges/awesome-design-md/LICENSE`
+- **Tags:** `#design-md #design-system #tokens #ui-generation`
+- **Core purpose:** Curated DESIGN.md files extracted from real brand/developer sites so a coding agent can generate UI that follows a named visual language.
+- **How it works:** copy a DESIGN.md into a project root and ask the agent to build a page in that language. README: DESIGN.md is the visual counterpart to AGENTS.md.
+- **Key technical components:**
+  - *Core Logic / Rules:* README badge: 134 DESIGN.md files. Analyzed patterns, tokens, and rules, not screenshots alone.
+  - *Outputs / Side-effects:* a project-level design contract for UI generation.
+- **Notes & Risks:** MIT (VoltAgent, 2026). Local clone `990a5dc`. Related to UI UX Pro Max and frontend design work; do not copy brand DESIGN.md files into this pack.
+
+### [KB-124] Founder skill — Test a business before launch
+- **Reference sources:** `knowledges/founder-skill/README.md`, `knowledges/founder-skill/LICENSE`
+- **Tags:** `#founder #pricing #unit-economics #consumer-panel #business-plan`
+- **Core purpose:** Eleven Claude skills plus four stdlib Python tools that walk an idea through board review, competitors, a simulated buyer panel, pricing, offer, CFO math, marketing, brand, ops, launch, and a compiled plan.
+- **How it works:** run `board -> competitors -> consumer -> pricing -> offer -> cfo -> marketing -> brand -> ops -> launch -> plan`; artifacts live in a project `founder/` folder. Tools need Python 3.8+, no pip install, no network.
+- **Key technical components:**
+  - *Core Logic / Rules:* board applies published frameworks and does not impersonate Hormozi, Thiel, or Jobs. Consumer panel is simulated buyers, not a forecast. Plan verdict is computed: Profitable / Not yet / Incomplete.
+  - *Outputs / Side-effects:* `founder/` research files and `founder/business-plan.md`.
+- **Notes & Risks:** MIT (Jake Schincariol, 2026). Local clone `fd9385b`. Out of scope for this engineering-skills pack; keep as reference only. Not financial, legal, or tax advice.
+
+### [KB-125] Anthropic skills — Official Claude Agent Skills repository
+- **Reference sources:** `knowledges/anthropic-skills/README.md`, `knowledges/anthropic-skills/THIRD_PARTY_NOTICES.md`, `knowledges/anthropic-skills/skills/pdf/LICENSE.txt`
+- **Tags:** `#anthropic #skills #spec #template #documents`
+- **Core purpose:** Anthropic's public Agent Skills repository: demonstration skills, the Agent Skills spec, a skill template, and the document skills (`docx`, `pdf`, `pptx`, `xlsx`) used as a reference for complex production skills.
+- **How it works:** Claude Code marketplace `anthropics/skills`; plugins `document-skills` and `example-skills`. Skills are folders with `SKILL.md` frontmatter (`name`, `description`).
+- **Key technical components:**
+  - *Core Logic / Rules:* README: skills teach repeatable specialized tasks; many are Apache 2.0; document skills are open source as a production reference. Disclaimer: demonstration and educational purposes; always test in your own environment.
+  - *Outputs / Side-effects:* example skills, spec, template.
+- **Notes & Risks:** no root `LICENSE`; per-skill `LICENSE.txt` files (read ones sampled are Apache-2.0) plus `THIRD_PARTY_NOTICES.md`. Local path is `knowledges/anthropic-skills/` (`719bc4d`) because `knowledges/skills/` is already Matt Pocock's repo. Do not copy these skills into this pack's `skills/`.
+
+### [KB-126] Impeccable — Design vocabulary and slop checks for coding agents
+- **Reference sources:** `knowledges/impeccable/README.md`, `knowledges/impeccable/LICENSE`
+- **Tags:** `#impeccable #design #slop #critique #audit`
+- **Core purpose:** Give the agent named design moves (`bolder`, `quieter`, `polish`, …) plus scored `critique` and technical `audit`, and catch generic AI UI with a deterministic detector.
+- **How it works:** `npx impeccable install`, then `/impeccable init` writes `PRODUCT.md`. Later commands name a target. CLI `npx impeccable detect` scans a directory or URL. Live mode overlays a local dev server.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: 24 commands across steer, review, finish, live iterate, and setup. Detector: 63 deterministic rules, no LLM. `craft` is a deprecated alias.
+  - *Outputs / Side-effects:* edited UI, `PRODUCT.md` / `DESIGN.md`, detector findings (exit 2 = findings).
+- **Notes & Risks:** Apache-2.0. Local clone `dfc1d23`. README: started from Anthropic's frontend-design skill. Related to `frontend-ui-engineering`, unslop, and taste-skill; do not copy into this pack.
+
+### [KB-127] design-skills — Brand DESIGN.md systems as Claude skills
+- **Reference sources:** `knowledges/design-skills/README.md`, `knowledges/design-skills/LICENSE`
+- **Tags:** `#design-skills #design-md #tokens #brand-ui`
+- **Core purpose:** Four Claude Code skills that apply captured brand design systems so generated UI follows a named visual language.
+- **How it works:** copy `.claude/` and `design-md/` into a project. Skills load `design-md/_index.md`, then one DESIGN.md. Optional Next.js + shadcn starter converts a DESIGN.md into theme CSS.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: 58 design systems; skills `build-ui`, `redesign`, `create-design-md`, `design-tokens`. Clone has 58 `DESIGN.md` files. DESIGN.md has 9 sections from theme through agent prompt guide.
+  - *Outputs / Side-effects:* brand-matched UI, tokens, or a new DESIGN.md.
+- **Notes & Risks:** MIT; `LICENSE` copyright is VoltAgent, 2026. README credits DESIGN.md files to awesome-design-md. Local clone `20401e5`. Overlaps KB-123; do not copy brand DESIGN.md files into this pack.
+
+### [KB-128] Scientific Agent Skills — Research-skill library for AI agents
+- **Reference sources:** `knowledges/scientific-agent-skills/README.md`, `knowledges/scientific-agent-skills/LICENSE.md`
+- **Tags:** `#k-dense #scientific #research #databases #study-only`
+- **Core purpose:** A catalog of Agent Skills for scientific packages, databases, and research workflows across biology, chemistry, medicine, physics, engineering, and scientific communication.
+- **How it works:** `npx skills add K-Dense-AI/scientific-agent-skills`, or install selected skills. README version 2.72.0: 177 skills; document skills `docx`/`pdf`/`pptx`/`xlsx` are no longer bundled.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: 100+ databases, 70+ Python package skills, integration and analysis skills. Each skill has `SKILL.md`; skills with `scripts/` have tests. Security disclaimer: review skills before install; do not install the whole collection blindly. Clinical/research skills state they are not patient-specific diagnosis or live clinical decisions.
+  - *Outputs / Side-effects:* research workflows, analyses, and scientific documents in the host agent.
+- **Notes & Risks:** repo `LICENSE.md` is MIT (K-Dense Inc., 2025). README: each skill may declare its own `license` field. Local clone `e4e38c1` has 177 skill directories. Keep as a read-only study copy; do not copy these skills into this pack.
+
+### [KB-129] 100x Engineer Skill — Prove the work before calling it done
+- **Reference sources:** `knowledges/100x-engineer-skill/README.md`, `knowledges/100x-engineer-skill/LICENSE`
+- **Tags:** `#100x #verification #judge #receipt #invariants`
+- **Core purpose:** A coding-agent skill that builds the requested work, uses it, and withholds "done" until checks and an independent judge support a ship verdict.
+- **How it works:** Node.js 22+. Install a pinned release, `/100x-setup`, then `/100x` or `/100x-cook`. Evidence lives in `.100x/` and `verify/ledger.tsv`. Report: `.100x/REPORT.html`.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: fix / feature / app sizing; `/100x-cook` loops judge rounds until ship, three empty reviews, or 15 rounds. Formal checks model six properties as invariants. Clone ships 14 skills under `skills/`.
+  - *Outputs / Side-effects:* working change plus a receipt of commands run and checks that passed.
+- **Notes & Risks:** MIT (Dead Internet Studios, 2026). Local clone `48e3769`; README release 0.2.0 beta. Related to `verification-before-completion`; not added to this pack runtime.
+
+### [KB-130] Open Code Review — Hybrid review CLI from Alibaba
+- **Reference sources:** `knowledges/open-code-review/README.md`, `knowledges/open-code-review/LICENSE`
+- **Tags:** `#ocr #code-review #alibaba #delegate #scan`
+- **Core purpose:** Review Git diffs or whole files with a deterministic pipeline for file selection, bundling, and rules, plus an LLM agent for context and line-level comments.
+- **How it works:** Git >= 2.41 and `ocr` (`npm install -g @alibaba-group/open-code-review`). Native mode needs `ocr config provider`. Delegation mode lets the host agent review with OCR's file/rule pipeline. Skills: `npx skills add alibaba/open-code-review`.
+- **Key technical components:**
+  - *Core Logic / Rules:* clone has two skills: `open-code-review` and `open-code-review-delegate`. Commands: `ocr review`, `ocr scan`, `ocr delegate`. README positions the hybrid design against incomplete coverage and line drift in prompt-only review.
+  - *Outputs / Side-effects:* structured review comments, optional JSON output, session cache.
+- **Notes & Risks:** Apache-2.0 (Copyright 2026 Alibaba). Local clone `c11be7a`. Related to `code-review-and-quality`; not added to this pack runtime.
+
+### [KB-131] Spec Kit — Spec-driven and adjacent processes for coding agents
+- **Reference sources:** `knowledges/spec-kit/README.md`, `knowledges/spec-kit/LICENSE`
+- **Tags:** `#spec-kit #sdd #specify #constitution #converge`
+- **Core purpose:** GitHub's toolkit that gives coding agents structured processes, templates, and documented outcomes for building from a spec, fixing a bug, or assessing an idea.
+- **How it works:** Python 3.11+ and `uv`. `uv tool install specify-cli`, then `specify init`. SDD chat flow: constitution → specify → plan → tasks → implement → converge. Bug and assessment flows are extensions.
+- **Key technical components:**
+  - *Core Logic / Rules:* README: integrations, extensions, presets, workflows, bundles, catalogs. Community catalog listings are not audits. Windows PowerShell scripts require PowerShell 7+.
+  - *Outputs / Side-effects:* `.specify/` artifacts, specs, plans, bug reports, assessment decisions (`go` / `needs-clarification` / `kill`).
+- **Notes & Risks:** MIT (GitHub, Inc.). Local clone `571736d`. Related to `spec-driven-development` and `planning-and-task-breakdown`; this pack keeps its own `/s-spec` lifecycle rather than adopting Spec Kit.
 
 ---
 
 ### Part B Gaps Summary
-- The index is README-based plus a 2026-12-19 directory/code survey (package lists, hooks, scripts, tests) for the libraries whose value sits in code: ponytail, loop-engineering, gsd-core, caveman, playwright-cli, taste-skill. Deep source reading and running upstream tests has not been done for every library.
-- All 12 libraries are now git clones (fixing the earlier extracted-snapshot state). `fetch-knowledges.ps1` updates via shallow fetch + hard reset; it only skips non-git-clone directories when `-Force` is absent.
-- Licenses read: MIT or Apache-2.0 depending on the library; still, read each library's LICENSE before reuse, and do not copy code into `skills/` — the only explicitly documented exception: UI UX Pro Max MIT data vendored in `skills/frontend-ui-engineering/`, keeping license attribution.
+- The index is README-based plus a 2026-12-19 directory/code survey (package lists, hooks, scripts, tests) for the libraries whose value sits in code: ponytail, loop-engineering, gsd-core, caveman, playwright-cli, taste-skill. KB-113–KB-131 (added 2026-12-25) are README + LICENSE surveys only. Deep source reading and running upstream tests has not been done for every library.
+- All 31 libraries are git clones. `fetch-knowledges.ps1` updates via shallow fetch + hard reset; it only skips non-git-clone directories when `-Force` is absent.
+- Licenses read: MIT, Apache-2.0, CC BY 4.0, CC BY-NC 4.0, or CC0 depending on the library; still, read each library's LICENSE before reuse, and do not copy code into `skills/` — the only explicitly documented exception: UI UX Pro Max MIT data vendored in `skills/frontend-ui-engineering/`, keeping license attribution.
 - `knowledges/agent-skills/` is Addy Osmani's upstream; the catalog under maintenance lives in the fork's `skills/`.
+- `knowledges/anthropic-skills/` is `anthropics/skills`; `knowledges/skills/` is Matt Pocock.
+- `BA-Kit` is NonCommercial; `Anthropic-Cybersecurity-Skills` is authorized-use only; `system_prompts_leaks` holds captured vendor prompts; `scientific-agent-skills` is a scientific/research catalog. All four stay read-only study copies.

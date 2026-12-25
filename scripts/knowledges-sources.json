@@ -61,6 +61,101 @@
       "name": "agent-skills",
       "path": "agent-skills",
       "repo": "https://github.com/addyosmani/agent-skills"
+    },
+    {
+      "name": "TokenEconomizer",
+      "path": "TokenEconomizer",
+      "repo": "https://github.com/manhquoc2013/TokenEconomizer"
+    },
+    {
+      "name": "andrej-karpathy-skills",
+      "path": "andrej-karpathy-skills",
+      "repo": "https://github.com/manhquoc2013/andrej-karpathy-skills"
+    },
+    {
+      "name": "BA-Kit",
+      "path": "BA-Kit",
+      "repo": "https://github.com/manhquoc2013/BA-Kit"
+    },
+    {
+      "name": "Anthropic-Cybersecurity-Skills",
+      "path": "Anthropic-Cybersecurity-Skills",
+      "repo": "https://github.com/manhquoc2013/Anthropic-Cybersecurity-Skills"
+    },
+    {
+      "name": "system_prompts_leaks",
+      "path": "system_prompts_leaks",
+      "repo": "https://github.com/manhquoc2013/system_prompts_leaks"
+    },
+    {
+      "name": "unslop",
+      "path": "unslop",
+      "repo": "https://github.com/manhquoc2013/unslop"
+    },
+    {
+      "name": "gemini-skills",
+      "path": "gemini-skills",
+      "repo": "https://github.com/google-gemini/gemini-skills"
+    },
+    {
+      "name": "apple-design-skill",
+      "path": "apple-design-skill",
+      "repo": "https://github.com/dickwu/apple-design-skill"
+    },
+    {
+      "name": "humanizer",
+      "path": "humanizer",
+      "repo": "https://github.com/blader/humanizer"
+    },
+    {
+      "name": "modern-web-guidance",
+      "path": "modern-web-guidance",
+      "repo": "https://github.com/googlechrome/modern-web-guidance"
+    },
+    {
+      "name": "awesome-design-md",
+      "path": "awesome-design-md",
+      "repo": "https://github.com/voltagent/awesome-design-md"
+    },
+    {
+      "name": "founder-skill",
+      "path": "founder-skill",
+      "repo": "https://github.com/Jakeschincariol/founder-skill"
+    },
+    {
+      "name": "anthropic-skills",
+      "path": "anthropic-skills",
+      "repo": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "impeccable",
+      "path": "impeccable",
+      "repo": "https://github.com/pbakaus/impeccable"
+    },
+    {
+      "name": "design-skills",
+      "path": "design-skills",
+      "repo": "https://github.com/ItamarZand88/design-skills"
+    },
+    {
+      "name": "scientific-agent-skills",
+      "path": "scientific-agent-skills",
+      "repo": "https://github.com/k-dense-ai/scientific-agent-skills"
+    },
+    {
+      "name": "100x-engineer-skill",
+      "path": "100x-engineer-skill",
+      "repo": "https://github.com/DeadInternetStudios/100x-engineer-skill"
+    },
+    {
+      "name": "open-code-review",
+      "path": "open-code-review",
+      "repo": "https://github.com/alibaba/open-code-review"
+    },
+    {
+      "name": "spec-kit",
+      "path": "spec-kit",
+      "repo": "https://github.com/github/spec-kit"
     }
   ]
 }
