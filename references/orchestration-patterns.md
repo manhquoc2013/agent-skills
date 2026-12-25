@@ -32,12 +32,12 @@ user → code-reviewer → report → user
 A slash command that wraps one persona with the project's skills. Saves the user from re-explaining the workflow every time.
 
 ```
-/s-review → code-reviewer (with code-review-and-quality skill) → report
+/s-perf → web-performance-auditor (with the performance-optimization skill) → report
 ```
 
 **Use when:** the same single-persona invocation happens repeatedly with the same setup.
 
-**Examples in this repo:** `/s-review`, `/s-test`, `/s-simplify`.
+**Examples in this repo:** `/s-perf`.
 
 **Cost:** same as direct invocation. The slash command is just a saved prompt.
 
@@ -199,7 +199,7 @@ This catalog is harness-agnostic, but most readers will run it on Claude Code. H
 
 ### Where personas live
 
-Plugin subagents go in `agents/` at the plugin root. This repo is a plugin (`.claude-plugin/plugin.json`), so `agents/code-reviewer.md`, `agents/security-auditor.md`, and `agents/test-engineer.md` are auto-discovered when the plugin is enabled. No path configuration needed.
+Plugin subagents go in `agents/` at the plugin root. This repo is a plugin (`.claude-plugin/plugin.json`), so `agents/code-reviewer.md`, `agents/security-auditor.md`, `agents/test-engineer.md`, `agents/web-performance-auditor.md`, and `agents/accessibility-auditor.md` are auto-discovered when the plugin is enabled. No path configuration needed.
 
 ### Subagents vs. Agent Teams
 
@@ -236,7 +236,7 @@ Before defining a custom subagent, check whether one of these covers the role:
 | `Plan` | Read-only research during plan mode. |
 | `general-purpose` | Multi-step tasks needing both exploration and modification. |
 
-Don't redefine these. Layer your specialist personas (code-reviewer, security-auditor, test-engineer) on top of them.
+Don't redefine these. Layer your specialist personas (code-reviewer, security-auditor, test-engineer, web-performance-auditor, accessibility-auditor) on top of them.
 
 ### Frontmatter restrictions for plugin agents
 

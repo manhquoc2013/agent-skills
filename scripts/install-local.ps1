@@ -592,7 +592,7 @@ if ($Scope -eq 'project' -or $Project) {
     }
 }
 $interactive = -not $List -and -not $All -and -not $Only
-if (-not $PSBoundParameters.ContainsKey('Scope') -and $interactive) {
+if (-not $PSBoundParameters.ContainsKey('Scope') -and -not $Project -and $interactive) {
     Write-Host 'Scope: [U] user directories for every project, [P] project directory (current folder)'
     $scopeAnswer = (Read-Host 'Scope').Trim().ToLowerInvariant()
     if ($scopeAnswer -eq 'p' -or $scopeAnswer -eq 'project') {
@@ -815,10 +815,8 @@ foreach ($id in @($selectedIds)) {
             Write-Host "  Skill folders -> $($row.Destination)"
             $copied = Copy-SkillPack -DestinationSkills $row.Destination -Version $packVersion
             Write-Host "  Copied $copied skills."
-            if ($row.Id -eq 'cursor') {
-                $aliases = Install-CursorSlashCommands -DestinationSkills $row.Destination
-                Write-Host "  Added $aliases short slash commands. In a new chat, type /s- ."
-            }
+            $aliases = Install-CursorSlashCommands -DestinationSkills $row.Destination
+            Write-Host "  Added $aliases short slash commands. In a new chat, type /s- ."
             if (-not $row.Found) {
                 Write-Host '  Tool was not detected. Folders were created for a later install of that IDE/CLI.'
             }

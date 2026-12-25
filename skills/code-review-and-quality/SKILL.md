@@ -92,7 +92,7 @@ For detailed profiling and optimization, see `performance-optimization`. Does th
 When the diff touches user-facing code or interfaces:
 
 - Are colors compliant with WCAG contrast (≥ 4.5:1 normal, 3:1 large text) in **both** light and dark themes?
-- Are interactive hitboxes at least 44×44px with adequate spacing?
+- Are interactive targets at least 24×24 CSS px with adequate spacing (SC 2.5.8 AA)? 44×44 is the AAA target (SC 2.5.5), not an AA requirement.
 - Are focus rings visible for keyboard users (`:focus-visible`)?
 - Does the layout avoid horizontal scroll at 375px mobile viewport?
 - Are icons vector SVGs rather than emojis?
@@ -306,7 +306,7 @@ This catches issues that a single model might miss — different models have dif
 ```
 Review this code for correctness, security, and adherence to
 our project conventions. The spec says [X]. The change should [Y].
-Flag any issues as Critical, Required, Optional, or Nit.
+Flag any issues as Must fix, Should fix, or Nice to have.
 ```
 
 ## Dead Code Hygiene

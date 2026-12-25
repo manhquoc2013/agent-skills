@@ -222,7 +222,7 @@ function main() {
       ['.claude/commands', byTool.claude, claudeStem],
       ['.gemini/commands', byTool.gemini, tomlStem],
       ['commands/', byTool.antigravity, tomlStem],
-    ].filter(([, commands, stem]) => Object.prototype.hasOwnProperty.call(commands, stem) && commands[stem].description == null);
+    ].filter(([, commands, stem]) => Object.prototype.hasOwnProperty.call(commands, stem) && (commands[stem].description == null || String(commands[stem].description).trim() === ''));
 
     if (malformed.length) {
       console.log(`  ✗  ${claudeStem}`);

@@ -247,6 +247,12 @@ function Resolve-Entries {
 
         $selected += $entry
     }
+
+    if ($Only.Count -gt 0 -and $selected.Count -eq 0) {
+        Write-Host "  [fail] -Only matched no entries: $($Only -join ', ')"
+        $script:ExitCode = $script:ExitFailure
+    }
+
     return $selected
 }
 
@@ -294,9 +300,18 @@ foreach ($entry in $entries) {
     if (Test-Path -LiteralPath $targetPath) {
         if (Test-IsGitCheckout -Path $targetPath) {
             if (-not (Test-OriginMatches -TargetPath $targetPath -ExpectedRepo $entry.repo)) {
-                Write-Host "  [fail] existing clone points elsewhere (expected $($entry.repo)); re-run with -Force to replace"
-                $script:Counts.Failed++
-                $script:ExitCode = $script:ExitFailure
+                if ($Force) {
+                    Write-Host "  [warn] existing clone points elsewhere (expected $($entry.repo)); -Force: replacing"
+                    if (-not $DryRun) {
+                        Remove-Item -LiteralPath $targetPath -Recurse -Force
+                    }
+                    New-Clone -Path $targetPath -Repo $entry.repo | Out-Null
+                }
+                else {
+                    Write-Host "  [fail] existing clone points elsewhere (expected $($entry.repo)); re-run with -Force to replace"
+                    $script:Counts.Failed++
+                    $script:ExitCode = $script:ExitFailure
+                }
                 continue
             }
             Update-Clone -Path $targetPath -Repo $entry.repo | Out-Null

@@ -12,7 +12,7 @@
 # The real content is that file with its placeholders expanded; the backup
 # holds the last state the hook itself saw.
 #
-# Dependencies: jq, shasum or sha1sum (auto-detected)
+# Dependencies: jq, perl, shasum or sha1sum (auto-detected)
 
 set -euo pipefail
 
@@ -26,6 +26,9 @@ shopt -u patsub_replacement 2>/dev/null || true
 
 if ! command -v jq >/dev/null 2>&1; then
   printf '%s\n' "error: missing jq" >&2; exit 1
+fi
+if ! command -v perl >/dev/null 2>&1; then
+  printf '%s\n' "error: missing perl" >&2; exit 1
 fi
 
 CACHE="${CLAUDE_PROJECT_DIR:-.}/.claude/.simplify-ignore-cache"

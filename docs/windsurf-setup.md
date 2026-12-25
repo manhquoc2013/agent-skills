@@ -4,15 +4,22 @@
 
 ### Project Rules
 
-Windsurf uses `.windsurfrules` for project-specific agent instructions:
+Windsurf loads project-specific agent instructions from `.windsurf/rules/*.md` (it also honors `AGENTS.md`). This repository ships a ready-made rules file at `.windsurf/rules/agent-skills.md` — copy it into your project:
 
 ```bash
-# Create a combined rules file from your most important skills
-cat /path/to/agent-skills/skills/test-driven-development/SKILL.md > .windsurfrules
-echo "\n---\n" >> .windsurfrules
-cat /path/to/agent-skills/skills/incremental-implementation/SKILL.md >> .windsurfrules
-echo "\n---\n" >> .windsurfrules
-cat /path/to/agent-skills/skills/code-review-and-quality/SKILL.md >> .windsurfrules
+mkdir -p .windsurf/rules
+cp /path/to/agent-skills/.windsurf/rules/agent-skills.md .windsurf/rules/agent-skills.md
+```
+
+To build your own rules file from individual skills instead, concatenate them into a `.windsurf/rules/*.md` file:
+
+```bash
+mkdir -p .windsurf/rules
+cat /path/to/agent-skills/skills/test-driven-development/SKILL.md > .windsurf/rules/agent-skills.md
+printf '\n---\n' >> .windsurf/rules/agent-skills.md
+cat /path/to/agent-skills/skills/incremental-implementation/SKILL.md >> .windsurf/rules/agent-skills.md
+printf '\n---\n' >> .windsurf/rules/agent-skills.md
+cat /path/to/agent-skills/skills/code-review-and-quality/SKILL.md >> .windsurf/rules/agent-skills.md
 ```
 
 ### Global Rules
@@ -24,10 +31,10 @@ For skills you want across all projects, add them to Windsurf's global rules:
 
 ## Recommended Configuration
 
-Keep `.windsurfrules` focused on 2-3 essential skills to stay within context limits:
+Keep your rules file focused on 2-3 essential skills to stay within context limits:
 
 ```
-# .windsurfrules
+# .windsurf/rules/agent-skills.md
 # Essential agent-skills for this project
 
 [Paste test-driven-development SKILL.md]

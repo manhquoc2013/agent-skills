@@ -322,7 +322,12 @@ function Remove-SkillsFromDestination {
     $removed = 0
     if ($SkillList -and $SkillList.Count -gt 0) {
         foreach ($s in $SkillList) {
-            $targetDir = Join-Path $Destination $s.Trim()
+            $name = $s.Trim()
+            if ($name -match '[\\/]' -or $name -match '\.\.' -or $name.StartsWith('.')) {
+                Write-Host "  [skip] refusing unsafe skill name: $name"
+                continue
+            }
+            $targetDir = Join-Path $Destination $name
             if (Test-Path -LiteralPath $targetDir) {
                 Remove-Item -LiteralPath $targetDir -Recurse -Force
                 $removed++

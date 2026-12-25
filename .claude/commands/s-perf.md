@@ -2,7 +2,7 @@
 description: Run a performance audit (web, backend, or database) using the performance-optimization skill
 ---
 
-/s-perf covers performance work across browser-facing pages (Core Web Vitals, loading/rendering/network) and backend code paths or database queries. Route browser-facing work through the `web-performance-auditor` persona below; for backend or query work, follow the `performance-optimization` skill directly (measure first, then optimize the hot path). Do not use it for utility libraries or CLIs with no measurable hot path.
+/s-perf covers performance work across browser-facing pages (Core Web Vitals, loading/rendering/network) and backend code paths or database queries. Route browser-facing work through the `web-performance-auditor` persona (`agents/web-performance-auditor.md`); for backend or query work, follow the `performance-optimization` skill directly (measure first, then optimize the hot path). Do not use it for utility libraries or CLIs with no measurable hot path.
 
 ## Determine the mode
 

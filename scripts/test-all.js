@@ -40,6 +40,7 @@ const STEPS = [
   { label: 'validate-artifact-paths', argv: ['scripts/validate-artifact-paths.js'] },
   { label: 'validate-catalog', argv: ['scripts/validate-catalog.js'] },
   { label: 'validate-doc-links', argv: ['scripts/validate-doc-links.js'] },
+  { label: 'sync-assets', argv: ['scripts/sync-assets.js'] },
   { label: 'run-evals', argv: ['scripts/run-evals.js', '--min-rank1', '95'] },
   { label: 'skill-lint-test', argv: ['scripts/lib/skill-lint-test.js'] },
   { label: 'validate-versions-test', argv: ['scripts/validate-versions-test.js'] },

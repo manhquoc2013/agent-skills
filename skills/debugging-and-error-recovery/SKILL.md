@@ -43,6 +43,14 @@ NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
 
 You may not propose or apply a fix until you have reproduced the failure and can name its cause. If you already wrote a fix before investigating, delete it, finish the investigation, then re-derive the fix from the cause. A fix written before the cause is known is a guess that happens to be in the diff.
 
+## Modes
+
+Invoke with a flag to scope how far you go:
+
+- **`--find` (diagnose only):** Find the root cause, gather concrete evidence, and propose fix options — **do not modify any code**. Output a Root Cause Investigation Report and stop for approval.
+- **`--forensics`:** Git forensics & thrashing analysis (see below) for recurring or stuck failures.
+- **Default (`--fix`):** Full debug-and-fix — root cause, fix, guard with a regression test, verify end-to-end.
+
 ## The Triage Checklist
 
 Work through these steps in order. Do not skip steps.

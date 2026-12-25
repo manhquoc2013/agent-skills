@@ -14,7 +14,7 @@ When invoked, execute the complete 5-phase engineering lifecycle without stoppin
    - Continue questioning until zero gaps or unverified assumptions remain.
 
 2. Generate Spec & Decompose Tasks:
-   - Synthesize SPEC.md covering Objective, Commands, Architecture, Code Style, Testing Strategy, and Boundaries.
+   - Synthesize SPEC.md covering Objective, Commands, Project Structure, Code Style, Testing Strategy, and Boundaries.
    - If user-facing screens or UI are required, run the repo-root design-intelligence search script (`scripts/ui-search.sh` / `scripts/ui-search.ps1` or `python skills/frontend-ui-engineering/scripts/search.py`) to persist .agents/design-system/<project>/MASTER.md.
    - Produce vertical slices in tasks/plan.md and dependency-ordered tasks in tasks/todo.md.
    - Proceed directly into implementation without pausing for redundant confirmation. If any gap, unexpected ambiguity, or architectural decision emerges at any point in the workflow, use the interactive question channel to clarify with the user.

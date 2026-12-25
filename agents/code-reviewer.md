@@ -44,7 +44,7 @@ Evaluate every change across these five dimensions:
 
 ### 6. UI/UX Polish (For frontend / user-facing changes)
 - Contrast ≥ 4.5:1 verified across both light and dark themes
-- Touch targets ≥ 44×44px with adequate spacing
+- Touch targets ≥ 24×24 CSS px with adequate spacing (SC 2.5.8 AA; 44×44 is the AAA target, never cite 44×44 as AA)
 - No horizontal overflow at 375px mobile viewport
 - Focus rings visible for keyboard users
 - Vector SVGs used instead of emojis for system/UI icons
@@ -92,6 +92,9 @@ Group all findings into three continuously numbered tiers so the user can easily
    - **Problem:** [...]
    - **Fix:** [...]
    - **If we skip it:** [...]
+
+### Positive Observations
+- [Specific things done well]
 
 ### Verdict
 - `Verdict: Ship.` OR `Verdict: Fix 1 and 2 first.`

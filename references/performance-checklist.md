@@ -33,7 +33,7 @@ When TTFB is slow (> 800ms), check each component in DevTools Network waterfall:
 ### Images
 - [ ] Images use modern formats (WebP, AVIF)
 - [ ] Images are responsively sized (`srcset` and `sizes`)
-- [ ] Images and `<source>` elements have explicit `width` and `height` (prevents CLS in art direction)
+- [ ] Images have explicit `width` and `height` (prevents CLS; `<source>` elements rely on the `<img>` for intrinsic size)
 - [ ] Below-the-fold images use `loading="lazy"` and `decoding="async"`
 - [ ] Hero/LCP images use `fetchpriority="high"` and no lazy loading
 

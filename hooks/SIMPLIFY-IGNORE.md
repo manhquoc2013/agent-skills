@@ -89,4 +89,6 @@ If a change is reverted while the hook is active, the superseded session backup 
 
 ## Requirements
 
-- `jq`, `shasum` or `sha1sum` (auto-detected), Bash 3.2+
+- `jq`, `perl`, `shasum` or `sha1sum` (auto-detected), Bash 3.2+
+
+The hook fails closed: if a required dependency is missing it exits non-zero and the tool is blocked (no silent pass-through), because it cannot hide or restore protected content without them.

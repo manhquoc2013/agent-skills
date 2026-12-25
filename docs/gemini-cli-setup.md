@@ -55,7 +55,7 @@ You can also modularize by importing from separate files:
 @skills/incremental-implementation/SKILL.md
 ```
 
-Use `/memory show` to verify loaded context, and `/memory reload` to refresh after changes.
+Use `/memory show` to verify loaded context, and `/memory refresh` to refresh after changes.
 
 > **Skills vs GEMINI.md:** Skills are on-demand expertise that activate only when relevant, keeping your context window clean. GEMINI.md provides persistent context loaded for every prompt. Use skills for phase-specific workflows and GEMINI.md for always-on project conventions.
 
@@ -87,7 +87,7 @@ Many skills in this pack leverage [Model Context Protocol (MCP)](https://modelco
 - `browser-testing-with-devtools` uses the `chrome-devtools` MCP extension.
 - `performance-optimization` can benefit from performance-related MCP tools.
 
-To enable these, ensure you have the relevant MCP extensions installed in your Gemini CLI configuration (`~/.gemini/config.json`).
+To enable these, ensure you have the relevant MCP extensions installed in your Gemini CLI configuration (`~/.gemini/settings.json`).
 
 ### Session Hooks
 

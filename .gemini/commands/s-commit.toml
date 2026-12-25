@@ -20,7 +20,7 @@ Parse the arguments (or the user's prompt) to see what is in scope: a specific s
 - One intent per commit: a bug fix, a refactor, a feature slice, a docs change. Do not mix unrelated changes in one commit.
 - Stage only the files for the current commit (`git add <paths>`), never `git add -A` blindly.
 - Write a subject line in the imperative mood, under ~72 characters, followed by a body that explains why this change exists and anything a reviewer must know (trade-offs, follow-ups, tests run). Reference an issue when one was given.
-- Follow the repository's existing convention when `.gitignore`, commit history, or CONTRIBUTING documents one.
+- Follow the repository's existing convention when commit history or CONTRIBUTING documents one.
 
 ### Step 4: Optional push / pull request
 - If the user asked to push or open a PR: push the branch (never force-push a shared branch without explicit confirmation), then write a PR description with a summary of what changed and why, a short test plan (commands run + results), risks, and screenshots or notes only when the repo expects them.

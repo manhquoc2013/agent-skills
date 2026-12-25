@@ -172,18 +172,9 @@ OpenCode does not require slash commands, but if you prefer them see the next se
 - REVIEW → `code-review-and-quality`
 - SHIP → `shipping-and-launch`
 
-### Copy the optional slash commands
+### Add optional slash commands
 
-If you prefer explicit commands, copy the example command files from this repository into your project and adjust them to invoke the skills you installed:
-
-```bash
-mkdir -p .opencode/commands
-cp /path/to/agent-skills/.opencode/commands/*.md .opencode/commands/
-```
-
-> **Note:** The repository currently does not include `.opencode/commands/*.md` on `main`. You can create your own command files or watch PR #200, which proposes adding them. Once they exist, the pattern above applies.
-
-A typical command file looks like:
+OpenCode loads commands from `.opencode/commands/`. The repository does not ship `.opencode/commands/*.md` on `main` (see PR #200, which proposes adding them), so create your own command files that invoke the skills you installed. A typical command file looks like:
 
 ```markdown
 ---

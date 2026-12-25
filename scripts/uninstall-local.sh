@@ -336,6 +336,11 @@ uninstall_from_dir() {
   if [[ ${#SPECIFIC_SKILLS[@]} -gt 0 ]]; then
     # Selective uninstallation
     for skill in "${SPECIFIC_SKILLS[@]}"; do
+      # Reject path traversal: a skill must be a bare directory name.
+      if [[ "$skill" == *"/"* || "$skill" == *"\\"* || "$skill" == "."* || "$skill" == *".."* ]]; then
+        echo "  [skip] refusing unsafe skill name: $skill" >&2
+        continue
+      fi
       if [[ -d "$dest/$skill" ]]; then
         rm -rf "$dest/$skill"
         removed=$((removed + 1))
@@ -397,6 +402,30 @@ uninstall_plugin() {
   esac
 }
 
+# Remove the /s-* alias skill folders Cursor writes via cursor-slash-commands.tsv
+uninstall_cursor_slash_commands() {
+  local dest="$1" table="$REPO_ROOT/scripts/cursor-slash-commands.tsv"
+  local alias count=0
+  local -a names=()
+  if [[ -f "$table" ]]; then
+    while IFS="$(printf '\t')" read -r alias _ _; do
+      [[ -z "$alias" || "$alias" == "alias" || "$alias" == \#* ]] && continue
+      names+=("$alias")
+    done <"$table"
+  fi
+  for f in "$REPO_ROOT/.claude/commands"/*.md; do
+    [[ -f "$f" ]] || continue
+    names+=("$(basename "$f" .md)")
+  done
+  for name in "${names[@]}"; do
+    if [[ -d "$dest/$name" ]]; then
+      rm -rf "$dest/$name"
+      count=$((count + 1))
+    fi
+  done
+  echo "$count"
+}
+
 echo "=========================================================="
 if [[ ${#SPECIFIC_SKILLS[@]} -gt 0 ]]; then
   echo "Selectively Uninstalling Skill(s): ${SPECIFIC_SKILLS[*]}"
@@ -420,14 +449,21 @@ for id in "${unique[@]}"; do
 
   removed="$(uninstall_from_dir "$dest")"
   echo "  ✓ Removed $removed skill directory(ies) from $dest"
-  
-  # For Antigravity, also check global ~/.gemini/config/skills if user scope
+
+  # Cursor also writes /s-* alias skill folders from cursor-slash-commands.tsv
+  if [[ "$id" == "cursor" ]]; then
+    aliases_removed="$(uninstall_cursor_slash_commands "$dest")"
+    [[ "$aliases_removed" -gt 0 ]] && echo "  ✓ Removed $aliases_removed /s-* alias(es) from $dest"
+  fi
+
+  # For Antigravity, also clean the fallback (~/.agents/skills) and legacy (~/.gemini/config/skills) global locations in user scope
   if [[ "$id" == "antigravity" && "$SCOPE" == "user" ]]; then
-    extra_dest="$HOME/.gemini/config/skills"
-    if [[ -d "$extra_dest" ]]; then
-      extra_removed="$(uninstall_from_dir "$extra_dest")"
-      [[ "$extra_removed" -gt 0 ]] && echo "  ✓ Removed $extra_removed skill(s) from $extra_dest"
-    fi
+    for extra_dest in "$HOME/.gemini/config/skills" "$HOME/.agents/skills"; do
+      if [[ -d "$extra_dest" ]]; then
+        extra_removed="$(uninstall_from_dir "$extra_dest")"
+        [[ "$extra_removed" -gt 0 ]] && echo "  ✓ Removed $extra_removed skill(s) from $extra_dest"
+      fi
+    done
   fi
 done
 

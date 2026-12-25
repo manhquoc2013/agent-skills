@@ -34,8 +34,8 @@ Before decomposing work, inspect existing specifications and plan state:
    - If an existing `SPEC.md` exists and its corresponding tasks in `tasks/todo.md` are **100% complete** (all tasks marked `[x]` or status marked `COMPLETED`):
    - Archive the completed spec and plan to avoid stale requirement contamination:
      ```bash
-     mkdir -p docs/specs/archive/$(date +%Y-%m-%d)-<initiative-name>
-     mv SPEC.md tasks/plan.md tasks/todo.md docs/specs/archive/$(date +%Y-%m-%d)-<initiative-name>/
+     mkdir -p docs/specs/archive/YYYY-MM-DD-<initiative-name>
+     mv SPEC.md tasks/plan.md tasks/todo.md docs/specs/archive/YYYY-MM-DD-<initiative-name>/
      ```
    - Inform the user: *"Previous initiative is 100% complete and archived to `docs/specs/archive/`. Starting `spec-driven-development` to define requirements for your new feature."*
    - Seamlessly start `spec-driven-development` with the interactive question capability.
@@ -204,8 +204,8 @@ Run this gate after Step 6 and before dispatching the first task or wave. It rea
 1. **All six fields present:** every task declares `id`, `depends_on`, `files_modified`, `wave`, `autonomous`, and `verify`. A missing field is a plan defect, not a default.
 2. **Disjoint file sets within each wave:** for every pair of tasks sharing a `wave`, their `files_modified` sets must be disjoint — no shared file, and no directory/file overlap (a task listing a directory owns the files under it for this check). Two same-wave tasks naming the same file cannot be dispatched concurrently: move one to a later wave, or split the file's ownership between them.
 3. **No task without `verify`:** `verify` must be a concrete runnable command (focused test, build, lint). Empty or prose-only ("make sure it works") blocks execution — return to Step 4 and write the command.
-4. **Dependencies point backward:** every id in `depends_on` exists in the plan and sits in an earlier wave; a same-wave dependency forces sequential dispatch of that pair, so record the pair as ordered.
-5. **Autonomy is honest:** every `autonomous: false` task names the decision or human input it needs. It never goes to an unattended run.
+4. **Dependencies point backward:** every id in `depends_on` exists in the plan and sits in an earlier wave. A same-wave dependency is a plan defect — move the dependent task to a later wave, or merge the pair into one task.
+5. **Autonomy is honest:** every `autonomous: false` task names the decision or human input it needs. It runs one wave at a time and pauses for a human decision between waves — never a fully unattended run.
 
 Mechanical check: walk the fields task by task, count violations per check, and list the failing task ids with their wave. Fix each violation in the plan, then re-run the checks until the count is zero. Zero violations is the entry condition for execution.
 

@@ -213,7 +213,7 @@ create_alias_skill() {
 
   # Extract body (everything after second ---)
   local body
-  body="$(awk 'BEGIN{c=0} /^---$/{c++; next} c>=2{print}' "$cmd_file")"
+  body="$(awk 'BEGIN{c=0} /^---$/{c++; if(c<=2) next} c>=2{print}' "$cmd_file")"
 
   # Replace 'agent-skills:' namespace with bare skill names for cross-IDE compatibility
   local clean_body
@@ -242,7 +242,7 @@ create_copilot_prompt() {
 
   local desc body clean_body
   desc="$(sed -n '/^description:[[:space:]]*/{s/^description:[[:space:]]*//;p;q;}' "$cmd_file")"
-  body="$(awk 'BEGIN{c=0} /^---$/{c++; next} c>=2{print}' "$cmd_file")"
+  body="$(awk 'BEGIN{c=0} /^---$/{c++; if(c<=2) next} c>=2{print}' "$cmd_file")"
   clean_body="$(echo "$body" | sed 's/agent-skills://g')"
 
   cat > "$dest_dir/$cmd_name.prompt.md" <<EOF

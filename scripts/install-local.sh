@@ -267,7 +267,7 @@ copy_skill_pack() {
     [[ -d "$dir" && -f "$dir/SKILL.md" ]] || continue
     name="$(basename "$dir")"
     rm -rf "$dest/$name"
-    cp -R "$dir" "$dest/$name"
+    cp -R "$dir" "$dest/$name" || return 1
     if [[ -d "$dest/$name/scripts" ]]; then
       chmod +x "$dest/$name/scripts"/*.py 2>/dev/null || true
       chmod +x "$dest/$name/scripts"/*.sh 2>/dev/null || true
@@ -277,7 +277,7 @@ copy_skill_pack() {
   if [[ -d "$REFERENCES_ROOT" ]]; then
     ref_dest="$(dirname "$dest")/references"
     mkdir -p "$ref_dest"
-    cp -R "$REFERENCES_ROOT"/. "$ref_dest"/
+    cp -R "$REFERENCES_ROOT"/. "$ref_dest"/ || return 1
   fi
   stamp="$dest/.agent-skills-install.json"
   cat >"$stamp" <<EOF
@@ -298,7 +298,7 @@ for arg in "$@"; do
     for a in "$@"; do
       [[ "$a" == "--uninstall" || "$a" == "-u" ]] || forward_args+=("$a")
     done
-    exec "$REPO_ROOT/scripts/uninstall-local.sh" "${forward_args[@]}"
+    exec "$REPO_ROOT/scripts/uninstall-local.sh" "${forward_args[@]:-}"
   fi
 done
 

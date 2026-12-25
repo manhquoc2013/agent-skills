@@ -30,10 +30,10 @@ Constraints (from the subagent model):
 Once all three reports are back, the main agent (not a sub-persona) synthesizes them:
 
 1. **Broken-Windows & Stub Audit** — Scan staged changes or release diff for unaddressed `TODO`, `FIXME`, `HACK`, `STUB`, skipped tests (`it.skip`), or suppressed linter/compiler checks (`@ts-ignore`). Any detected broken window must be resolved or explicitly cataloged under "Acknowledged risks" with owner and issue; otherwise, it is an automatic launch blocker.
-2. **Code Quality** — Aggregate Critical/Required findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
+2. **Code Quality** — Aggregate Must fix findings from `code-reviewer` and any failing tests, lint, or build output. Resolve duplicates between reviewers.
 3. **Security** — Promote any Critical/High `security-auditor` findings to launch blockers. Cross-reference with `code-reviewer`'s security axis.
 4. **Performance** — Pull from `code-reviewer`'s performance axis; cross-check Core Web Vitals if applicable.
-5. **Accessibility** — Verify keyboard nav, screen reader support, contrast (not covered by the three personas — handle directly here, or invoke the accessibility checklist).
+5. **Accessibility** — `code-reviewer`'s UI/UX axis already covers contrast and touch targets; still verify keyboard nav, screen reader support, and WCAG 2.2 conformance directly here or via the accessibility checklist.
 6. **Infrastructure** — Env vars, migrations, monitoring, feature flags. Verify directly.
 7. **Documentation** — README, ADRs, changelog. Verify directly.
 
@@ -69,5 +69,5 @@ Produce a single output:
 1. The three Phase A personas run in parallel — never sequentially.
 2. Personas do not call each other. The main agent merges in Phase B.
 3. The rollback plan is mandatory before any GO decision.
-4. If any persona returns a Critical finding, the default verdict is NO-GO unless the user explicitly accepts the risk.
+4. If any persona returns a Critical finding (a Must fix finding from `code-reviewer`, or Critical/High from `security-auditor`), the default verdict is NO-GO unless the user explicitly accepts the risk.
 5. **Skip the fan-out only if all of the following are true:** the change touches 2 files or fewer, the diff is under 50 lines, and it does not touch auth, payments, data access, or config/env. Otherwise, default to fan-out. `/s-ship` is designed for production-bound changes — when the blast radius is non-trivial, run the parallel review even if the diff looks small.
