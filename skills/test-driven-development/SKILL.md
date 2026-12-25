@@ -448,7 +448,7 @@ This separation ensures the test is written without knowledge of the fix, making
 | "Tests slow me down" | Tests slow you down now. They speed you up every time you change the code later. |
 | "I tested it manually" | Manual testing doesn't persist. Tomorrow's change might break it with no way to know. |
 | "The code is self-explanatory" | Tests ARE the specification. They document what the code should do, not what it does. |
-| "It's just a prototype" | Prototypes become production code. Tests from day one prevent the "test debt" crisis. |
+| "It's just a prototype" | Prototypes ship. Write tests from day one so the prototype does not become an untested liability. |
 | "There's no test suite, so there's nothing to test against" | Untested code still has observable behavior. Write characterization tests that pin today's behavior, get them green on untouched code, then change it. |
 | "Let me run the tests again just to be extra sure" | After a clean test run, repeating the same command adds nothing unless the code has changed since (reused-run rule: `verification-before-completion`). |
 

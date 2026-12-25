@@ -161,7 +161,7 @@ The log captures URL, detected `tool_response` shape, HEAD status, and why each 
 
 ## Requirements
 
-- `jq`
+- `jq` (≥ 1.6 for `--argjson` in the cache hooks)
 - `curl`
 - `shasum` or `sha256sum` (auto-detected)
 - Bash 3.2+

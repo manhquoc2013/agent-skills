@@ -153,7 +153,7 @@ Before declaring the initiative finished, run the independent verifier, then the
    - **Security Auditor**: Verifies input sanitization, authentication, and dependency audits.
    - **Test Engineer**: Confirms edge-case coverage and mutation resistance.
 3. **UI Polish Gate** (if user-facing):
-   - Contrast ≥ 4.5:1, touch targets ≥ 44×44px, visible focus, zero horizontal overflow at 375px.
+   - Contrast ≥ 4.5:1, touch targets ≥ 24×24 CSS px (AA; 44×44 recommended), visible focus, zero horizontal overflow at 375px.
 4. **Institutional Learnings Extraction**:
    - Summarize key technical decisions, architectural patterns established, and unexpected gotchas in `tasks/learnings.md` to preserve memory across future agent sessions.
 5. **Deliverable Summary**:
@@ -200,7 +200,7 @@ Not every task is safe to run unattended. A task marked `autonomous: false` — 
 
 | Rationalization | Reality |
 |---|---|
-| "I can guess what the user meant without asking" | Guessing requirements causes 80% of project rewrites. Interrogate upfront through the interactive question channel until zero gaps remain. |
+| "I can guess what the user meant without asking" | Guessing requirements is the top cause of project rewrites. Interrogate upfront through the interactive question channel until zero gaps remain. |
 | "A sub-agent can make architectural decisions" | Sub-agents execute focused workstreams; the coordinator owns architecture and spec boundaries. |
 | "A test failed, I should stop and ask the user" | Senior engineers debug and self-heal test failures before bothering stakeholders; escalate only when the attempt ledger thresholds trip. |
 | "It's faster to skip writing a formal spec" | Without `SPEC.md`, autonomous loops drift and hallucinate off-track requirements. |

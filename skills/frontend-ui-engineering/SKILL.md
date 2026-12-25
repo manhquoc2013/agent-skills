@@ -82,7 +82,7 @@ Follow this strict priority order when making visual and interaction decisions. 
 | Priority | Category | Impact | Domain | Key Checks (Must Have) | Anti-Patterns (Avoid) |
 |:---:|---|:---:|:---:|---|---|
 | **1** | **Accessibility** | CRITICAL | `ux` | Contrast ≥ 4.5:1 (3:1 large text), visible focus rings, aria-labels on icon buttons, keyboard traps prevented | Removing `:focus-visible` outline, icon-only buttons without accessible labels |
-| **2** | **Touch & Target** | CRITICAL | `ux` | Min touch target 44×44px, ≥8px spacing between targets, instantaneous feedback on tap | Hover-only interactions on mobile, tiny hitboxes |
+| **2** | **Touch & Target** | CRITICAL | `ux` | Min touch target 44×44pt (UX guideline; WCAG AA is 24×24px), ≥8px spacing between targets, instantaneous feedback on tap | Hover-only interactions on mobile, tiny hitboxes |
 | **3** | **Performance & CLS** | HIGH | `ux` | Reserve image/video aspect ratio (CLS < 0.1), WebP/AVIF formats, skeleton loaders | Layout shift on data arrival, full-page blocking spinners |
 | **4** | **Style Coherence** | HIGH | `style`, `product` | Pick style matching product archetype, use SVG icons (Lucide/Heroicons), maintain border-radius scale | Mixing flat and skeuomorphic randomly, using emojis as UI icons |
 | **5** | **Layout & Responsive** | HIGH | `ux` | Mobile-first breakpoints (375px, 768px, 1024px, 1440px), safe areas (`env(safe-area-inset-*)`), no horizontal scroll | Horizontal scrollbars on mobile, fixed pixel container widths |
@@ -268,7 +268,7 @@ Before declaring any frontend work complete, verify every item. For comprehensiv
   - [ ] All interactive elements reachable and operable via Tab, Enter, Space, and Escape
   - [ ] Icon-only buttons have descriptive `aria-label`
 - [ ] **Touch & Mobile**:
-  - [ ] Hit areas are at least 44×44px with ≥8px spacing
+  - [ ] Hit areas are at least 44×44pt (UX guideline; WCAG AA minimum is 24×24px) with ≥8px spacing
   - [ ] Safe areas respected on iOS (`pb-safe`, `pt-safe` or `env(safe-area-inset-*)`)
   - [ ] No horizontal scroll at 375px viewport
 - [ ] **Motion & Polish**:

@@ -234,9 +234,9 @@ await sleep(100);
 expect(retries).toBe(3);
 
 // Good: fake timers, no real time
-vi.useFakeTimers();
+jest.useFakeTimers();
 const promise = retryOperation(op);
-await vi.advanceTimersByTimeAsync(100);
+await jest.advanceTimersByTimeAsync(100);
 expect(retries).toBe(3);
 ```
 

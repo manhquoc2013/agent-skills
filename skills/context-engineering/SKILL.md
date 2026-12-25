@@ -356,7 +356,7 @@ This catches wrong directions before you've built on them. It's a 30-second inve
 | Anti-Pattern | Problem | Fix |
 |---|---|---|
 | Context starvation | Agent invents APIs, ignores conventions | Load rules file + relevant source files before each task |
-| Context flooding | Agent loses focus when loaded with >5,000 lines of non-task-specific context. More files does not mean better output. | Include only what is relevant to the current task. Aim for <2,000 lines of focused context per task. |
+| Context flooding | Agent loses focus when loaded with thousands of lines of non-task-specific context. More files does not mean better output. | Include only what is relevant to the current task; keep context focused rather than exhaustive. |
 | Stale context | Agent references outdated patterns or deleted code | Start fresh sessions when context drifts |
 | Missing examples | Agent invents a new style instead of following yours | Include one example of the pattern to follow |
 | Implicit knowledge | Agent doesn't know project-specific rules | Write it down in rules files — if it's not written, it doesn't exist |
@@ -369,7 +369,7 @@ This catches wrong directions before you've built on them. It's a 30-second inve
 |---|---|
 | "The agent should figure out the conventions" | It can't read your mind. Write a rules file — 10 minutes that saves hours. |
 | "I'll just correct it when it goes wrong" | Prevention is cheaper than correction. Upfront context prevents drift. |
-| "More context is always better" | Research shows performance degrades with too many instructions. Be selective. |
+| "More context is always better" | Past a point, more instructions degrade performance. Be selective. |
 | "The context window is huge, I'll use it all" | Context window size ≠ attention budget. Focused context outperforms large context. |
 | "MCP tools only cost anything when I call them" | Enabled servers inject their schemas on every turn whether you call them or not. Disable unused ones before long work. |
 
