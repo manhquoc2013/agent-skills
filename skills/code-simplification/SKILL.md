@@ -227,6 +227,7 @@ COMPARE BEFORE AND AFTER:
 - Did you introduce any new patterns inconsistent with the codebase?
 - Is the diff clean and reviewable?
 - Would a teammate approve this change?
+- Would a senior engineer call this overcomplicated?
 ```
 
 If the "simplified" version is harder to understand or review, revert. Not every simplification attempt succeeds.
@@ -372,6 +373,7 @@ function UserBadge({ user }: Props) {
 | "I'll refactor while adding this feature" | Separate refactoring from feature work. Mixed changes are harder to review, revert, and understand in history. |
 | "We'll clean up the shortcut when there's time" | Time won't tell you when. Write `shortcut: <limit>, <when to upgrade>` so the trigger for upgrading is explicit. |
 | "I'll rename and move it in one commit — it's all one refactor" | One mechanical step per commit keeps every diff reviewable and bisectable. A rename mixed with a move hides which step changed or broke behavior. |
+| "An extra guard never hurts" | Error handling for a scenario that cannot happen is not safety — it hides which inputs are actually reachable and implies a caller can produce them. Handle what the code can meet; let the types and tests own the rest. |
 
 ## Red Flags
 
@@ -379,6 +381,10 @@ function UserBadge({ user }: Props) {
 - "Simplified" code that is longer and harder to follow than the original
 - Renaming things to match your preferences rather than project conventions
 - Removing error handling because "it makes the code cleaner"
+- A single-use abstraction — a helper, wrapper, class, or layer with exactly one caller, born with the feature
+- Flexibility nobody asked for — options, config flags, generic parameters, or hooks with no current caller
+- Error handling for a scenario that cannot happen — an unreachable branch, or a guard against a value the types and callers already exclude
+- A solution a senior engineer would call overcomplicated
 - Simplifying code you don't fully understand
 - Batching many simplifications into one large, hard-to-review commit
 - Refactoring code outside the scope of the current task without being asked

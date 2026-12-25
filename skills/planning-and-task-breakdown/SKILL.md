@@ -103,8 +103,19 @@ Each vertical slice delivers working, testable functionality.
 
 Each task follows this structure, whether it lands in the markdown task list or as an item in an external tracker (see Output Files):
 
-```markdown
+````markdown
 ## Task [N]: [Short descriptive title]
+
+```yaml
+id: T[N]
+depends_on: [T[earlier ids], or [] for none]
+files_modified:                  # every file this task writes
+  - src/path/to/file.ts
+  - tests/path/to/test.ts
+wave: 2                          # execution wave: 1, 2, or 3
+autonomous: true                 # true only when the task needs no human decision to finish
+verify: <one runnable command that proves this task>
+```
 
 **Description:** One paragraph explaining what this task accomplishes.
 
@@ -119,16 +130,14 @@ Each task follows this structure, whether it lands in the markdown task list or 
 
 **Dependencies:** [Task numbers this depends on, or "None"]
 
-**Files likely touched:**
-- `src/path/to/file.ts`
-- `tests/path/to/test.ts`
-
 **Interfaces:**
 - Consumes: [exact names and signatures from earlier tasks this task uses]
 - Produces: [exact function names, parameter and return types later tasks rely on]
 
 **Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
-```
+````
+
+The six fields are machine-checked by the plan checker (Step 7): `id` names the task, `depends_on` lists the ids it waits on, `files_modified` lists every file it writes (the replacement for a prose "files touched" list), `wave` places it in an execution wave, `autonomous: false` marks a task that needs a human decision before an unattended run may take it, and `verify` is the command that proves the task. The prose describes intent; the fields are what the gate enforces, so a field left out is a plan defect even when the description covers it.
 
 #### Step Granularity
 
@@ -147,13 +156,13 @@ A step that bundles several actions or has no observable result hides where the 
 To keep `tasks/todo.md` concise (<100 lines) and avoid burning tokens re-reading boilerplate across turns, small tasks (single function, minor config, simple component) can use this streamlined 3-4 line checklist format:
 
 ```markdown
-- [ ] **Task [N]: [Title]** ([XS/S])
+- [ ] **Task [N]: [Title]** ([XS/S]) — `id: T[N]` · `depends_on: [T[ids]]` · `wave: [1|2|3]` · `autonomous: true|false`
   - **Scope**: [One sentence explaining behavior and changes]
   - **Verify**: [Focused test command or verification step]
-  - **Files**: `path/to/source.ts`, `path/to/test.ts`
+  - **Files** (`files_modified`): `path/to/source.ts`, `path/to/test.ts`
 ```
 
-Reserve the detailed block structure above for M/L architectural tasks or multi-module wave boundaries.
+Compactness removes prose, not fields: a compact entry still declares the same six fields in inline form. Reserve the detailed block structure above for M/L architectural tasks or multi-module wave boundaries.
 
 ### Step 5: Order, Checkpoint, and Group into Waves
 
@@ -187,6 +196,18 @@ Before presenting the plan for human approval, run a convergence audit to elimin
 6. **Review Focus:** Name the input classes or failure modes the spec implies but no task's tests exercise — one line each, naming the input or condition and the behavior a reasonable person would expect, most likely first. The spec says what the software must do, not everything it will meet; its silence on an input is not permission for that input to break the program. Put the list in the plan's Review Focus block and add the pinning test to the task that owns the code.
 
 Fix what you find inline. A spec requirement with no task gets a task.
+
+### Step 7: Plan Checker (Gate Before Execution)
+
+Run this gate after Step 6 and before dispatching the first task or wave. It reads the declared task fields, not the prose. A plan that fails any check is not executable — fix the plan; do not "adjust in flight".
+
+1. **All six fields present:** every task declares `id`, `depends_on`, `files_modified`, `wave`, `autonomous`, and `verify`. A missing field is a plan defect, not a default.
+2. **Disjoint file sets within each wave:** for every pair of tasks sharing a `wave`, their `files_modified` sets must be disjoint — no shared file, and no directory/file overlap (a task listing a directory owns the files under it for this check). Two same-wave tasks naming the same file cannot be dispatched concurrently: move one to a later wave, or split the file's ownership between them.
+3. **No task without `verify`:** `verify` must be a concrete runnable command (focused test, build, lint). Empty or prose-only ("make sure it works") blocks execution — return to Step 4 and write the command.
+4. **Dependencies point backward:** every id in `depends_on` exists in the plan and sits in an earlier wave; a same-wave dependency forces sequential dispatch of that pair, so record the pair as ordered.
+5. **Autonomy is honest:** every `autonomous: false` task names the decision or human input it needs. It never goes to an unattended run.
+
+Mechanical check: walk the fields task by task, count violations per check, and list the failing task ids with their wave. Fix each violation in the plan, then re-run the checks until the count is zero. Zero violations is the entry condition for execution.
 
 ## Task Sizing Guidelines
 
@@ -318,6 +339,7 @@ When multiple agents or sessions are available:
 | "I can hold it all in my head" | Context windows are finite. Written plans survive session boundaries and compaction. |
 | "The old `tasks/plan.md` is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session. Overwriting them destroys work state that exists nowhere else. Stop and ask. |
 | "The spec doesn't mention that input, so it's out of scope" | The spec is a vision document: silence on an input is not permission for that input to break the program. Name the untested failure mode in Review Focus and pin it with a test. |
+| "The task description already says what to verify and which files it touches" | The plan checker reads fields, not prose. An undeclared `verify`, `wave`, or file set is invisible to the gate and fails it. |
 
 ## Red Flags
 
@@ -325,6 +347,9 @@ When multiple agents or sessions are available:
 - Overwriting a `tasks/plan.md` or `tasks/todo.md` that still has unchecked tasks for different work, without asking
 - Writing `tasks/todo.md` when the project has designated an external tracker (or scattering tasks across both)
 - Tasks that say "implement the feature" without acceptance criteria
+- A task missing any of the six declared fields (`id`, `depends_on`, `files_modified`, `wave`, `autonomous`, `verify`)
+- Two tasks in the same wave listing the same file in `files_modified`
+- A task whose `verify` is empty or prose ("verify it works") rather than a runnable command
 - Tasks that bundle two independent actions or roles without applying SPIDR
 - Steps that hide several actions with no checkable result
 - No Review Focus block naming the failure modes no task's tests exercise
@@ -344,6 +369,7 @@ Before starting implementation, confirm:
 - [ ] SPIDR size triggers checked (compound "and", multi-actor, ~120 chars, vague capability); any that fired were split on one axis
 - [ ] Tasks grouped into explicit Execution Waves (Wave 1: Foundation → Wave 2: Parallel → Wave 3: Integration)
 - [ ] Plan convergence self-critique completed: 100% spec coverage with disjoint file sets for parallel tasks
+- [ ] Plan checker passed before execution: every task declares `id`, `depends_on`, `files_modified`, `wave`, `autonomous`, and a runnable `verify`; same-wave tasks have pairwise-disjoint `files_modified` sets; no task lacks a `verify` command
 - [ ] Plan includes a Review Focus block naming untested failure modes, each pinned by a test in its owning task
 - [ ] Task dependencies are identified and ordered correctly
 - [ ] Tasks are recorded in the task list target (default `tasks/todo.md`)

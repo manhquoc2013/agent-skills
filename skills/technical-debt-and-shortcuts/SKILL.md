@@ -52,6 +52,16 @@ Every deliberate shortcut must be marked with a single-line comment specifying b
 
 ## The Debt Audit Process
 
+### Step 0: Baseline the Shortcut Gain Ledger
+
+At the start of any task that will add, edit, or delete code, capture the debt baseline before the first edit:
+
+```bash
+node scripts/scan-debt.js --json > <scratch>/debt-before.json
+```
+
+Write it to the session scratch or temp directory — never into the tracked tree. This baseline is the "before" half of the shortcut gain ledger; a task without it cannot state its net debt change at the end.
+
 ### Step 1: Scan the Codebase
 
 Scan all tracked source files, respecting `.gitignore` and skipping vendor or build directories. The scanner ships as repo-root tooling — run the shell wrapper, or the Node CLI directly for JSON output:
@@ -115,12 +125,31 @@ When resolving debt:
 - Apply the smallest complete replacement conforming to the 6-Rung Ladder (`skills/code-simplification/SKILL.md`).
 - Remove the `shortcut:` comment and add a targeted test asserting that the new boundary holds.
 
+### Step 5: Report the Net Debt Change
+
+At the end of the task — after the last edit, before reporting completion — scan again and diff against the baseline:
+
+```bash
+node scripts/scan-debt.js --json > <scratch>/debt-after.json
+```
+
+Match markers on `file` + `ceiling` text, not `line`: line numbers shift whenever code above them moves. Classify every difference:
+
+| Class | Meaning |
+|---|---|
+| **opened** | a marker in the after scan that was not in the baseline — a shortcut this task introduced |
+| **closed** | a baseline marker gone after the task — debt paid down (the `shortcut:` comment was removed because the full solution landed) |
+| **advanced** | a baseline marker whose `ceiling` or `upgrade` text was rewritten in this task — the boundary moved (tightened or loosened) |
+
+State one line with the evidence: `Net debt change: +2 opened, -1 closed, 1 advanced (net +1 marker)`. Unchanged markers are not listed. A baseline marker that vanished without a matching `closed` change means a `shortcut:` comment was deleted without payment — restore it or record where the debt went (Boundaries: never silently delete a shortcut comment).
+
 ---
 
 ## Boundaries
 
 - **Always**: Require both a ceiling and an upgrade trigger in every new shortcut comment.
 - **Always**: Run the debt scan before major milestones or shipping releases.
+- **Always**: Capture the `scan-debt.js` baseline before the first edit and report the net debt change (`opened` / `closed` / `advanced`) at task end.
 - **Never**: Commit shortcuts that bypass authentication, user input sanitization, or transaction rollbacks.
 - **Never**: Silently delete a shortcut comment without either implementing the full solution or formally transferring it to a tracked issue.
 - **Two ledgers, two jobs:** `WINDOWS.md` (owned by `shipping-and-launch`) is the ship-gate ledger for stubs, skipped tests, suppressed checks, mock fallbacks, and unrun verifies in a release. Persistent `shortcut:` markers and the debt ledger are owned here: a deliberate design shortcut with a ceiling and upgrade trigger is marked in code, not recorded as a WINDOWS.md row, and a skipped test or suppressed error belongs in WINDOWS.md even if it also carries a marker.
@@ -136,6 +165,7 @@ When resolving debt:
 | "Writing the trigger takes too much time" | It takes 10 seconds to write what scale will break your shortcut. |
 | "This is just an internal script, who cares?" | Internal scripts frequently get promoted to production pipelines without refactoring. |
 | "The deadline is tomorrow, I'll skip the comment" | The deadline is exactly when unrecorded shortcuts get frozen in. Record the `shortcut: <ceiling>, <upgrade trigger>` marker now — silent shortcuts are the debt multiplier. |
+| "I only touched one file — a starting scan is overkill" | Without the before scan you cannot separate a shortcut you added from one that was already there. The diff is two commands, and it is the only evidence the task left debt unchanged. |
 
 ---
 
@@ -145,6 +175,7 @@ When resolving debt:
 - Shortcuts that handle money, passwords, or personal data with known security gaps
 - A codebase with more than 20% `no-trigger` rot-risk markers
 - Disabling tests to make a shortcut pass without a documented ceiling
+- A task that added or removed code with no before/after `scan-debt.js` baseline, so its net debt change is unknown
 
 ---
 
@@ -157,6 +188,7 @@ Before completing a task that introduces or audits shortcuts, verify:
 - [ ] `bash scripts/scan-debt.sh` (or `node scripts/scan-debt.js --json`) runs cleanly and parses all markers
 - [ ] Any markers whose ceiling has been crossed are resolved or escalated
 - [ ] The debt ledger accurately reflects the current repository state
+- [ ] Shortcut gain ledger reported in Verification: `node scripts/scan-debt.js --json` ran at task start (baseline) and at task end, the results were diffed, and the `opened` / `closed` / `advanced` counts plus the net change are stated
 
 **Stop condition:** If the scan errors (e.g. git unavailable) or a ledger row cannot be tied to a line: mark the ledger incomplete and stop.
 

@@ -42,6 +42,17 @@ For each slice:
 5. **Track Progress** — mark task `[x]`, recalculate progress (`X/Y tasks, Z%`), and update banner in `tasks/todo.md`
 6. **Finish the ticket, clear context, then start the next** — carry forward the plan and repo state, not the previous ticket's exploratory reasoning
 
+### State Each Step With Its Check
+
+Before writing code for a slice, write its steps in the form `step → verify: <check>` — the action on the left, the exact command or observable result that proves it on the right:
+
+```
+write the failing test for empty input → verify: npm test -- tests/parser.test.ts (fails)
+handle empty input in parse() → verify: npm test -- tests/parser.test.ts (passes)
+```
+
+A step with no `<check>` is an intention, not a step. The right-hand side is what the commit may claim; if you cannot write it, the step is too vague to start and needs narrowing first.
+
 ### Right-Size Each Slice as a Tracer-Bullet Ticket
 
 Each slice is a **tracer-bullet ticket**: the smallest end-to-end change that proves the path works, sized to fit **one fresh context window**.
@@ -149,6 +160,15 @@ Each increment should be independently revertable:
 - Database migrations should have corresponding rollback migrations
 - Avoid deleting something in one commit and replacing it in the same commit — separate them
 
+### Rule 6: Trace Every Changed Line
+
+Before committing an increment, read the diff line by line (`git diff` and `git diff --staged`) and answer for every changed line: **which line of the request, spec, or task acceptance criteria requires this change?**
+
+- Traces to an acceptance criterion, the spec, or a failing test → keep it.
+- Traces only to "it reads nicer", "while I'm here", or a refactor you spotted in passing → revert that hunk before committing.
+
+Drive-by renames, dropped unused imports, formatting churn, and speculative error branches do not trace. Revert them; note anything genuinely worth doing in `NOTICED BUT NOT TOUCHING` (Rule 0) and let the user decide. An untraceable line is scope creep that review will bounce — revert it, don't defend it.
+
 ## Working with Agents
 
 When directing an agent to implement incrementally:
@@ -213,6 +233,8 @@ When stopping after a single increment (default `/s-build`):
 After each increment, verify with the repository's own commands (see the test-driven-development skill's Discover the Stack First section):
 
 - [ ] The change does one thing and does it completely
+- [ ] Every step was stated as `step → verify: <check>` and its check was run
+- [ ] Changed-line trace is clean: every changed line traces to the task's acceptance criteria or spec; untraceable hunks were reverted before commit
 - [ ] All existing tests still pass (the repository's test command: `npm test`, `./gradlew test`, `pytest`, ...)
 - [ ] The build succeeds (the repository's build command)
 - [ ] Type checking passes, where the stack has one (`npx tsc --noEmit`, `mypy`, ...)
@@ -232,6 +254,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 | "I'll add the feature flag later" | If the feature isn't complete, it shouldn't be user-visible. Add the flag now. |
 | "This refactor is small enough to include" | Refactors mixed with features make both harder to review and debug. Separate them. |
 | "Let me run the build command again just to be sure" | After a successful run, repeating the same command adds nothing unless the code has changed since. A reused run must satisfy the cached-run rule in `verification-before-completion`. |
+| "That line is an obvious improvement, it doesn't need a requirement" | Untraceable lines are exactly what review bounces. If it matters, it belongs in a task; if it doesn't trace, revert it. |
 
 ## Red Flags
 
@@ -243,6 +266,8 @@ After each increment, verify with the repository's own commands (see the test-dr
 - Large uncommitted changes accumulating
 - Building abstractions before the third use case demands it
 - Touching files outside the task scope "while I'm here"
+- A hunk in the diff that no acceptance criterion, spec line, or failing test requires
+- Steps written as actions without a `<check>` — nothing runnable proves the step landed
 - Creating new utility files for one-time operations
 - Running the same build/test command twice in a row without any intervening code change, or reusing a cached run whose working tree has since changed
 - A slice too large to finish in one fresh context window, or carrying the previous ticket's reasoning into the next
@@ -257,6 +282,8 @@ After completing all increments for a task:
 - [ ] Tests sit at pre-agreed seams agreed before the code was written
 - [ ] The plan was not reopened mid-implementation; any plan-level problem was surfaced, not silently redesigned
 - [ ] Each increment was individually tested and committed
+- [ ] Each step was stated as `step → verify: <check>` before its code was written
+- [ ] Changed-line trace performed on the full diff: every changed line traces to the request, spec, or task acceptance criteria, and untraceable hunks were reverted before commit
 - [ ] Any reused verification run satisfies the cached-run rule in `verification-before-completion`
 - [ ] The full test suite passes
 - [ ] The build is clean
@@ -268,3 +295,5 @@ If any checklist item cannot be evidenced: fix the gap and re-verify. If it stil
 ## See Also
 
 Per-increment verification is the local check. Before declaring a task done, apply the project-wide Definition of Done as the final gate, the standing bar every increment clears regardless of the task. See `../../references/definition-of-done.md`.
+
+Changed-line trace is part of that bar: the Definition of Done's "changes are scoped to the task" item means every changed line traces to the request, spec, or an acceptance criterion (Rule 6), and untraceable hunks are reverted before the commit is made.
