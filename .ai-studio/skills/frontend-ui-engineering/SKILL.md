@@ -49,10 +49,10 @@ This skill ships with an embedded, zero-dependency Python search engine (`script
 
 ```bash
 # Query specific design domains
-python skills/frontend-ui-engineering/scripts/search.py "<query>" --domain <domain>
+python .ai-studio/skills/frontend-ui-engineering/scripts/search.py "<query>" --domain <domain>
 
-# Or use the workspace root shortcut
-./scripts/ui-search.sh "<query>" --domain <domain>
+# The repo-root shortcut (scripts/ui-search.sh) is not part of this import;
+# run search.py directly as above.
 ```
 
 **Available Domains:**
@@ -72,7 +72,7 @@ python skills/frontend-ui-engineering/scripts/search.py "<query>" --domain <doma
 For new features, pages, or projects, generate a cohesive design system:
 
 ```bash
-python skills/frontend-ui-engineering/scripts/search.py "<product_type> <keywords>" --design-system [-p "Project Name"]
+python .ai-studio/skills/frontend-ui-engineering/scripts/search.py "<product_type> <keywords>" --design-system [-p "Project Name"]
 ```
 
 **Design Dials (1-10 tuning sliders):**
@@ -84,7 +84,7 @@ python skills/frontend-ui-engineering/scripts/search.py "<product_type> <keyword
 Persist the generated design contract to `.agents/design-system/`:
 
 ```bash
-python skills/frontend-ui-engineering/scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir .
+python .ai-studio/skills/frontend-ui-engineering/scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir .
 ```
 This generates:
 - `.agents/design-system/<project-slug>/MASTER.md` — Global Source of Truth
