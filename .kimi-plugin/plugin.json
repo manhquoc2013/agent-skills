@@ -1,6 +1,6 @@
 {
   "name": "agent-skills",
-  "version": "0.6.13",
+  "version": "0.7.0",
   "description": "Engineering skills for Kimi Code",
   "contextFile": "plugin-context.md"
 }

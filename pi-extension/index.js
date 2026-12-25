@@ -4,5 +4,5 @@
 'use strict';
 module.exports = {
   name: 'agent-skills',
-  version: '0.6.13'
+  version: '0.7.0'
 };
