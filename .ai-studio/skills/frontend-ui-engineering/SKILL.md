@@ -41,6 +41,24 @@ The result must look like it grew out of *this* project — a reader should not 
 
 ---
 
+## Visual Craft Bar (Make It Beautiful, Not Just Compliant)
+
+Accessibility and consistency make a UI *correct*; craft makes it *good*. Most "boring" output is compliant-but-default: indigo on slate, one font, uniform sizes, flat everything. Clear these five bars — each translated from the project — before you ship:
+
+1. **Type carries the voice.** Pair a display face with a text face (or one variable font with real optical sizes). Set a *ratioed* scale — 1.250 or 1.333 — and actually use its extremes: a display size the hero earns, a caption size the metadata earns. Tighten letter-spacing on large headings (`-0.01em` to `-0.03em`), loosen it on small labels (`+0.04em`). Body line-height ~1.5, headings ~1.1. The pairing and scale ratio come from the project's existing font and reading density — a clinic gets larger, calmer type than a data terminal.
+
+2. **Neutrals have a temperature.** Pick warm grays (paper, editorial, hospitality) or cool grays (data, dev tools, hardware) to match the domain — never the default slate that reads "template". Then spend the color budget on **one accent** that carries the personality, drawn from the brand or domain, and keep everything else neutral. Two accents is noise.
+
+3. **Whitespace is a design element.** Use a consistent spacing scale (4/8/16/24/32/48/64) and lean generous. Give the primary content room; separate sections with space and type scale, not hairlines. Cramped-and-uniform is the fastest way to look unfinished.
+
+4. **Hierarchy: one dominant thing.** Each screen has exactly one focal element (a headline, a number, a chart, a CTA), then clearly-secondary and clearly-tertiary layers. If two elements fight for attention, demote one. Uniform emphasis is not minimal — it is unread.
+
+5. **Depth over flat, but only one layer.** Use a 1px border plus a single soft shadow for elevation. Flat-everything looks unclickable; heavy layered box-shadows look muddy.
+
+**The Signature Rule.** Before you write CSS, name **one ownable, distinctive detail derived from this project** — a signature radius, a distinctive use of the accent, a type treatment, a layout move. It must trace to the brand, domain, or existing product, and it should be the thing a user would recognize as "theirs". If you cannot name it, the design is generic: go back to "Ground in the Project First" and find it. A design with no signature is, by definition, a template.
+
+---
+
 ## Design Intelligence Engine (Local Querying)
 
 This skill ships with an embedded, zero-dependency Python search engine (`scripts/search.py`) powered by BM25 ranking and regex filtering. Always use the search tool instead of guessing styles, hex codes, or fonts.
@@ -335,6 +353,7 @@ After building or modifying any UI:
 - [ ] Passes Pre-Delivery UI Polish Checklist with zero violations
 - [ ] Design decisions are traceable: every token, style, and font came from a `search.py` hit or the project design contract — nothing hard-coded on a guess
 - [ ] The result is grounded in the project's own language: existing components, tokens, brand, domain, and users were read first and the design continues them rather than imposing a generic style
+- [ ] The design has a named signature — one ownable detail traceable to the project (not a template with no distinctive element)
 - [ ] For redesigns: the slop audit classified Heavy/Light/None, a `None` screen was left alone or got ≤3 targeted edits, and a `Heavy`/`Light` screen had its five-line direction approved before the ordered passes
 - [ ] Recent web features used have baseline support or a recorded fallback policy
 
