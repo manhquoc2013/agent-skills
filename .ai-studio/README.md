@@ -1,37 +1,39 @@
 # AI Studio Import
 
-Workspace import config for the agent-skills pack.
+Portable AI Studio bundle for the agent-skills pack.
+
+> **Note:** AI Studio ignores a repository-local `ai-studio.jsonc`
+> (`repository-local config file is ignored; move these settings to global config`).
+> Settings such as `skills` and `commands` only take effect in AI Studio's **global**
+> config; the workspace-local route is the `.ai-studio/` folder below.
 
 ## Contents
 
-- `ai-studio.jsonc` (repo root) — the AI Studio workspace config:
-  - `skills` — all 37 skills at `./skills/<name>/SKILL.md`
-  - `commands` — the 15 `/s-*` slash commands, mirrored verbatim from `commands/*.toml`
-    (description + prompt body). Regenerate the map when a command's TOML changes.
+- `.ai-studio/command/<name>.md` — 15 `/s-*` slash commands (quick commands), one file
+  per command mirrored from `commands/*.toml` (frontmatter `description` + prompt body).
+  Regenerate these when a command's TOML changes.
 - `.ai-studio/skills/frontend-ui-engineering/` — a self-contained copy of the
-  `frontend-ui-engineering` skill for importing that single skill on its own
-  (`SKILL.md`, `references/`, `scripts/` search engine, `data/` design catalogs).
-  The root config does not reference this copy; the canonical skill under
-  `skills/frontend-ui-engineering/` is what gets loaded.
+  `frontend-ui-engineering` skill (`SKILL.md`, `references/`, `scripts/` search engine,
+  `data/` design catalogs). Its invocation paths point at
+  `.ai-studio/skills/frontend-ui-engineering/scripts/search.py`.
 
 ## How to activate in AI Studio
 
-1. Put `ai-studio.jsonc`, `skills/` and `commands/` at the root of your AI Studio
-   workspace (or open this repository directly as an AI Studio workspace).
-2. Make the workspace a trusted folder — Agent Studio → **Trust this folder** (or set
-   `AI_STUDIO_ALLOW_LOCAL_EXTENSIONS=1`). Local skills and commands do not load from
-   an untrusted folder; this is the most common reason an install "does not apply".
-3. Confirm the skill is loaded: start a task and check that the agent-skills names
-   appear in the skill catalog; the `/s-*` commands appear in the slash-command picker.
+1. Open this repository as an AI Studio workspace (or copy the `.ai-studio/` folder into
+   your workspace root).
+2. Make the workspace a trusted folder — Agent Studio → **Trust this folder**.
+   Workspace-local `.ai-studio/` commands, skills and agents load only from a trusted folder.
+3. Reload the workspace (the settings are `dispose-instance`) — the `/s-*` commands then
+   appear in the slash-command picker / Agent Studio → **Lệnh nhanh**, and
+   `frontend-ui-engineering` in the skill catalog.
+4. The other 36 skills load from AI Studio's **global** `skills` list (Settings → MCP
+   Servers & Skills Registry, paths `D:/Works/Tools/agent-skills/skills/<name>`), or add
+   them the same way as `.ai-studio/skills/<name>/SKILL.md`.
 
 ## Notes
 
-- The 5 personas in `agents/*.md` cannot be declared in a workspace `ai-studio.jsonc`
-  (inline `agents` is a global-only key). To load them locally, copy them to
-  `.ai-studio/agent/<name>.md` in a trusted folder.
-- Skills are discovered on workspace load (`dispose-instance` apply mode): after
-  editing `ai-studio.jsonc`, reload the workspace.
-- The single-skill bundle copy under `.ai-studio/skills/frontend-ui-engineering/`
-  resolves its catalogs relative to its own location, so `search.py` works from the
-  copied folder alone; its invocation paths point at
-  `.ai-studio/skills/frontend-ui-engineering/scripts/search.py`.
+- The 5 personas in `agents/*.md` can be loaded locally by copying them to
+  `.ai-studio/agent/<name>.md`, or globally in the `agents` config map.
+- `.ai-studio/skills/frontend-ui-engineering` duplicates the canonical
+  `skills/frontend-ui-engineering`; if both are loaded AI Studio keeps the canonical one
+  and logs a duplicate-name warning — delete the copy if you only use the repo's `skills/`.
